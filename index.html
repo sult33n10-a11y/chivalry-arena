@@ -1980,6 +1980,25 @@ video {
         .editing .picked { outline: 3px solid #ffe08a !important; }
         /* أونلاين */
         #btn-online { min-height: 50px; font-size: 17px; color: #fff; background: #1c4fc4; border: 1px solid #8db4ff; }
+        /* أزرار القائمة الجديدة + صوت + تأكيد المغادرة */
+        #btn-fullscreen, #btn-quit-match { display: block; width: 100%; min-height: 46px; margin-bottom: 12px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; }
+        #btn-fullscreen { color: #f0dcae; background: rgba(0,0,0,.4); border: 1px solid rgba(212,175,55,.45); }
+        #btn-quit-match { color: #fca5a5; background: rgba(127,29,29,.55); border: 1px solid rgba(248,113,113,.6); }
+        #btn-quit-match.hidden { display: none; }
+        #quit-confirm { position: fixed; inset: 0; z-index: 70; padding: 16px; background: rgba(0,0,0,.7); display: flex; }
+        #quit-confirm.hidden { display: none; }
+        #quit-confirm .qc-panel { margin: auto; width: min(360px, 100%); background: #1a120a; border: 1px solid rgba(212,175,55,.4); border-radius: 18px; padding: 22px; text-align: center; }
+        #quit-confirm h2 { font-size: 20px; font-weight: 900; color: #ffd76a; margin: 0 0 8px; }
+        #quit-confirm p { font-size: 14px; color: #e8d7b0; margin: 0 0 18px; }
+        #quit-confirm .qc-row { display: flex; gap: 10px; justify-content: center; }
+        #quit-confirm button { flex: 1; min-height: 44px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; border: 1px solid rgba(212,175,55,.45); }
+        #quit-yes { background: linear-gradient(#fbbf24,#f59e0b); color: #1c1206; }
+        #quit-no { background: rgba(0,0,0,.4); color: #f0dcae; }
+        #voice-bar { margin-top: 4px; display: flex; align-items: center; gap: 6px; justify-content: center; pointer-events: auto; }
+        #voice-bar.hidden { display: none; }
+        #voice-toggle { min-height: 28px; padding: 0 8px; border-radius: 7px; font-size: 10px; font-weight: 800; color: #f0dcae; background: rgba(0,0,0,.5); border: 1px solid rgba(212,175,55,.45); cursor: pointer; }
+        #voice-toggle.voice-on { color: #34d399; border-color: rgba(52,211,153,.6); }
+        #voice-volume { width: 60px; height: 16px; accent-color: #d9a53a; }
         #online { position: fixed; inset: 0; z-index: 54; padding: 16px; overflow-y: auto; background: rgba(8,6,4,.6); display: flex; }
         #online.hidden { display: none; }
         #online, #online * { touch-action: pan-y; }
@@ -2020,9 +2039,11 @@ video {
         @media (max-width: 480px) { #hud-top { padding-inline: 6px; gap: 6px; } #hud-top .medieval-panel { padding-inline: 7px; } #hud .combat-btn { width: 54px; height: 54px; } #hud .grid { gap: 7px; } }
         #menu-btn { min-height: 28px; }
         #start-overlay { overflow-y: auto; }
-        #start-overlay, #start-overlay *, #features-grid, #features-grid * { touch-action: pan-y; }
+        #start-overlay, #start-overlay * { touch-action: pan-y; }
         #start-overlay > div { margin: auto; }
         @media (max-width: 380px) { #joystick-zone { width: 84px; height: 84px; } #hud .combat-btn { width: 52px; height: 52px; } }
+        /* أجهزة لوحية: تكبير أزرار التحكم بشكل متناسب */
+        @media (min-width: 900px) { #joystick-zone { width: 150px; height: 150px; } #hud .combat-btn { width: 82px; height: 82px; } }
         @media (max-height: 520px) {
             #tools { right: auto; left: 16px; align-items: flex-start; }
             #start-overlay > div { padding: 14px 20px; max-width: 640px; } #start-overlay h1 { font-size: 26px; margin: 0; }
@@ -2053,6 +2074,7 @@ video {
         #hud-top { padding-top: max(env(safe-area-inset-top, 0px), 6px); padding-left: max(env(safe-area-inset-left, 0px), 8px); padding-right: max(env(safe-area-inset-right, 0px), 8px); }
         #hud .fixed.bottom-3 { padding-left: max(env(safe-area-inset-left, 0px), 12px); padding-right: max(env(safe-area-inset-right, 0px), 12px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px); }
         #tools { top: max(env(safe-area-inset-top, 0px), 16px); right: max(env(safe-area-inset-right, 0px), 12px); }
+        @media (max-height: 520px) { #tools { right: auto; left: max(env(safe-area-inset-left, 0px), 12px); } }
         #start-overlay, #online, #settings, #result-overlay, #edit-bar { padding: max(env(safe-area-inset-top, 0px), 12px) max(env(safe-area-inset-right, 0px), 12px) max(env(safe-area-inset-bottom, 0px), 12px) max(env(safe-area-inset-left, 0px), 12px); }
         #start-overlay, #online, #settings { -webkit-overflow-scrolling: touch; }
         #start-overlay > div { margin: auto; max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
@@ -2169,6 +2191,10 @@ video {
                     <span id="score-red" class="text-red-400 text-base sm:text-lg tabular-nums">0</span>
                 </div>
                 <button id="menu-btn" class="pointer-events-auto mt-1 text-[10px] text-amber-200/80 hover:text-amber-100 underline underline-offset-2 cursor-pointer">القائمة</button>
+                <div id="voice-bar" class="hidden">
+                    <button id="voice-toggle">🎤 ميكروفون: مغلق</button>
+                    <input id="voice-volume" type="range" min="0" max="100" value="100">
+                </div>
             </div>
 
             <!-- Right: Red Team (Enemies) -->
@@ -2212,23 +2238,11 @@ video {
         <!-- Free-For-All Scoreboard -->
         <div id="ffa-scoreboard" class="fixed left-1/2 -translate-x-1/2 z-20 pointer-events-none hidden" style="top: max(env(safe-area-inset-top, 0px), 10px);"></div>
 
-        <!-- Collapsible 27/27 Features Tech Panel + Voxel Tool Toggle -->
+        <!-- Voxel tool toggle (building barricades) -->
         <div id="tools" class="fixed top-20 right-2 sm:right-4 z-30 pointer-events-auto flex flex-col items-end gap-1.5">
-            <div class="flex items-center gap-1.5">
-                <button id="btn-voxel-tool" class="medieval-panel rounded-lg px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:text-white cursor-pointer border border-amber-400/50">
-                    🧱 متراس <span class="text-emerald-300">بناء/هدم</span>
-                </button>
-                <button id="btn-settings" class="medieval-panel rounded-lg px-2.5 py-1 text-[10px] font-bold text-amber-200 cursor-pointer border border-amber-400/50">الإعدادات</button>
-                <button id="btn-toggle-tech" class="medieval-panel rounded-lg px-2.5 py-1 text-[10px] font-black text-emerald-300 hover:text-emerald-200 cursor-pointer border border-emerald-500/50">
-                    الميزات المفعّلة: 27/27 ▾
-                </button>
-            </div>
-            <div id="tech-panel" class="medieval-panel rounded-xl p-2.5 max-w-[260px] sm:max-w-[300px] hidden text-right">
-                <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-amber-500/25">
-                    <span id="fps-counter" class="text-[10px] font-mono text-emerald-300">FPS: 60</span>
-                </div>
-                <div id="features-grid" class="flex flex-wrap gap-1 justify-end max-h-[32vh] overflow-y-auto"></div>
-            </div>
+            <button id="btn-voxel-tool" class="medieval-panel rounded-lg px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:text-white cursor-pointer border border-amber-400/50">
+                🧱 متراس <span class="text-emerald-300">بناء/هدم</span>
+            </button>
         </div>
 
         <!-- Bottom Controls Container (default layout: joystick + swap left, combat cluster right; positions from user screenshot) -->
@@ -2318,8 +2332,10 @@ video {
             </p>
 
             <button id="btn-resume" class="hidden w-full mb-3 py-3 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 cursor-pointer">متابعة المباراة</button>
+            <button id="btn-quit-match" class="hidden">مغادرة المباراة والعودة للقائمة الرئيسية</button>
             <button id="btn-menu-settings" class="w-full mb-3 rounded-xl font-bold text-amber-200 border border-amber-400/50 bg-stone-900/80 cursor-pointer">الإعدادات وأماكن الأزرار</button>
             <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
+            <button id="btn-fullscreen">ملء الشاشة ⛶</button>
             <!-- Difficulty -->
             <div class="diff-row" role="group" aria-label="الصعوبة">
                 <button data-diff="easy">سهل</button><button data-diff="normal">متوسط</button><button data-diff="hard">صعب</button>
@@ -2352,8 +2368,8 @@ video {
         <div class="medieval-panel">
             <h2 class="gold-text">الإعدادات</h2>
             <button id="btn-edit" class="gold">تغيير أماكن الأزرار وأحجامها</button>
-            <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="100"></label>
-            <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="80"></label>
+            <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="40"></label>
+            <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="100"></label>
             <div class="two"><button id="btn-mute">الصوت: يعمل</button><button id="btn-quality">الجودة: فائقة</button></div>
             <button id="settings-close">رجوع</button>
         </div>
@@ -2382,7 +2398,7 @@ video {
             </div>
             <div id="net-room" class="hidden">
                 <div class="teams"><section><h3>الفريق الأول</h3><div id="net-a"></div></section><section><h3>الفريق الثاني</h3><div id="net-b"></div></section></div>
-                <div id="net-ffa" class="hidden"><section><h3>المقاتلون (حتى 5)</h3><div id="net-ffa-slots"></div></section></div>
+                <div id="net-ffa" class="hidden"><section><h3>المقاتلون (حتى 6)</h3><div id="net-ffa-slots"></div></section></div>
                 <p id="net-wait"></p>
                 <button id="net-start" class="gold">ابدأ المباراة</button>
                 <button id="net-leave">مغادرة الغرفة</button>
@@ -2395,6 +2411,18 @@ video {
         <p>اسحب أي زر إلى المكان الذي يريحك</p>
         <label>حجم الزر المحدد<input id="edit-size" type="range" min="60" max="170" value="100" disabled></label>
         <div><button id="edit-save" class="gold">حفظ</button><button id="edit-cancel">إلغاء</button><button id="edit-reset">الافتراضي</button></div>
+    </div>
+
+    <!-- QUIT MATCH CONFIRM -->
+    <div id="quit-confirm" class="hidden">
+        <div class="qc-panel">
+            <h2>مغادرة المباراة؟</h2>
+            <p>ستغادر المباراة وتعود للقائمة الرئيسية.</p>
+            <div class="qc-row">
+                <button id="quit-yes">نعم، غادر</button>
+                <button id="quit-no">لا</button>
+            </div>
+        </div>
     </div>
 
     <!-- ROUND RESULT OVERLAY -->
@@ -2429,7 +2457,7 @@ video {
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         // 12. ACES Tone Mapping
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.04;
+        renderer.toneMappingExposure = 0.94;
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x1f1913);
@@ -2533,7 +2561,7 @@ video {
             const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffdf99 }));
             sunSphere.position.set(20, 18, 12);
             envScene.add(sunSphere);
-            const skyDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 16), new THREE.MeshBasicMaterial({ color: 0x3b4d63, side: THREE.BackSide }));
+            const skyDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 16), new THREE.MeshBasicMaterial({ color: 0x57452f, side: THREE.BackSide }));
             envScene.add(skyDome);
             const envRT = pmrem.fromScene(envScene, 0.04);
             scene.environment = envRT.texture;
@@ -2576,10 +2604,10 @@ video {
         scene.add(new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyMat));
 
         // Lighting
-        const hemiLight = new THREE.HemisphereLight(0xffdfb0, 0x3b2d22, 0.78);
+        const hemiLight = new THREE.HemisphereLight(0xffdfb0, 0x3b2d22, 0.6);
         scene.add(hemiLight);
 
-        const sunLight = new THREE.DirectionalLight(0xffe0a3, 1.55);
+        const sunLight = new THREE.DirectionalLight(0xffd9a0, 1.32);
         sunLight.position.set(16, 26, 12);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.width = 2048;
@@ -2661,13 +2689,13 @@ video {
             floorGeo.computeVertexNormals();
             const tint = new Float32Array(posAttr.count * 3);
             for (let i = 0; i < posAttr.count; i++) {
-                const v = 0.72 + fbm(posAttr.getX(i) * 0.55 + 40, posAttr.getZ(i) * 0.55 + 40) * 0.75;
-                tint.set([v * 1.04, v, v * 0.94], i * 3);
+                const v = 0.6 + fbm(posAttr.getX(i) * 0.55 + 40, posAttr.getZ(i) * 0.55 + 40) * 0.45;
+                tint.set([Math.min(1.0, v * 1.06), Math.min(1.0, v * 0.97), Math.min(1.0, v * 0.9)], i * 3);
             }
             floorGeo.setAttribute('color', new THREE.BufferAttribute(tint, 3));
             // 2. PBR Material + 14. Displacement + 15. Normal + 16. Roughness
             const floorMat = new THREE.MeshStandardMaterial({
-                color: 0x9a7a58,
+                color: 0x8f704e,
                 vertexColors: true,
                 roughness: 0.92,
                 metalness: 0.05,
@@ -3022,7 +3050,16 @@ video {
             }
             playGuardBreak(pos) { if (!this.ok) return; this.metal(pos, false, 0.45); const o = this.out(pos, 0.7, 0.3); this.noise(o, { dur: 0.3, type: 'lowpass', f0: 2400, f1: 200, g: 0.7 }); this.tone(o, { f0: 90, f1: 34, dur: 0.4, g: 0.8 }); }
             playStep(pos, g = 1) { if (!this.ok) return; const o = this.out(pos, 0.3 * g, 0.03); this.noise(o, { dur: 0.09, type: 'lowpass', f0: 900, f1: 260, g: 0.9, a: 0.012 }); this.noise(o, { at: 0.02, dur: 0.05, f0: 5200, q: 3, g: 0.22 }); }
-            playEffort(k, heavy) { this.voice(k.pos, { from: heavy ? 190 : 165, to: heavy ? 105 : 120, dur: heavy ? 0.42 : 0.2, g: heavy ? 0.34 : 0.2, v0: heavy ? 'a' : 'u', v1: 'a', rough: 0.65, body: k.body }); }
+            playEffort(k, heavy) {
+                if (!this.ok) return;
+                const dur = heavy ? 0.34 : 0.2, out = this.out(k.pos, heavy ? 0.5 : 0.36, 0.12);
+                // زفير مجهد طبيعي: ضجيج عبر مرشح يهبط + جسم نغمي خفيف
+                this.noise(out, { dur, f0: 980, f1: 260, q: 1.1, g: heavy ? 0.8 : 0.62, a: 0.02 });
+                this.tone(out, { type: 'sine', f0: heavy ? 155 : 140, f1: heavy ? 95 : 105, dur, g: heavy ? 0.34 : 0.24, a: 0.015 });
+                this.noise(out, { at: dur * 0.35, dur: dur * 0.5, type: 'highpass', f0: 2400, g: 0.1 });
+                // وميض النصل المصاحب
+                this.noise(this.out(k.pos, 0.4, 0.08), { dur: heavy ? 0.3 : 0.2, f0: 500, f1: 1600, q: 1.3, g: 0.5, a: 0.05 });
+            }
             playPain(k) { const hi = Math.random() < 0.5; this.voice(k.pos, { from: hi ? 250 : 205, to: 115, dur: 0.3, g: 0.34, v0: hi ? 'a' : 'o', v1: 'u', rough: 0.55, body: k.body }); }
             playDeath(k) { this.voice(k.pos, { from: 330, to: 85, dur: 1.25, g: 0.42, v0: 'a', v1: 'o', rough: 0.6, body: k.body }); if (this.ok) { const o = this.out(k.pos, 0.7, 0.2); this.noise(o, { at: 0.62, dur: 0.22, type: 'lowpass', f0: 900, f1: 180, g: 0.8 }); [900, 1530, 2380].forEach((f, i) => this.tone(o, { at: 0.63 + i * 0.05, f0: f, dur: 0.18, g: 0.1 })); } }
             playBandage(pos) { if (!this.ok) return; const o = this.out(pos, 0.4, 0.05); [0, 0.42, 0.8, 1.25].forEach(t => this.noise(o, { at: t, dur: 0.24, f0: 2300, f1: 3600, q: 1.4, g: 0.5, a: 0.08 })); }
@@ -3162,13 +3199,19 @@ video {
             guard: new THREE.BoxGeometry(0.27, 0.036, 0.045).translate(0, 0.07, 0),
             grip: new THREE.CylinderGeometry(0.018, 0.02, 0.26, 8).translate(0, -0.07, 0),
             pommel: new THREE.SphereGeometry(0.036, 10, 8).translate(0, -0.21, 0),
+            gauntlet: new THREE.BoxGeometry(0.1, 0.06, 0.14).translate(0, 0, 0.03),
+            bootCuff: new THREE.CylinderGeometry(0.078, 0.085, 0.12, 10).translate(0, 0.06, -0.02),
+            fuller: new THREE.BoxGeometry(0.014, 0.8, 0.013).translate(0, 0.58, 0.005),
+            quillon: new THREE.SphereGeometry(0.032, 10, 8),
+            pauldron2: new THREE.SphereGeometry(0.13, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+            gorget: new THREE.CylinderGeometry(0.085, 0.1, 0.075, 12),
             feather: new THREE.ConeGeometry(0.018, 0.34, 5).translate(0, 0.17, 0),
             blob: new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2)
         };
-        const steel = new THREE.MeshStandardMaterial({ color: 0xb9bec6, metalness: 0.88, roughness: 0.55, roughnessMap: metalTex.roughnessMap, normalMap: metalTex.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), envMapIntensity: 1.7 });
-        const darkSteel = new THREE.MeshStandardMaterial({ color: 0x6d727b, metalness: 0.8, roughness: 0.5, envMapIntensity: 1.5 });
+        const steel = new THREE.MeshStandardMaterial({ color: 0xcfd5dc, metalness: 0.95, roughness: 0.36, roughnessMap: metalTex.roughnessMap, normalMap: metalTex.normalMap, normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 2.2 });
+        const darkSteel = new THREE.MeshStandardMaterial({ color: 0x7e848f, metalness: 0.88, roughness: 0.42, envMapIntensity: 1.9 });
         const leather = new THREE.MeshStandardMaterial({ color: 0x3a2517, roughness: 0.85 });
-        const brass = new THREE.MeshStandardMaterial({ color: 0xd9a640, metalness: 0.85, roughness: 0.35, envMapIntensity: 1.4 });
+        const brass = new THREE.MeshStandardMaterial({ color: 0xe3b14a, metalness: 0.92, roughness: 0.28, envMapIntensity: 1.8 });
         const slit = new THREE.MeshBasicMaterial({ color: 0x050505 });
         const blobMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
         const cloth = (c, sheen) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.78, sheen: new THREE.Color(sheen), side: THREE.DoubleSide });
@@ -3180,9 +3223,10 @@ video {
             p2: { main: cloth(0x2e7d32, 0x0f2a10), alt: cloth(0x66a04c, 0x1a3312), spark: 0x9be67a, trail: [0.55, 0.95, 0.6], fall: '#a7f3d0' },
             p3: { main: cloth(0x6a1b9a, 0x1f0b2e), alt: cloth(0x9c4dcc, 0x2a1338), spark: 0xd08bff, trail: [0.8, 0.55, 1], fall: '#e9d5ff' },
             p4: { main: cloth(0xb45309, 0x331400), alt: cloth(0xe08a2e, 0x3a1e05), spark: 0xffc46a, trail: [1, 0.72, 0.35], fall: '#fde68a' },
-            p5: { main: cloth(0x0e7490, 0x06222b), alt: cloth(0x22b8cf, 0x0b2e38), spark: 0x7defff, trail: [0.5, 0.9, 1], fall: '#a5f3fc' }
+            p5: { main: cloth(0x0e7490, 0x06222b), alt: cloth(0x22b8cf, 0x0b2e38), spark: 0x7defff, trail: [0.5, 0.9, 1], fall: '#a5f3fc' },
+            p6: { main: cloth(0x8a5a1a, 0x2a1a06), alt: cloth(0xc98a2e, 0x33200a), spark: 0xffd28a, trail: [1, 0.85, 0.4], fall: '#fde68a' }
         };
-        const FFA_N = 5;
+        const FFA_N = 6;
         const isFFA = () => mode === 3;
         const capOf = m => m === 3 ? FFA_N : m * 2;
 
@@ -3215,6 +3259,7 @@ video {
                 this.skirt = add(this.torso, GEO.skirt, col, 0, -0.16, 0);
                 add(this.torso, GEO.belt, leather, 0, 0.03, 0, false);
                 add(this.torso, GEO.crest, col, 0, 0.27, 0.212, false).rotation.x = 0.1;
+                add(this.torso, GEO.gorget, brass, 0, 0.555, 0, false);
                 this.head = new THREE.Group(); this.head.position.set(0, 0.585, 0.01); this.torso.add(this.head);
                 add(this.head, GEO.helmet, steel);
                 add(this.head, GEO.visor, slit, 0, 0.2, 0.146, false);
@@ -3239,15 +3284,19 @@ video {
                     joint: add(this.torso, GEO.joint, steel), hand: add(this.torso, GEO.hand, leather),
                     pad: add(this.torso, GEO.pauldron, steel, s * 0.285, 0.47, 0)
                 }));
-                this.arms.forEach(a => { a.pad.rotation.z = -a.s * 0.5; });
+                this.arms.forEach(a => { a.pad.rotation.z = -a.s * 0.5; const p2 = new THREE.Mesh(GEO.pauldron2, steel); p2.position.set(-a.s * 0.03, 0.075, 0); a.pad.add(p2); });
+                this.arms.forEach(a => { const g = new THREE.Mesh(GEO.gauntlet, steel); a.hand.add(g); });
                 this.legs = [-1, 1].map(s => ({
                     s, foot: new THREE.Vector3(),
                     up: add(this.fall, GEO.thigh, darkSteel), lo: add(this.fall, GEO.shin, steel),
                     joint: add(this.fall, GEO.joint, steel), boot: add(this.fall, GEO.foot, darkSteel)
                 }));
+                this.legs.forEach(l => { const c = new THREE.Mesh(GEO.bootCuff, darkSteel); l.boot.add(c); });
                 this.sword = new THREE.Group(); this.torso.add(this.sword);
-                this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xe4e9f0, metalness: 0.92, roughness: 0.22, envMapIntensity: 2, emissive: 0x000000 });
-                add(this.sword, GEO.blade, this.bladeMat); add(this.sword, GEO.guard, brass);
+                this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, metalness: 1.0, roughness: 0.15, envMapIntensity: 2.4, emissive: 0x000000 });
+                const bladeMesh = add(this.sword, GEO.blade, this.bladeMat); const guardMesh = add(this.sword, GEO.guard, brass);
+                bladeMesh.add(new THREE.Mesh(GEO.fuller, darkSteel));
+                [-1, 1].forEach(s => { const q = new THREE.Mesh(GEO.quillon, brass); q.position.set(s * 0.138, 0, 0); guardMesh.add(q); });
                 add(this.sword, GEO.grip, leather, 0, 0, 0, false); add(this.sword, GEO.pommel, brass, 0, 0, 0, false);
                 this.blob = new THREE.Mesh(GEO.blob, blobMat); this.root.add(this.blob);
                 // أثر النصل
@@ -3332,10 +3381,12 @@ video {
                 this.bandages--; this.set('heal', BANDAGE.time); sfx.playBandage(this.pos); return true;
             }
             // يُستدعى على جهاز صاحب الفارس المضروب فقط: يحسم النتيجة ثم يطبقها ويبلغ البقية
-            receive(from, type, power) {
+            receive(from, type, power, ox, oz, oy) {
+                power = power || 1;
                 const a = ATTACK_DATA[type], heavy = !!(a.heavy || from.charged);
-                const nx = this.pos.x - from.pos.x, nz = this.pos.z - from.pos.z, nl = Math.hypot(nx, nz) || 1;
-                const facing = (Math.sin(this.yaw) * -nx + Math.cos(this.yaw) * -nz) / nl;
+                const vx = ox !== undefined ? ox : this.pos.x, vz = oz !== undefined ? oz : this.pos.z, vy = oy !== undefined ? oy : this.yaw;
+                const nx = vx - from.pos.x, nz = vz - from.pos.z, nl = Math.hypot(nx, nz) || 1;
+                const facing = (Math.sin(vy) * -nx + Math.cos(vy) * -nz) / nl;
                 const guarding = this.st === 'parry' && facing > 0.15, ready = this.st === 'windup' && facing > 0.15;
                 let kind = 'hit', dmg = 0;
                 if (this.invuln > 0) kind = 'dodge';
@@ -3394,15 +3445,18 @@ video {
             }
             // النصل يعبر الأهداف زاويةً زاوية، فالضربة الجانبية تصيب من تمر به أولاً
             sweep(a) {
+                if (!this.local) return; // صاحب الفارس فقط يكشف الضربات (الأونلاين) لتجنب الحساب المزدوج
                 const k = this.t / this.dur;
                 for (const e of fighters) {
-                    if (e.team === this.team || !e.alive || !e.local || this.hitSet.has(e)) continue;
+                    if (e.team === this.team || !e.alive || this.hitSet.has(e)) continue;
                     const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z, dist = Math.hypot(dx, dz);
                     const rel = angDiff(Math.atan2(dx, dz), this.yaw);
                     if (dist > a.range || Math.abs(rel) > a.arc) continue;
                     const need = a.side ? clamp(0.5 + a.side * rel / (a.arc * 2), 0.08, 0.92) : 0.4;
                     if (k < need || pillarBetween(this.pos, e.pos)) continue;
-                    this.hitSet.add(e); e.receive(this, this.attack, this.power);
+                    this.hitSet.add(e);
+                    if (e.local) e.receive(this, this.attack, this.power);
+                    else netHitAttempt(this, e, this.attack, this.power); // خصم أونلاين: محاولة إصابة تُحسم على جهازه
                     if (this.st !== 'active') return;
                 }
                 if (k > 0.4 && !this.hitSet.has('wood')) {
@@ -3754,12 +3808,13 @@ video {
                 f._sb = { row, nm, fill, w };
             });
         }
+        const netPing = f => { if (!net.live || f.local) return ''; const id = net.roster && net.roster.slots[f.id]; const r = id ? ping.get(id) : 0; return r ? ` (${r}ms)` : ''; };
         function updateFFAScoreboard() {
             for (const f of fighters) {
                 const b = f._sb; if (!b) continue;
-                b.nm.textContent = f.name;
+                b.nm.textContent = f.name + netPing(f);
                 b.fill.style.width = clamp(f.hp, 0, 100) + '%';
-                b.w.textContent = '🏆 ' + (scores[f.id] || 0);
+                b.w.textContent = f.alive ? '' : '💀';
                 b.row.style.opacity = f.alive ? '1' : '0.45';
             }
         }
@@ -3776,6 +3831,7 @@ video {
             if (e1) { hud('e1-hp', e1.hp, true); hud('e1-stam', e1.stam); }
             if (ally) hud('ally-hp', ally.hp, true);
             if (e2) hud('e2-hp', e2.hp, true);
+            if (net.live) { $('n-e1').textContent = e1 ? e1.name + netPing(e1) : ''; $('n-e2').textContent = e2 ? e2.name + netPing(e2) : ''; $('n-ally').textContent = ally ? ally.name + netPing(ally) : ''; }
             put('score-blue', scoreBlue); put('score-red', scoreRed);
             $('btn-bandage').classList.toggle('spent', !player.bandages);
             const s = Math.max(0, Math.ceil(timer));
@@ -3819,7 +3875,7 @@ video {
         }
         function startMatch(n) { if (net.room) leaveRoom(); launch(n); }
         function launch(n) {
-            sfx.init(); demo = false; sfx.setLive(true); paused = false; mode = n; round = 1; scoreBlue = scoreRed = 0; scores = [0, 0, 0, 0, 0];
+            sfx.init(); demo = false; sfx.setLive(true); paused = false; mode = n; round = 1; scoreBlue = scoreRed = 0; scores = [0, 0, 0, 0, 0, 0];
             spawnTeams(n); resetRound(); clearInput(); camReady = false;
             $('start-overlay').classList.add('hidden'); hideResult(); $('hud').classList.remove('hidden');
             const ffa = isFFA();
@@ -3833,7 +3889,12 @@ video {
             if (ffa) buildFFAScoreboard();
             placeTools(); applyLayout(); beginIntro();
         }
-        function beginIntro() { phase = 'intro'; phaseT = 1.5; sfx.playDrums(); banner('الجولة ' + round, isFFA() ? 'آخر فارس يبقى يفوز بالجولة' : 'أول من يفوز بجولتين'); }
+        function beginIntro() {
+        phase = 'intro'; phaseT = 1.5; sfx.playDrums();
+        if (mode === 1) banner('الجولة ' + round, 'أول من يفوز بجولتين');
+        else if (mode === 3) banner('القتال يبدأ', 'آخر فارس يبقى يفوز بالمباراة');
+        else banner('القتال يبدأ', 'آخر فريق يبقى يفوز بالمباراة');
+    }
         function startDemo() {
             net.live = false;
             demo = true; mode = 2; sfx.setLive(false); spawnTeams(2); resetRound(); phase = 'fight'; camReady = false;
@@ -3843,7 +3904,8 @@ video {
         function openMenu() {
             if (editing || !$('settings').classList.contains('hidden')) return;
             const running = !demo && phase !== 'over'; paused = running && !net.live; clearInput(); if (!net.live) sfx.setLive(false);
-            $('btn-resume').classList.toggle('hidden', !running); $('btn-resume').textContent = net.live ? 'العودة للمباراة الجارية' : 'متابعة المباراة'; $('start-overlay').classList.remove('hidden');
+            $('btn-resume').classList.toggle('hidden', !running); $('btn-resume').textContent = net.live ? 'العودة للمباراة الجارية' : 'متابعة المباراة';
+            $('btn-quit-match').classList.toggle('hidden', !running); $('start-overlay').classList.remove('hidden');
         }
         function placeTools() { $('tools').style.top = Math.ceil($('hud-top').getBoundingClientRect().bottom + 6) + 'px'; }
 
@@ -3861,19 +3923,43 @@ video {
             fighters.forEach(f => { if (f.alive && f.local && f.team === win) f.set('idle', 0); });
             banner(win === 'blue' ? 'فزت بالجولة' : win === 'red' ? 'خسرت الجولة' : 'تعادل', timer <= 0 ? 'انتهى الوقت' : '');
         }
+        function endForfeit(win) {
+            if (!net.host || !net.live || phase === 'over') return;
+            net.win = win; net.forfeit = true;
+            phase = 'over';
+            sendRound(); finishMatch();
+        }
+        function endElim() {
+            if (!net.host || !net.live || phase === 'over') return;
+            phase = 'over'; net.forfeit = false;
+            sendRound(); finishMatch();
+        }
         function finishMatch() {
             phase = 'over'; clearInput();
-            if (isFFA()) {
-                let best = player.id, bestS = scores[player.id] || 0;
-                for (let i = 0; i < fighters.length; i++) if ((scores[i] || 0) > bestS) { bestS = scores[i] || 0; best = i; }
-                const w = best === player.id;
-                $('result-icon').textContent = w ? '🏆' : '💀'; $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
-                const ranked = fighters.slice().sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0)).map(f => `${f.name} ${scores[f.id] || 0}`).join(' · ');
-                $('result-subtitle').textContent = (w ? `فزت بـ ${bestS} جولات.` : `فاز ${fighters[best] ? fighters[best].name : '...'} بـ ${bestS} جولة.`) + ' — ' + ranked;
-            } else {
+            if (net.forfeit) {
+                const fw = net.win;
+                const draw = isFFA() ? (fw == null || fw < 0) : (fw === 'draw');
+                const meWon = isFFA() ? (fw === net.slot) : (fw === 'blue');
+                $('result-icon').textContent = draw ? '⚔️' : meWon ? '🏆' : '💀';
+                $('result-title').textContent = draw ? 'انتهت المباراة' : meWon ? 'انتصار!' : 'انسحاب الخصم';
+                $('result-subtitle').textContent = draw ? 'غادر اللاعبون المباراة.' : meWon ? 'انسحب خصمك — حُسمت المباراة لصالحك.' : 'انسحب خصمك وانتهت المباراة.';
+                $('btn-rematch').textContent = 'العودة للقائمة الرئيسية'; $('btn-back-menu').textContent = 'العودة للقائمة الرئيسية';
+                $('start-overlay').classList.add('hidden'); $('result-overlay').classList.remove('hidden'); $('result-overlay').classList.add('flex');
+                return;
+            }
+            if (mode === 1) {
                 const w = scoreBlue > scoreRed;
                 $('result-icon').textContent = w ? '🏆' : '💀'; $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
                 $('result-subtitle').textContent = w ? `حسمت المباراة ${scoreBlue} - ${scoreRed}.` : `النتيجة ${scoreBlue} - ${scoreRed}. راقب احمرار سيف الخصم واصدد قبل نزوله مباشرة.`;
+            } else if (isFFA()) {
+                const winner = (typeof net.win === 'number' && net.win >= 0) ? fighters[net.win] : null;
+                const meWon = winner === player;
+                $('result-icon').textContent = meWon ? '🏆' : '💀'; $('result-title').textContent = meWon ? 'انتصار!' : 'هزيمة';
+                $('result-subtitle').textContent = winner ? (meWon ? 'أنت آخر من بقي حياً!' : 'فاز ' + winner.name + ' — آخر من بقي حياً.') : 'تعادل — سقط الجميع.';
+            } else {
+                const w = net.win === 'blue';
+                $('result-icon').textContent = w ? '🏆' : '💀'; $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
+                $('result-subtitle').textContent = net.win === 'draw' ? 'تعادل — سقط الفريقان.' : (w ? 'فريقك آخر من بقي!' : 'فاز الفريق الأحمر.');
             }
             $('btn-rematch').textContent = net.live ? 'العودة إلى الغرفة' : 'جولة جديدة ⚔️'; $('btn-back-menu').textContent = net.live ? 'مغادرة الغرفة' : 'القائمة الرئيسية';
             $('start-overlay').classList.add('hidden'); $('result-overlay').classList.remove('hidden'); $('result-overlay').classList.add('flex');
@@ -3886,17 +3972,20 @@ video {
                     const alive = fighters.filter(f => f.alive);
                     if (demo) { if (alive.length <= 1) { phase = 'end'; phaseT = 2.5; } return; }
                     timer -= dt;
-                    let win = null, slot = -1;
-                    if (alive.length <= 1) { if (alive.length === 0) win = 'draw'; else { win = 'slot'; slot = alive[0].id; } }
-                    else if (timer <= 0) { const b = alive.reduce((a, c) => c.hp > a.hp ? c : a); win = 'slot'; slot = b.id; }
-                    if (!win) return;
-                    if (win === 'slot') { scores[slot] = (scores[slot] || 0) + 1; endRound(slot); sendRound(slot); }
-                    else { endRound('draw'); sendRound('draw'); }
+                    if (alive.length <= 1) { net.win = alive.length === 1 ? alive[0].id : -1; endElim(); return; }
+                    if (timer <= 0) { const b = alive.reduce((a, c) => c.hp > a.hp ? c : a); net.win = b.id; endElim(); return; }
                     return;
                 }
                 const alive = t => fighters.filter(f => f.team === t && f.alive), b = alive('blue'), r = alive('red');
                 if (demo) { if (!b.length || !r.length) { phase = 'end'; phaseT = 2.5; } return; }
                 timer -= dt;
+                if (mode === 2) {
+                    if (!b.length && !r.length) { net.win = 'draw'; endElim(); return; }
+                    if (!r.length) { net.win = 'blue'; endElim(); return; }
+                    if (!b.length) { net.win = 'red'; endElim(); return; }
+                    if (timer <= 0) { const hp = a => a.reduce((s, f) => s + f.hp, 0); net.win = hp(b) > hp(r) ? 'blue' : hp(b) < hp(r) ? 'red' : 'draw'; endElim(); return; }
+                    return;
+                }
                 let win = null;
                 if (!b.length && !r.length) win = 'draw'; else if (!r.length) win = 'blue'; else if (!b.length) win = 'red';
                 else if (timer <= 0) { const hp = a => a.reduce((s, f) => s + f.hp, 0); win = hp(b) > hp(r) ? 'blue' : hp(b) < hp(r) ? 'red' : 'draw'; }
@@ -4001,17 +4090,25 @@ video {
         const enterFullscreenOnce = () => { goFullscreen().then(lockLandscape); removeEventListener('pointerdown', enterFullscreenOnce, true); removeEventListener('keydown', enterFullscreenOnce, true); };
         addEventListener('pointerdown', enterFullscreenOnce, true);
         addEventListener('keydown', enterFullscreenOnce, true);
-        addEventListener('fullscreenchange', lockLandscape);
+        // إعادة الدخول لملء الشاشة عند فقدانه (بعد الخروج منه) بأول لمسة
+        let wasFullscreen = false;
+        addEventListener('fullscreenchange', () => { lockLandscape(); if (document.fullscreenElement) wasFullscreen = true; });
+        const ensureFullscreen = () => { if (wasFullscreen && !document.fullscreenElement) goFullscreen().then(lockLandscape); };
+        addEventListener('pointerdown', ensureFullscreen, true);
+        addEventListener('keydown', ensureFullscreen, true);
         document.addEventListener('gesturestart', () => { try { lockLandscape(); } catch (e) {} });
 
         function resume() { paused = false; sfx.setLive(true); $('start-overlay').classList.add('hidden'); }
         $('select-1v1').addEventListener('click', () => startMatch(1));
         $('btn-resume').addEventListener('click', resume);
         $('menu-btn').addEventListener('click', openMenu);
-        $('btn-rematch').addEventListener('click', () => net.live ? backToRoom() : startMatch(mode));
-        $('btn-back-menu').addEventListener('click', () => { if (net.live) return leaveRoom(); hideResult(); startDemo(); openMenu(); });
+        $('btn-fullscreen').addEventListener('click', () => { goFullscreen().then(lockLandscape); });
+        $('btn-quit-match').addEventListener('click', () => { $('quit-confirm').classList.remove('hidden'); });
+        $('quit-no').addEventListener('click', () => { $('quit-confirm').classList.add('hidden'); });
+        $('quit-yes').addEventListener('click', () => { $('quit-confirm').classList.add('hidden'); leaveToMain(); });
+        $('btn-rematch').addEventListener('click', () => net.forfeit ? leaveToMain() : (net.live ? backToRoom() : startMatch(mode)));
+        $('btn-back-menu').addEventListener('click', () => { if (net.forfeit) return leaveToMain(); if (net.live) return leaveRoom(); hideResult(); startDemo(); openMenu(); });
         $('btn-voxel-tool').addEventListener('click', useVoxelTool);
-        $('btn-toggle-tech').addEventListener('click', () => $('tech-panel').classList.toggle('hidden'));
         const diffBtns = [...document.querySelectorAll('[data-diff]')];
         function showDiff() { diffBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.diff === difficulty)); }
         diffBtns.forEach(b => b.addEventListener('click', () => { difficulty = b.dataset.diff; store.set('difficulty', difficulty); showDiff(); }));
@@ -4019,8 +4116,8 @@ video {
         const showMute = () => { $('btn-mute').textContent = sfx.muted ? 'الصوت: مغلق' : 'الصوت: يعمل'; };
         sfx.muted = store.get('muted', '0') === '1'; showMute();
         $('btn-mute').addEventListener('click', () => { sfx.muted = !sfx.muted; store.set('muted', sfx.muted ? '1' : '0'); if (sfx.muted) { if (sfx.ctx) sfx.ctx.suspend(); } else sfx.init(); showMute(); });
-        sfx.volume = clamp(+store.get('volume', '0.8') || 0, 0, 1); $('volume').value = sfx.volume * 100;
-        $('volume').addEventListener('input', e => { sfx.setVolume(e.target.value / 100); store.set('volume', String(e.target.value / 100)); });
+        sfx.volume = clamp(+store.get('volume2', '1') || 0, 0, 1); $('volume').value = Math.round(sfx.volume * 100);
+        $('volume').addEventListener('input', e => { sfx.setVolume(e.target.value / 100); store.set('volume2', String(e.target.value / 100)); });
 
         // ============================================================
         // الإعدادات وتخصيص أماكن الأزرار
@@ -4051,8 +4148,9 @@ video {
             if ($('hud').classList.contains('hidden')) return;
             CONTROLS.forEach(el => { el.style.translate = 'none'; el.style.scale = 'none'; });
             const base = CONTROLS.map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; });
-            const belowTop = Math.max(0, $('hud-top').getBoundingClientRect().bottom, $('tools').getBoundingClientRect().bottom);
-            const heightScale = clamp(innerHeight / 400, 0.8, 1);
+            const tr = $('tools').getBoundingClientRect();
+            const belowTop = Math.max(0, $('hud-top').getBoundingClientRect().bottom, tr.left > innerWidth / 2 ? tr.bottom : 0);
+            const heightScale = clamp(innerHeight / 440, 0.7, 1);
             CONTROLS.forEach((el, i) => {
                 const q = layout[el.id]; if (!q) return;
                 const [bx, by, half] = base[i], s = clamp(q.s, 0.6, 1.7) * heightScale, h = half * s;
@@ -4102,13 +4200,12 @@ video {
             $('start-overlay').classList.add('hidden'); $('settings').classList.remove('hidden');
         }
         function closeSettings() { $('settings').classList.add('hidden'); if (reopen === 'game') resume(); else $('start-overlay').classList.remove('hidden'); }
-        $('btn-settings').addEventListener('click', () => { if (phase !== 'over') openSettings('game'); });
         $('btn-menu-settings').addEventListener('click', () => openSettings('menu'));
         $('settings-close').addEventListener('click', closeSettings);
         $('btn-edit').addEventListener('click', startEdit);
         const setOpacity = v => { document.documentElement.style.setProperty('--ctl', v / 100); };
-        $('opacity').value = store.get('opacity', '100'); setOpacity($('opacity').value);
-        $('opacity').addEventListener('input', e => { setOpacity(e.target.value); store.set('opacity', e.target.value); });
+        $('opacity').value = store.get('opacity2', '40'); setOpacity($('opacity').value);
+        $('opacity').addEventListener('input', e => { setOpacity(e.target.value); store.set('opacity2', e.target.value); });
         loadLayout();
 
         // ============================================================
@@ -4136,14 +4233,6 @@ video {
             fogLayers.forEach(f => { f.visible = q.fog; }); godRays.forEach(g => { g.visible = q.fog; });
             blobMat.opacity = q.shadow ? 0.16 : 0.4;
             $('btn-quality').textContent = 'الجودة: ' + q.name;
-            const on = { shadow: q.shadow > 0, fog: q.fog, steps: q.fx > 0.5 }; let n = 0;
-            $('features-grid').replaceChildren(...FEATURES.map(f => {
-                const ok = !Array.isArray(f) || on[f[1]]; if (ok) n++;
-                const c = document.createElement('span'), d = document.createElement('span'); c.className = 'feature-chip'; d.className = 'dot';
-                if (!ok) { c.style.opacity = 0.45; d.style.cssText = 'background:#78716c;box-shadow:none'; }
-                c.append(d, Array.isArray(f) ? f[0] : f); return c;
-            }));
-            $('btn-toggle-tech').textContent = `الميزات المفعّلة: ${n}/27 ▾`;
         }
         $('btn-quality').addEventListener('click', () => { quality = (quality + 2) % 3; autoQuality = false; store.set('quality', String(quality)); applyQuality(); });
         function resize() {
@@ -4162,7 +4251,7 @@ video {
             if (demo) {
                 const a = clock * 0.13; camera.position.set(Math.sin(a) * 7.6, 2.9, Math.cos(a) * 7.6); camera.lookAt(0, 1.1, 0); return;
             }
-            const who = player.alive || !ally || !ally.alive ? player : ally, T = who.target;
+            let who = player; if (!player.alive) { if (ally && ally.alive) who = ally; else { const live = fighters.find(f => f.alive); if (live) who = live; } } const T = who.target;
             if (T) camYaw += angDiff(Math.atan2(T.pos.x - who.pos.x, T.pos.z - who.pos.z), camYaw) * (1 - Math.exp(-5.5 * dt));
             const tall = innerWidth < innerHeight, s = Math.sin(camYaw), c = Math.cos(camYaw);
             let back = tall ? 5.0 : 4.3; const side = tall ? 2.0 : 2.3, up = tall ? 3.05 : 2.6;
@@ -4241,7 +4330,7 @@ video {
                 } else think(f, dt);
             }
             fighters.forEach(f => f.update(dt));
-            checkRound(dt); if (net.live) sendKnights(dt); updateEffects(dt); updateCamera(dt);
+            checkRound(dt); if (net.live) { sendKnights(dt); latency.flush(); } updateEffects(dt); updateCamera(dt);
             if (!demo) { updateHud(); updateMarkers(); }
         }
         // ============================================================
@@ -4257,7 +4346,7 @@ video {
         const cleanName = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14);
         const net = {
             api: null, room: null, code: '', me: '', name: cleanName(store.get('name', '')), roster: null, live: false, side: 0, slot: -1, joinedAt: 0,
-            seen: {}, evOut: [], evId: 0, evIn: {}, tick: 0, sendT: 0, rs: 0, match: 0, unsub: [], want: null,
+            seen: {}, evOut: [], evId: 0, evIn: {}, haOut: [], haId: 0, haIn: {}, haOff: {}, dcEv: 0, dcHa: 0, kSig: '', tick: 0, sendT: 0, rs: 0, match: 0, unsub: [], want: null, win: null, forfeit: false,
             random: false, homeMode: 1, preOrder: [], ffaCd: 0, ffaCdT: 0, ffaN: 0, creating: false,
             get host() { return !!this.roster && this.roster.h === this.me; }
         };
@@ -4304,15 +4393,20 @@ video {
                 ws.onerror = () => {};
             }
             _read(data) {
-                const b = new Uint8Array(data), type = b[0] >> 4;
-                let i = 1, rl = 0, mult = 1; while (true) { const d = b[i++]; rl += (d & 127) * mult; if (!(d & 128)) break; mult *= 128; }
-                if (type === 2) { // CONNACK
-                    if (b[i + 1] === 0) { clearTimeout(this.cxTimer); this.ok = true; this.everOn = true; this.attempt = 0; if (this.connCb) this.connCb('on'); for (const [f, r] of this.subs) { this._sendSub(f); r(); } const q = this.pend; this.pend = []; q.forEach(([r]) => r()); }
-                    else { this.idx++; this._retry(); }
-                } else if (type === 3) { // PUBLISH
-                    const tl = (b[i] << 8) | b[i + 1]; i += 2; const topic = dec8(b.slice(i, i + tl)); i += tl; const payload = b.slice(i, i + rl - 2 - tl);
-                    if (this.msgCb) this.msgCb(topic, payload);
-                } else if (type === 13) { /* PINGRESP */ }
+                const b = new Uint8Array(data); let off = 0;
+                while (off < b.length) {
+                    const type = b[off] >> 4;
+                    let i = off + 1, rl = 0, mult = 1; while (true) { const d = b[i++]; rl += (d & 127) * mult; if (!(d & 128)) break; mult *= 128; }
+                    const end = i + rl;
+                    if (type === 2) { // CONNACK
+                        if (b[i + 1] === 0) { clearTimeout(this.cxTimer); this.ok = true; this.everOn = true; this.attempt = 0; if (this.connCb) this.connCb('on'); for (const [f, r] of this.subs) { this._sendSub(f); r(); } const q = this.pend; this.pend = []; q.forEach(([r]) => r()); }
+                        else { this.idx++; this._retry(); }
+                    } else if (type === 3) { // PUBLISH
+                        const tl = (b[i] << 8) | b[i + 1]; i += 2; const topic = dec8(b.slice(i, i + tl)); i += tl; const payload = b.slice(i, i + end - i);
+                        if (this.msgCb) this.msgCb(topic, payload);
+                    }
+                    off = end;
+                }
             }
             _pid() { this.pktId = (this.pktId % 65535) + 1; return Uint8Array.of(this.pktId >> 8, this.pktId & 255); }
             _sendSub(filter) { this.ws.send(mqttPacket(8, 2, [this._pid(), mqttStr(filter), Uint8Array.of(0)])); }
@@ -4397,11 +4491,17 @@ video {
                 } else if (kind === 'p') {
                     const id = parts[4];
                     if (this.room && this.room.code === code) this.room.onPeerMessage(id, payload);
+                } else if (kind === 'v') {
+                    const id = parts[4];
+                    if (this.room && this.room.code === code) this.room.onVoiceMessage(id, payload);
+                } else if (kind === 's') {
+                    const id = parts[4];
+                    if (this.room && this.room.code === code) ping.onMsg(id, payload);
                 }
             }
         };
         class MqttRoom {
-            constructor(transport, code) { this.t = transport; this.code = code; this.prefix = NS + '/' + code; this.topic = this.prefix + '/#'; this.selfId = SELF_ID; this.peerMap = new Map(); this.cb = null; this.err = null; this.state = {}; this.dirty = true; this.last = 0; this.timers = []; }
+            constructor(transport, code) { this.t = transport; this.code = code; this.prefix = NS + '/' + code; this.topic = this.prefix + '/#'; this.selfId = SELF_ID; this.peerMap = new Map(); this.cb = null; this.err = null; this.voiceCb = null; this.state = {}; this.dirty = true; this.last = 0; this.timers = []; }
             async enter() {
                 this.t.client.onMessage((t, p) => this.t.dispatch(t, p));
                 await this.t.client.subscribe(this.topic);
@@ -4431,10 +4531,226 @@ video {
             list() { return [{ peer: this.selfId, kind: 'viewer', sameTab: true, presence: this.state }].concat([...this.peerMap.values()]); }
             peers() { return this.list(); }
             onPeers(cb, err) { this.cb = cb; this.err = err; return () => { this.cb = null; }; }
+            onVoiceMessage(id, payload) { if (id === this.selfId) return; const cb = this.voiceCb; if (cb) cb(id, payload); }
+            onVoice(cb) { this.voiceCb = cb; return () => { this.voiceCb = null; }; }
+            publishVoice(payload) { this.t.client.publish(this.prefix + '/v/' + this.selfId, payload); }
             presence(o) { if (!o) return Promise.resolve(); Object.assign(this.state, o); this.dirty = true; return Promise.resolve(); }
             publish() { this.last = performance.now(); const payload = utf8(JSON.stringify(this.state)); this.t.client.publish(this.prefix + '/p/' + this.selfId, payload); }
             async leave() { this.timers.forEach(clearInterval); this.timers = []; this.t.room = null; this.t.client.publish(this.prefix + '/p/' + this.selfId, new Uint8Array(0)); }
         }
+
+        // ---------- قنوات بيانات WebRTC (مواقع غير موثوقة، أحداث موثوقة) ----------
+        const dc = {
+            chs: new Map(),
+            get(id) { let c = this.chs.get(id); if (!c) { c = { posSend: null, evSend: null, posRecv: null, evRecv: null, posOpen: false, evOpen: false, lastSeq: 0 }; this.chs.set(id, c); } return c; },
+            open(id) { const c = this.chs.get(id); return !!(c && c.posOpen && c.evOpen); },
+            attach(id, pc) {
+                const c = this.get(id);
+                try { c.posSend = pc.createDataChannel('pos', { ordered: false, maxRetransmits: 0 }); } catch (e) {}
+                try { c.evSend = pc.createDataChannel('ev', { ordered: true }); } catch (e) {}
+                if (c.posSend) { c.posSend.binaryType = 'arraybuffer'; c.posSend.onopen = () => { c.posOpen = true; }; c.posSend.onclose = () => { c.posOpen = false; }; }
+                if (c.evSend) { c.evSend.onopen = () => { c.evOpen = true; }; c.evSend.onclose = () => { c.evOpen = false; }; }
+                pc.ondatachannel = e => {
+                    const ch = e.channel;
+                    if (ch.label === 'pos') { ch.binaryType = 'arraybuffer'; c.posRecv = ch; ch.onmessage = ev => dc.onPos(id, ev.data); }
+                    else if (ch.label === 'ev') { c.evRecv = ch; ch.onmessage = ev => dc.onEv(id, ev.data); }
+                };
+            },
+            drop(id) { this.chs.delete(id); },
+            sendPos(id, buf) { const c = this.chs.get(id); if (c && c.posSend && c.posOpen) { try { c.posSend.send(buf); } catch (e) {} } },
+            sendEv(id, obj) { const c = this.chs.get(id); if (c && c.evSend && c.evOpen) { try { c.evSend.send(JSON.stringify(obj)); } catch (e) {} } },
+            onPos(id, data) {
+                if (!net.live) return;
+                let b; try { b = new Uint8Array(data); } catch (e) { return; }
+                if (b.length < 14) return;
+                const c = this.chs.get(id); const seq = (b[0] << 8) | b[1];
+                if (!c) return; const d = (seq - c.lastSeq) & 0xffff; if (c.got && (d === 0 || d > 0x8000)) return; c.got = true; c.lastSeq = seq;
+                const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+                latency.push(id, dcApplyPos, [id, { fid: b[2], x: clamp(v.getInt16(3) / 100, -14, 14), z: clamp(v.getInt16(5) / 100, -14, 14), yaw: v.getInt16(7) / 1000, vx: ((b[9] << 24) >> 24) / 9, vz: ((b[10] << 24) >> 24) / 9, hp: clamp(b[11], 0, 100), stam: clamp(b[12], 0, 100), alive: b[13] }]);
+            },
+            onEv(id, data) {
+                if (!net.live) return;
+                let m = null;
+                try { m = typeof data === 'string' ? JSON.parse(data) : JSON.parse(dec8(data) || ''); } catch (e) { return; }
+                if (!m) return;
+                if (m.p !== undefined) { dc.sendEv(id, { o: m.p }); return; }
+                if (m.o !== undefined) { ping.onPong(id, m.o); return; }
+                if (Array.isArray(m.k)) for (const a of m.k.slice(0, 1)) latency.push(id, applyKnight, [id, a]);
+                if (Array.isArray(m.e)) readEventsList(id, m.e, net.rs);
+                if (Array.isArray(m.h)) readAttemptsList(id, m.h, net.rs);
+            }
+        };
+
+        // ---------- قياس زمن الرحلة (Ping) وتوازن التأخير ----------
+        const ping = {
+            rtt: new Map(), pend: new Map(), seq: 0, timer: 0,
+            req(peer) {
+                if (!net.room) return;
+                const q = ++this.seq, t = performance.now();
+                this.pend.set(q, { peer, t });
+                if (dc.open(peer)) dc.sendEv(peer, { p: q });
+                else if (netTransport.client && netTransport.client.ok) netTransport.client.publish(NS + '/' + net.code + '/s/' + SELF_ID, utf8(JSON.stringify({ q, to: peer, t })));
+            },
+            onMsg(from, payload) {
+                let o = null; try { o = JSON.parse(dec8(payload) || ''); } catch (e) { o = null; }
+                if (!o) return;
+                if (o.resp) this.onPong(from, o.q);
+                else if (o.to === SELF_ID && netTransport.client && netTransport.client.ok) netTransport.client.publish(NS + '/' + net.code + '/s/' + SELF_ID, utf8(JSON.stringify({ q: o.q, from: SELF_ID, resp: 1 })));
+            },
+            onPong(from, q) {
+                const p = this.pend.get(q); if (!p || p.peer !== from) return;
+                this.rtt.set(from, Math.max(1, Math.round(performance.now() - p.t))); this.pend.delete(q);
+            },
+            start() { this.stop(); this.timer = setInterval(() => { const slots = (net.roster && net.roster.slots) || []; for (const id of slots) if (id && id !== net.me) this.req(id); }, 2000); },
+            stop() { if (this.timer) clearInterval(this.timer); this.timer = 0; this.rtt.clear(); this.pend.clear(); },
+            get(id) { return this.rtt.get(id) || 0; }
+        };
+        // توازن التأخير: تأخير اللاعب الأسرع ليقترب من الأبطأ (بسقف 100ms)
+        const latency = {
+            queue: new Map(),
+            delay(id) {
+                const slots = (net.roster && net.roster.slots) || [];
+                let mx = 0; for (const x of slots) if (x && x !== net.me) mx = Math.max(mx, ping.get(x));
+                return clamp(mx - ping.get(id), 0, 100);
+            },
+            push(peer, fn, arg) {
+                const d = this.delay(peer), q = this.queue.get(peer) || [];
+                if (d <= 0 && !q.length) { fn(arg); return; }
+                const last = q.length ? q[q.length - 1].t : 0;
+                q.push({ t: Math.max(performance.now() + d, last), fn, arg }); this.queue.set(peer, q);
+            },
+            flush() {
+                const now = performance.now();
+                for (const [peer, q] of [...this.queue]) {
+                    const keep = []; for (const it of q) { if (it.t <= now) it.fn(it.arg); else keep.push(it); }
+                    if (keep.length) this.queue.set(peer, keep); else this.queue.delete(peer);
+                }
+            }
+        };
+
+        // ---------- صوت مباشر عبر WebRTC (mesh فوق إشارات MQTT) ----------
+        const STUN = ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'];
+        const voice = {
+            pcs: new Map(), els: new Map(), chain: new Map(), mic: null, on: false, up: false, vol: 1,
+            setVol(v) { this.vol = v; for (const el of this.els.values()) el.volume = v; },
+            sig(id, msg) { if (net.room) { msg = Object.assign({ to: id }, msg); net.room.publishVoice(utf8(JSON.stringify(msg))); } },
+            async micUp() {
+                if (this.mic) return true;
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+                try { this.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); return true; } catch (e) { return false; }
+            },
+            // صاحب المعرّف الأصغر وحده يرسل العروض، فلا يحدث تصادم بين عرضين
+            offers(id) { return SELF_ID < id; },
+            audioOf(pc) { return pc.getTransceivers().find(t => t.receiver.track.kind === 'audio'); },
+            sendMic(pc) { const tr = this.audioOf(pc); if (tr) tr.sender.replaceTrack(this.on && this.mic ? this.mic.getAudioTracks()[0] : null).catch(() => {}); },
+            makePc(id, sid) {
+                const pc = new RTCPeerConnection({ iceServers: [{ urls: STUN }] });
+                pc._sid = sid; pc._born = performance.now(); pc._ice = [];
+                this.pcs.set(id, pc);
+                dc.attach(id, pc);
+                pc.onicecandidate = e => { if (e.candidate) this.sig(id, { s: pc._sid, ice: e.candidate }); };
+                pc.ontrack = e => this.playRemote(id, (e.streams && e.streams[0]) || new MediaStream([e.track]));
+                pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && this.pcs.get(id) === pc) this.drop(id); };
+                return pc;
+            },
+            // عنصر صوت عادي: يعمل معه إلغاء الصدى في كروم
+            playRemote(id, st) {
+                let el = this.els.get(id); if (!el) { el = new Audio(); el.autoplay = true; this.els.set(id, el); }
+                el.srcObject = st; el.volume = this.vol;
+                el.play().catch(() => addEventListener('pointerdown', () => el.play().catch(() => {}), { once: true }));
+            },
+            drop(id) {
+                const pc = this.pcs.get(id); if (pc) { this.pcs.delete(id); try { pc.close(); } catch (e) {} }
+                const el = this.els.get(id); if (el) { el.pause(); el.srcObject = null; this.els.delete(id); }
+                dc.drop(id);
+            },
+            handle(id, msg) {
+                const next = (this.chain.get(id) || Promise.resolve()).then(() => this.signal(id, msg)).catch(() => {});
+                this.chain.set(id, next);
+            },
+            async signal(id, msg) {
+                if (!this.up || !msg.s) return;
+                let pc = this.pcs.get(id);
+                if (!this.offers(id) && msg.sdp && msg.sdp.type === 'offer') {
+                    let early = [];
+                    if (pc && pc._sid !== msg.s) { if (pc._sid && pc.remoteDescription) { this.drop(id); pc = null; } else { early = pc._ice; pc._ice = []; } }
+                    if (!pc) pc = this.makePc(id, msg.s);
+                    pc._sid = msg.s;
+                    await pc.setRemoteDescription(msg.sdp);
+                    const tr = this.audioOf(pc); if (tr) tr.direction = 'sendrecv';
+                    this.sendMic(pc);
+                    await pc.setLocalDescription(await pc.createAnswer()); this.sig(id, { s: pc._sid, sdp: pc.localDescription });
+                    for (const c of early.concat(pc._ice)) if (c.s === msg.s) await pc.addIceCandidate(c.ice).catch(() => {});
+                    pc._ice = [];
+                    return;
+                }
+                if (!pc) return;
+                if (msg.ice) {
+                    if (pc.remoteDescription && pc._sid === msg.s) await pc.addIceCandidate(msg.ice);
+                    else pc._ice.push({ s: msg.s, ice: msg.ice });
+                } else if (msg.sdp && msg.sdp.type === 'answer' && pc._sid === msg.s && pc.signalingState === 'have-local-offer') {
+                    await pc.setRemoteDescription(msg.sdp);
+                    for (const c of pc._ice) if (c.s === msg.s) await pc.addIceCandidate(c.ice).catch(() => {});
+                    pc._ice = [];
+                }
+            },
+            async toggleMic() {
+                if (!this.up) return;
+                if (this.on) {
+                    this.on = false;
+                    for (const pc of this.pcs.values()) this.sendMic(pc);
+                    if (this.mic) { this.mic.getTracks().forEach(t => t.stop()); this.mic = null; }
+                } else {
+                    const ok = await this.micUp();
+                    if (!ok) { popup('تعذر فتح الميكروفون', '#fca5a5'); return; }
+                    if (!this.up) { this.mic.getTracks().forEach(t => t.stop()); this.mic = null; return; }
+                    this.on = true;
+                    for (const pc of this.pcs.values()) this.sendMic(pc);
+                }
+                updateVoiceUI();
+            },
+            ensure(id) {
+                if (!this.up) return;
+                const old = this.pcs.get(id);
+                if (old) { // عرض ضاع أو اتصال لم يكتمل: أعد المحاولة
+                    if (!this.offers(id) || dc.open(id) || performance.now() - old._born < 6000) return;
+                    this.drop(id);
+                }
+                const offer = this.offers(id), pc = this.makePc(id, offer ? Math.random().toString(36).slice(2, 10) : '');
+                if (!offer) return;
+                pc.addTransceiver('audio', { direction: 'sendrecv' }); this.sendMic(pc);
+                pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => this.sig(id, { s: pc._sid, sdp: pc.localDescription })).catch(() => {});
+            },
+            start() {
+                this.stop();
+                this.up = true;
+                const others = () => ((net.roster && net.roster.slots) || []).filter(id => id && id !== net.me);
+                others().forEach(id => this.ensure(id));
+                // إعادة إنشاء قنوات البيانات/الصوت لأي طرف انقطع اتصاله
+                this.meshTimer = setInterval(() => { if (this.up && net.live) others().forEach(id => { if (!dc.open(id)) this.ensure(id); }); }, 1500);
+                updateVoiceUI();
+            },
+            stop() {
+                this.up = false;
+                if (this.meshTimer) { clearInterval(this.meshTimer); this.meshTimer = 0; }
+                for (const id of [...this.pcs.keys()]) this.drop(id);
+                this.chain.clear();
+                if (this.mic) { this.mic.getTracks().forEach(t => t.stop()); this.mic = null; }
+                this.on = false; updateVoiceUI();
+            }
+        };
+        function updateVoiceUI() {
+            const bar = $('voice-bar'); if (!bar) return;
+            bar.classList.toggle('hidden', !(net.live && voice.up));
+            $('voice-toggle').textContent = voice.on ? '🎤 ميكروفون: مفتوح' : '🎤 ميكروفون: مغلق';
+            $('voice-toggle').classList.toggle('voice-on', voice.on);
+        }
+        const voiceRoute = (id, payload) => {
+            let m = {}; try { const t = dec8(payload); if (t) m = JSON.parse(t); } catch (e) { m = {}; }
+            if (m && m.to === net.me) voice.handle(id, m);
+        };
+        $('voice-toggle').addEventListener('click', () => voice.toggleMic());
+        $('voice-volume').addEventListener('input', e => voice.setVol(e.target.value / 100));
 
         async function openOnline() {
             $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden'); $('net-name').value = net.name; showNet();
@@ -4512,20 +4828,24 @@ video {
             try {
                 const room = await netTransport.join('arena-' + code);
                 const o = opts || {};
-                Object.assign(net, { room, code, roster: null, me: '', seen: {}, evOut: [], evIn: {}, live: false, slot: -1, match: 0, want: null, joinedAt: performance.now(), creating: create, random: !!o.random, preOrder: o.order && o.order.length ? o.order.slice() : [] });
+                Object.assign(net, { room, code, roster: null, me: '', seen: {}, evOut: [], evIn: {}, haOut: [], haIn: {}, live: false, slot: -1, match: 0, want: null, joinedAt: performance.now(), creating: create, random: !!o.random, preOrder: o.order && o.order.length ? o.order.slice() : [] });
                 if (o.mode) net.homeMode = o.mode;
                 send({ name: net.name, roster: null, g: null, k: null, ev: null, want: null });
-                net.unsub = [room.onPeers(onRoomPeers, e => { netFail(e); leaveRoom(true); })];
+                net.unsub = [room.onPeers(onRoomPeers, e => { netFail(e); leaveRoom(true); }), room.onVoice(voiceRoute)];
             } catch (e) { netFail(e); }
             entering = false;
         }
         function leaveRoom(keepMsg) {
             const room = net.room; if (!room) return;
-            net.unsub.forEach(f => f()); const lc = net.code;
+            net.unsub.forEach(f => f());
+            const was = net.live;
+            if (was) { voice.stop(); try { send({ bye: 1 }); room.publish(); } catch (e) {} }
+            ping.stop();
+            const lc = net.code;
             if (net.random && netTransport.client && netTransport.client.ok) netTransport.client.publish('cva1/mm/' + (net.roster ? net.roster.mode : net.homeMode) + '/room/' + SELF_ID, new Uint8Array(0));
             net.room = null; net.roster = null; room.leave().catch(() => {}); if (!net.random) netTransport.clearOpen(lc);
             net.random = false; net.ffaCd = 0;
-            const was = net.live; net.live = false; if (!keepMsg) netMsg('');
+            net.live = false; if (!keepMsg) netMsg('');
             if (was) { hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden'); }
             showNet();
         }
@@ -4534,8 +4854,9 @@ video {
             const mine = ch.peers.find(p => p.sameTab); if (mine) net.me = mine.peer;
             const now = performance.now();
             for (const p of [...ch.joined, ...ch.updated]) if (p.kind === 'viewer') {
-                net.seen[p.peer] = now; if (p.sameTab) continue;
-                readRoster(p); if (net.live) { readRound(p); readKnights(p); readEvents(p); }
+                net.seen[p.peer] = now; if (p.presence && p.presence.bye) net.seen[p.peer] = -1e12;
+                if (p.sameTab) continue;
+                readRoster(p); if (net.live) { readRound(p); readKnights(p); readEvents(p); readAttempts(p); }
             }
             showNet();
         }
@@ -4546,7 +4867,7 @@ video {
             const cur = net.roster; if (!cur) netMsg('');
             if (cur && cur.h !== r.h && (r.t < cur.t || r.t === cur.t && r.h > cur.h)) return;
             net.creating = false;
-            net.roster = { t: num(r.t, 0, 1e6), h: r.h, order: r.order.slice(0, 5).map(String), mode: r.mode === 1 ? 1 : r.mode === 3 ? 3 : 2, diff: DIFF[r.diff] ? r.diff : 'normal', slots: [0, 1, 2, 3, 4].map(i => typeof r.slots[i] === 'string' ? r.slots[i] : null), m: num(r.m, 0, 1e15), live: !!r.live };
+            net.roster = { t: num(r.t, 0, 1e6), h: r.h, order: r.order.slice(0, 6).map(String), mode: r.mode === 1 ? 1 : r.mode === 3 ? 3 : 2, diff: DIFF[r.diff] ? r.diff : 'normal', slots: [0, 1, 2, 3, 4, 5].map(i => typeof r.slots[i] === 'string' ? r.slots[i] : null), m: num(r.m, 0, 1e15), live: !!r.live };
             syncMatch();
         }
         function pushRoster() {
@@ -4558,20 +4879,20 @@ video {
         function syncMatch() {
             const r = net.roster, i = r.slots.indexOf(net.me);
             if (r.live && r.m !== net.match && i >= 0 && !net.live) return startOnline();
-            if (net.live && (!r.live && phase !== 'over' || i < 0 && r.live)) { net.live = false; hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden'); netMsg(i < 0 ? 'خرجت من المباراة بسبب انقطاع. ستدخل المباراة القادمة.' : ''); }
-            else if (net.live) fighters.forEach(f => {
+            if (net.live && (!r.live && phase !== 'over' || i < 0 && r.live)) { voice.stop(); net.live = false; hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden'); netMsg(i < 0 ? 'خرجت من المباراة بسبب انقطاع. ستدخل المباراة القادمة.' : ''); }
+            else if (net.live) { fighters.forEach(f => {
                 f.local = r.slots[f.id] === net.me; f.bot = false;
                 if (!r.slots[f.id] && f.alive) { f.alive = false; f.hp = 0; f.attack = null; f.set('dead', 1); }
                 nameFighter(f);
-            });
+            }); for (const id of [...voice.pcs.keys()]) if (!r.slots.includes(id)) voice.drop(id); }
         }
         function claimHost(gone) {
-            const r = net.roster || { t: 0, order: [net.me], mode: net.homeMode, diff: difficulty, slots: [net.me, null, null, null, null], m: 0, live: false };
+            const r = net.roster || { t: 0, order: [net.me], mode: net.homeMode, diff: difficulty, slots: [net.me, null, null, null, null, null], m: 0, live: false };
             net.roster = { ...r, t: r.t + 1, h: net.me, order: r.order.filter(p => p !== gone).slice(0, capOf(r.mode)), slots: r.slots.map(p => p === gone ? null : p) };
             if (net.live) sendRound(); pushRoster();
         }
         function claimHostRandom(mode, order) {
-            const cap = capOf(mode), slots = Array(5).fill(null);
+            const cap = capOf(mode), slots = Array(6).fill(null);
             order.slice(0, cap).forEach((id, i) => slots[i] = id);
             net.roster = { t: 1, h: net.me, order: order.slice(0, cap), mode, diff: difficulty, slots, m: 0, live: false };
             pushRoster(); mmAnnounceRoom();
@@ -4608,12 +4929,12 @@ video {
                 for (let i = n; i < FFA_N; i++) if (r.slots[i]) { r.slots[i] = null; changed = true; }
                 for (const id of r.order) {
                     const at = r.slots.indexOf(id);
-                    if (at < 0) { const f = [0, 1, 2, 3, 4].find(i => i < n && !r.slots[i]); if (f != null) { r.slots[f] = id; changed = true; } }
+                    if (at < 0) { const f = [0, 1, 2, 3, 4, 5].find(i => i < n && !r.slots[i]); if (f != null) { r.slots[f] = id; changed = true; } }
                 }
                 if (net.random) {
                     const present = r.order.filter(id => id === net.me || (net.seen[id] && now - net.seen[id] < 2500));
                     if (r.mode === 3) {
-                        if (present.length >= 5) hostStart();
+                        if (present.length >= 6) hostStart();
                         else if (present.length >= 2) {
                             if (present.length !== net.ffaN) { net.ffaN = present.length; net.ffaCd = 5000; net.ffaCdT = now; }
                             else if (!net.ffaCd) { net.ffaCd = 5000; net.ffaCdT = now; }
@@ -4622,6 +4943,20 @@ video {
                     } else if (present.length >= n) hostStart();
                     mmAnnounceRoom();
                 }
+            }
+            if (r.live) {
+                const present = r.order.filter(id => id === net.me || (net.seen[id] && now - net.seen[id] < 6000));
+                let fo = null;
+                if (r.mode === 3) {
+                    const rem = r.order.filter(id => present.includes(id));
+                    if (rem.length <= 1) fo = rem.length === 1 ? r.slots.indexOf(rem[0]) : -1;
+                } else {
+                    const sideA = r.slots.filter((s2, i) => [0, 2].includes(i) && s2 && present.includes(s2)).length > 0;
+                    const sideB = r.slots.filter((s2, i) => [1, 3].includes(i) && s2 && present.includes(s2)).length > 0;
+                    if (!sideA && !sideB) fo = 'draw';
+                    else if (!sideA || !sideB) fo = (sideB ? 1 : 0) === net.side ? 'blue' : 'red';
+                }
+                if (fo !== null) endForfeit(fo);
             }
             if (changed) pushRoster();
         }, 400);
@@ -4635,77 +4970,136 @@ video {
             $(key).textContent = f === player && !net.live ? 'أنت (الأزرق)' : f.name;
         }
         function startOnline() {
-            const r = net.roster; net.slot = r.slots.indexOf(net.me); net.side = net.slot % 2; net.match = r.m; net.live = true;
-            net.rs = 0; net.evOut = []; net.sendT = 0; netPeers().forEach(p => { const e = p.presence.ev; net.evIn[p.peer] = Array.isArray(e) && e.length ? num(e[e.length - 1][0], 0, 1e9) : 0; });
+            const r = net.roster; net.slot = r.slots.indexOf(net.me); net.side = net.slot % 2; net.match = r.m; net.live = true; net.forfeit = false; net.win = null;
+            net.rs = 0; net.evOut = []; net.haOut = []; net.haIn = {}; net.haOff = {}; net.kSig = ''; net.dcEv = net.evId; net.dcHa = net.haId; net.sendT = 0; latency.queue.clear(); netPeers().forEach(p => { const e = p.presence.ev; net.evIn[p.peer] = Array.isArray(e) && e.length ? num(e[e.length - 1][0], 0, 1e9) : 0; const h = p.presence.ha; if (Array.isArray(h) && h.length) net.haIn[p.peer] = num(h[h.length - 1][0], 0, 1e9); });
             difficulty = r.diff; voxelBlocks.splice(0).forEach(b => scene.remove(b));
             $('online').classList.add('hidden'); $('settings').classList.add('hidden'); netMsg('');
-            launch(r.mode); syncMatch();
+            launch(r.mode); syncMatch(); voice.start(); ping.start();
             if (net.host) sendRound();
         }
-        function hostStart() { const r = net.roster; if (!net.host || r.live) return; r.m = Date.now(); r.live = true; net.ffaCd = 0; sfx.init(); pushRoster(); }
+        function hostStart() { const r = net.roster; if (!net.host || r.live) return; const foe = r.mode === 3 ? r.order.length >= 2 : [0, 2].some(i => r.slots[i]) && [1, 3].some(i => r.slots[i]); if (!foe) { netMsg('بانتظار لاعب خصم للبدء...'); return; } r.m = Date.now(); r.live = true; net.ffaCd = 0; sfx.init(); pushRoster(); }
         const relTeam = side => side === net.side ? 'blue' : 'red';
         function sendRound(win) {
             if (!net.live || !net.host) return; if (win !== undefined) net.win = win;
             const f = net.side;
             const g = isFFA()
-                ? { m: net.match, rs: net.rs, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: scores.slice(0, 5), w: net.win == null || typeof net.win !== 'number' ? -1 : net.win }
-                : { m: net.match, rs: net.rs, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: f ? [scoreRed, scoreBlue] : [scoreBlue, scoreRed], w: net.win == null || net.win === 'draw' ? -1 : net.win === 'blue' ? f : 1 - f };
+                ? { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: scores.slice(0, 6), w: net.win == null || typeof net.win !== 'number' ? -1 : net.win }
+                : { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: f ? [scoreRed, scoreBlue] : [scoreBlue, scoreRed], w: net.win == null || net.win === 'draw' ? -1 : net.win === 'blue' ? f : 1 - f };
             send({ g });
         }
         function readRound(p) {
             const g = p.presence.g; if (!g || p.peer !== net.roster.h || g.m !== net.match || !Array.isArray(g.s)) return;
             const ph = PHASES[g.p]; if (!ph) return;
-            if (isFFA()) scores = g.s.slice(0, 5).map(v => Math.round(num(v, 0, 9)));
+            net.forfeit = !!g.fo;
+            if (g.fo) net.win = isFFA() ? (g.w == null || g.w < 0 ? -1 : Math.round(num(g.w, 0, 5))) : (g.w === -1 ? 'draw' : relTeam(g.w));
+            if (isFFA()) scores = g.s.slice(0, 6).map(v => Math.round(num(v, 0, 9)));
             else { const s = g.s.map(v => Math.round(num(v, 0, 9))); scoreBlue = s[net.side]; scoreRed = s[1 - net.side]; }
             timer = num(g.tm, -5, 120, timer);
             if (g.rs !== net.rs) { net.rs = g.rs; round = Math.round(num(g.r, 1, 9, 1)); resetRound(); beginIntro(); }
             if (ph === phase) return;
             if (ph === 'fight') startFight();
-            else if (ph === 'end') endRound(isFFA() ? (g.w == null || g.w < 0 ? 'draw' : Math.round(num(g.w, 0, 4))) : (g.w === -1 ? 'draw' : relTeam(g.w)));
-            else if (ph === 'over') finishMatch();
+            else if (ph === 'end') endRound(isFFA() ? (g.w == null || g.w < 0 ? 'draw' : Math.round(num(g.w, 0, 5))) : (g.w === -1 ? 'draw' : relTeam(g.w)));
+            else if (ph === 'over') { net.win = isFFA() ? (g.w == null || g.w < 0 ? -1 : Math.round(num(g.w, 0, 5))) : (g.w === -1 ? 'draw' : relTeam(g.w)); finishMatch(); }
         }
         function netEvent(victim, from, kind, dmg, heavy, type) {
             if (!net.live) return;
             net.evOut.push([++net.evId, victim.id, from.id, KINDS.indexOf(kind), Math.round(dmg), heavy ? 1 : 0, AT.indexOf(type)]); if (net.evOut.length > 14) net.evOut.shift(); net.sendT = 0;
         }
-        function readEvents(p) {
-            const list = p.presence.ev; if (!Array.isArray(list) || p.presence.rs !== net.rs) return;
+        function readEvents(p) { readEventsList(p.peer, p.presence.ev, p.presence.rs); }
+        function readEventsList(peer, list, rs) {
+            if (!Array.isArray(list) || rs !== net.rs) return;
             for (const e of list.slice(-14)) {
-                if (!Array.isArray(e) || !(e[0] > (net.evIn[p.peer] || 0))) continue; net.evIn[p.peer] = e[0];
+                if (!Array.isArray(e) || !(e[0] > (net.evIn[peer] || 0))) continue; net.evIn[peer] = e[0];
                 const v = fighters[e[1]], f = fighters[e[2]], kind = KINDS[e[3]];
-                if (!v || !f || !kind || ownerOf(v.id) !== p.peer || v.team === f.team) continue;
+                if (!v || !f || !kind || ownerOf(v.id) !== peer || v.team === f.team) continue;
                 outcome(v, f, kind, num(e[4], 0, 100), !!e[5], AT[e[6]] || 'right');
             }
         }
+        // محاولة إصابة من المهاجم: [haId, victimId, fromId, typeIdx, power*100, victimX*100, victimZ*100, victimYaw*1000, tMs]
+        function netHitAttempt(from, victim, type, power) {
+            if (!net.live || !from || !victim || victim.id === from.id) return;
+            net.haOut.push([++net.haId, victim.id, from.id, AT.indexOf(type), Math.round((power || 1) * 100), Math.round(victim.pos.x * 100), Math.round(victim.pos.z * 100), Math.round(victim.yaw * 1000), performance.now()]);
+            while (net.haOut.length && performance.now() - net.haOut[0][8] > 260) net.haOut.shift(); // حد زمني لمنع ضرر متأخر
+            if (net.haOut.length > 20) net.haOut.shift(); net.sendT = 0;
+        }
+        function readAttempts(p) { readAttemptsList(p.peer, p.presence.ha, p.presence.rs); }
+        function readAttemptsList(peer, list, rs) {
+            if (!Array.isArray(list) || rs !== net.rs) return;
+            for (const a of list.slice(-20)) {
+                if (!Array.isArray(a) || !(a[0] > (net.haIn[peer] || 0))) continue;
+                net.haIn[peer] = a[0];
+                const v = fighters[a[1]], from = fighters[a[2]], type = AT[a[3]] || 'right';
+                if (!v || !from || !type || ownerOf(v.id) !== SELF_ID) continue; // أنا صاحب الضحية وحدي أحسم
+                // ساعة كل جهاز مستقلة: نقيس العمر نسبةً لأسرع رسالة وصلت من نفس الطرف
+                const gap = performance.now() - num(a[8], 0, 1e12), base = net.haOff[peer];
+                if (base === undefined || gap < base) net.haOff[peer] = gap;
+                else if (gap - base > 450) continue; // محاولة قديمة: ارفض
+                v.receive(from, type, num(a[4], 10, 300, 100) / 100, num(a[5], -1400, 1400) / 100, num(a[6], -1400, 1400) / 100, num(a[7], -31416, 31416) / 1000);
+            }
+        }
         const r2 = v => Math.round(v * 100) / 100;
+        function buildKnights() {
+            return fighters.filter(f => f.local).map(f => [f.id, r2(f.pos.x), r2(f.pos.z), r2(f.yaw), r2(f.vel.x + f.push.x), r2(f.vel.z + f.push.z), Math.round(f.hp), Math.round(f.stam), ST.indexOf(f.st), r2(f.t), r2(f.dur), AT.indexOf(f.attack), f.q, f.swing || 0,
+                (f.charged ? 1 : 0) | (f.holding && f.holding === f.attack ? 2 : 0) | (f.alive ? 4 : 0) | (f.riposte > 0 ? 8 : 0), f.target ? f.target.id : -1, r2(f.power || 1), f.bandages]);
+        }
+        function dcPosPacket(seq, f) {
+            const x = Math.round(clamp(f.pos.x, -14, 14) * 100), z = Math.round(clamp(f.pos.z, -14, 14) * 100), yaw = Math.round(f.yaw * 1000);
+            const vx = Math.round(clamp(f.vel.x + f.push.x, -14, 14) * 9), vz = Math.round(clamp(f.vel.z + f.push.z, -14, 14) * 9);
+            return Uint8Array.of(seq >> 8, seq & 255, f.id, x >> 8, x & 255, z >> 8, z & 255, yaw >> 8, yaw & 255, vx & 255, vz & 255, Math.round(clamp(f.hp, 0, 100)), Math.round(clamp(f.stam, 0, 100)), f.alive ? 1 : 0);
+        }
+        function dcApplyPos(pa) {
+            const id = pa[0], o = pa[1]; const f = fighters[o.fid];
+            if (!f || f.local || ownerOf(f.id) !== id) return;
+            f.net = { x: o.x, z: o.z, yaw: o.yaw, vx: o.vx, vz: o.vz, age: 0 };
+            f.hp = o.hp; f.stam = o.stam;
+            if (!o.alive && f.alive) f.die(null);
+        }
         function sendKnights(dt) {
             if ((net.sendT -= dt) > 0) return; net.sendT = 0.04; net.tick++;
-            send({ rs: net.rs, n: net.tick, ev: net.evOut, k: fighters.filter(f => f.local).map(f => [f.id, r2(f.pos.x), r2(f.pos.z), r2(f.yaw), r2(f.vel.x + f.push.x), r2(f.vel.z + f.push.z), Math.round(f.hp), Math.round(f.stam), ST.indexOf(f.st), r2(f.t), r2(f.dur), AT.indexOf(f.attack), f.q, f.swing || 0,
-                (f.charged ? 1 : 0) | (f.holding && f.holding === f.attack ? 2 : 0) | (f.alive ? 4 : 0) | (f.riposte > 0 ? 8 : 0), f.target ? f.target.id : -1, r2(f.power || 1), f.bandages]) });
+            const knights = buildKnights();
+            const peers = netPeers();
+            if (peers.some(p => !dc.open(p.peer))) send({ rs: net.rs, n: net.tick, ev: net.evOut, ha: net.haOut, k: knights });
+            // الحالة تُرسل فور تغيرها (بداية ضربة/صد) وليس كل 200ms فقط
+            const sig = knights.map(k => [k[8], k[11], k[12], k[13], k[14]].join()).join(';');
+            const stateNow = sig !== net.kSig || net.tick % 5 === 0; net.kSig = sig;
+            // القناة الموثوقة: كل حدث مرة واحدة
+            const ev = net.evOut.filter(x => x[0] > net.dcEv), ha = net.haOut.filter(x => x[0] > net.dcHa);
+            if (ev.length) net.dcEv = ev[ev.length - 1][0];
+            if (ha.length) net.dcHa = ha[ha.length - 1][0];
+            for (const p of peers) {
+                if (!dc.open(p.peer)) continue;
+                for (const f of fighters) if (f.local) dc.sendPos(p.peer, dcPosPacket(net.tick, f));
+                if (stateNow) dc.sendEv(p.peer, { k: knights });
+                if (ev.length) dc.sendEv(p.peer, { e: ev });
+                if (ha.length) dc.sendEv(p.peer, { h: ha });
+            }
             if (net.host && net.tick % 12 === 0) sendRound();
         }
         function readKnights(p) {
+            if (dc.open(p.peer)) return; // قناة البيانات لها الأولوية على MQTT
             const list = p.presence.k; if (!Array.isArray(list) || p.presence.rs !== net.rs) return;
-            for (const a of list.slice(0, 5)) {
-                if (!Array.isArray(a) || !a.every(Number.isFinite)) continue;
-                const f = fighters[a[0]], st = ST[a[8]]; if (!f || f.local || !st || ownerOf(f.id) !== p.peer) continue;
-                f.net = { x: num(a[1], -14, 14), z: num(a[2], -14, 14), yaw: a[3], vx: num(a[4], -14, 14), vz: num(a[5], -14, 14), age: 0 };
-                f.hp = num(a[6], 0, 100); f.stam = num(a[7], 0, 100); f.bandages = a[17];
-                const q = a[12], attack = AT[a[11]] || null, fl = a[14], T = fighters[a[15]]; f.target = T && T.team !== f.team ? T : f.target;
-                f.holding = fl & 2 ? attack : null; f.riposte = fl & 8 ? 0.2 : 0;
-                if (!(fl & 4)) { if (f.alive) f.die(null); continue; }
-                if (!f.alive) continue;
-                if (f.predict > 0 && st !== f.st) continue;
-                const same = q === f.q && st === f.st;
-                if (same) { f.behind = 0; f.dur = num(a[10], 0, 4); f.charged = !!(fl & 1); f.power = num(a[16], 0, 3, 1); if (Math.abs(f.t - a[9]) > 0.3) f.t = num(a[9], 0, 4); continue; }
-                // المحاكاة المحلية قد تسبق آخر حزمة بقليل
-                if (q < f.q && (f.behind = (f.behind || 0) + 1) < 10) continue;
-                f.behind = 0;
-                if (a[13] !== f.netSwing) { f.netSwing = a[13]; f.swing = ++swingCounter; f.hitSet.clear(); f.landed = false; }
-                f.attack = ['windup', 'active', 'recover'].includes(st) ? attack : null; if (st === 'active' && !f.attack) continue;
-                f.set(st, num(a[10], 0, 4)); f.t = num(a[9], 0, 4); f.q = q; f.charged = !!(fl & 1); f.power = num(a[16], 0, 3, 1); if (st === 'windup') f.windT = Math.max(0.05, (f.charged ? f.dur - HEAVY.extra : f.dur) * 0.8);
-                if (st === 'heal') sfx.playBandage(f.pos); else if (st === 'dash') sfx.playWhoosh(0.6, f.pos); else if (st === 'active') sfx.playWhoosh(f.charged ? 0.8 : 1.15, f.pos);
-            }
+            for (const a of list.slice(0, 5)) latency.push(p.peer, applyKnight, [p.peer, a]);
+        }
+        function applyKnight(pa) {
+            const peer = pa[0], a = pa[1];
+            if (!Array.isArray(a) || !a.every(Number.isFinite)) return;
+            const f = fighters[a[0]], st = ST[a[8]]; if (!f || f.local || !st || ownerOf(f.id) !== peer) return;
+            f.net = { x: num(a[1], -14, 14), z: num(a[2], -14, 14), yaw: a[3], vx: num(a[4], -14, 14), vz: num(a[5], -14, 14), age: 0 };
+            f.hp = num(a[6], 0, 100); f.stam = num(a[7], 0, 100); f.bandages = a[17];
+            const q = a[12], attack = AT[a[11]] || null, fl = a[14], T = fighters[a[15]]; f.target = T && T.team !== f.team ? T : f.target;
+            f.holding = fl & 2 ? attack : null; f.riposte = fl & 8 ? 0.2 : 0;
+            if (!(fl & 4)) { if (f.alive) f.die(null); return; }
+            if (!f.alive) return;
+            if (f.predict > 0 && st !== f.st) return;
+            const same = q === f.q && st === f.st;
+            if (same) { f.behind = 0; f.dur = num(a[10], 0, 4); f.charged = !!(fl & 1); f.power = num(a[16], 0, 3, 1); if (Math.abs(f.t - a[9]) > 0.3) f.t = num(a[9], 0, 4); return; }
+            // المحاكاة المحلية قد تسبق آخر حزمة بقليل
+            if (q < f.q && (f.behind = (f.behind || 0) + 1) < 10) return;
+            f.behind = 0;
+            if (a[13] !== f.netSwing) { f.netSwing = a[13]; f.swing = ++swingCounter; f.hitSet.clear(); f.landed = false; }
+            f.attack = ['windup', 'active', 'recover'].includes(st) ? attack : null; if (st === 'active' && !f.attack) return;
+            f.set(st, num(a[10], 0, 4)); f.t = num(a[9], 0, 4); f.q = q; f.charged = !!(fl & 1); f.power = num(a[16], 0, 3, 1); if (st === 'windup') f.windT = Math.max(0.05, (f.charged ? f.dur - HEAVY.extra : f.dur) * 0.8);
+            if (st === 'heal') sfx.playBandage(f.pos); else if (st === 'dash') sfx.playWhoosh(0.6, f.pos); else if (st === 'active') sfx.playWhoosh(f.charged ? 0.8 : 1.15, f.pos);
         }
         function moveRemote(f, dt) {
             const n = f.net; if (!n) return; n.age += dt; const a = Math.min(n.age, 0.18), x = n.x + n.vx * a, z = n.z + n.vz * a;
@@ -4715,8 +5109,15 @@ video {
             if (f.alive) { f.quat.slerp(tmpQ.setFromAxisAngle(UP, n.yaw), 1 - Math.exp(-14 * dt)); tmpV.set(0, 0, 1).applyQuaternion(f.quat); f.yaw = Math.atan2(tmpV.x, tmpV.z); }
         }
         function backToRoom() {
-            net.live = false; hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden');
+            voice.stop(); ping.stop(); net.live = false; hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden');
             if (net.host) { net.roster.live = false; pushRoster(); } showNet();
+        }
+        function leaveToMain() {
+            if (net.room) leaveRoom(true);
+            voice.stop(); ping.stop(); net.forfeit = false; net.win = null;
+            hideResult(); startDemo();
+            $('online').classList.add('hidden'); $('settings').classList.add('hidden'); $('edit-bar').classList.add('hidden');
+            $('start-overlay').classList.remove('hidden');
         }
 
         // ---------- واجهة الغرفة ----------
@@ -4736,9 +5137,9 @@ video {
             };
             $('net-ffa').classList.toggle('hidden', !ffa);
             document.querySelector('#net-room > .teams').classList.toggle('hidden', ffa);
-            if (ffa) $('net-ffa-slots').replaceChildren(...[0, 1, 2, 3, 4].map(cell));
+            if (ffa) $('net-ffa-slots').replaceChildren(...[0, 1, 2, 3, 4, 5].map(cell));
             else { $('net-a').replaceChildren(...[0, 2].filter(i => i < r.mode * 2).map(cell)); $('net-b').replaceChildren(...[1, 3].filter(i => i < r.mode * 2).map(cell)); }
-            $('net-start').classList.toggle('hidden', !net.host || net.random); $('net-start').disabled = r.live;
+            $('net-start').classList.toggle('hidden', !net.host || net.random); $('net-start').disabled = r.live || r.order.length < 2;
             const cap = capOf(r.mode), n = r.order.length;
             if (r.live) $('net-wait').textContent = 'المباراة جارية. ستدخل المباراة القادمة.';
             else if (net.random) $('net-wait').textContent = `اللاعبون: ${n}/${cap}${net.host && r.mode === 3 && n >= 2 ? ' — تبدأ قريباً' : ''}`;
@@ -4769,7 +5170,7 @@ video {
             renderer.render(scene, camera);
             frames++; fpsT += real;
             if (fpsT >= 1) {
-                const fps = Math.round(frames / fpsT); $('fps-counter').textContent = 'FPS: ' + fps; frames = fpsT = 0;
+                const fps = Math.round(frames / fpsT); frames = fpsT = 0;
                 // خفض تلقائي للجودة إذا بقي الأداء منخفضاً
                 slowFor = fps < 38 && !document.hidden ? slowFor + 1 : 0;
                 if (autoQuality && slowFor >= 3 && quality > 0) { quality--; slowFor = 0; applyQuality(); }
