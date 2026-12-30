@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <meta name="claude:search" content="لعبة قتال سيوف ثلاثية الأبعاد بالعربية للجوال والمتصفح (3D sword fighting game). مبارزة 1 ضد 1 أو حلبة 2 ضد 2 ضد الكمبيوتر أو أونلاين مع الأصدقاء في غرف في ساحة من القرون الوسطى، بضربات من أربعة اتجاهات وصد وركل وتفادٍ. Medieval knight duel arena with touch controls and online multiplayer rooms.">
+    <meta name="claude:search" content="لعبة قتال سيوف ثلاثية الأبعاد بالعربية للجوال والمتصفح (3D sword fighting game). مبارزة 1 ضد 1 أو حلبة 2 ضد 2 ضد الكمبيوتر أو أونلاين مع الأصدقاء في غرف في ساحة من القرون الوسطى، بضربات من أربعة اتجاهات وصد وتفادٍ. Medieval knight duel arena with touch controls and online multiplayer rooms.">
     <!-- Tailwind (أنماط مبنية مسبقاً) -->
     <style>
 *, ::before, ::after {
@@ -1837,15 +1837,6 @@ video {
             border-color: #bfdbfe;
             box-shadow: 0 0 24px rgba(96, 165, 250, 0.85);
         }
-        .combat-btn.kick-btn {
-            border-color: rgba(248, 113, 113, 0.8);
-            background: radial-gradient(circle at 30% 30%, rgba(68, 24, 24, 0.92), rgba(34, 10, 10, 0.95));
-        }
-        .combat-btn.kick-btn:active, .combat-btn.kick-btn.active {
-            background: radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.88), rgba(127, 29, 29, 0.95));
-            border-color: #fecaca;
-            box-shadow: 0 0 22px rgba(248, 113, 113, 0.8);
-        }
         .combat-btn .key-hint {
             position: absolute;
             top: -5px;
@@ -2240,7 +2231,7 @@ video {
             </div>
         </div>
 
-        <!-- Bottom Controls Container (EXACT Requested Layout: Left = Joystick + Swap Lock, Right = Combat Cluster + Dash) -->
+        <!-- Bottom Controls Container (default layout: joystick + swap left, combat cluster right; positions from user screenshot) -->
         <div class="fixed bottom-3 sm:bottom-5 left-0 right-0 px-3 sm:px-6 flex items-end justify-between pointer-events-none" dir="ltr">
             <!-- LEFT SIDE: Joystick + Swap Lock -->
             <div class="flex items-end gap-2.5 sm:gap-4">
@@ -2250,11 +2241,6 @@ video {
                 </div>
                 <!-- Utility Buttons beside joystick -->
                 <div class="flex flex-col gap-2 mb-1">
-                    <button id="btn-cry" class="combat-btn w-[58px] h-[58px] sm:w-[68px] sm:h-[68px]" style="border-color: #fcd34d;">
-                    <span class="key-hint">G</span>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4l9 4V6z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.500a8 8 0 0 1 0 11"/></svg>
-                    <span class="text-[9px] sm:text-[10px] font-extrabold leading-none mt-0.5">صرخة</span>
-                </button>
                     <button id="btn-swap-lock" class="combat-btn w-14 h-14 sm:w-16 sm:h-16" style="border-color: rgba(251, 191, 36, 0.85);">
                         <span class="key-hint">Tab</span>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-300">
@@ -2269,13 +2255,7 @@ video {
             </div>
 
             <!-- RIGHT SIDE: Tactical Combat Buttons Cluster -->
-            <div class="grid grid-cols-3 gap-2 sm:gap-2.5 items-center justify-items-center" style="width: auto;">
-                <!-- Row 1: Jab | Overhead | Bandage -->
-                <button id="btn-jab" class="combat-btn w-[58px] h-[58px] sm:w-[68px] sm:h-[68px]" style="border-color: #fdba74;">
-                    <span class="key-hint">X</span>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11V8a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 1v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5v-3h6"/></svg>
-                    <span class="text-[9px] sm:text-[10px] font-extrabold leading-none mt-0.5">لكمة</span>
-                </button>
+            <div class="grid grid-cols-2 gap-2 sm:gap-2.5 items-center justify-items-center" style="width: auto;">
                 <button id="btn-overhead" class="combat-btn w-[58px] h-[58px] sm:w-[68px] sm:h-[68px]">
                     <span class="key-hint">Q/1</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-200">
@@ -2289,8 +2269,7 @@ video {
                     <span class="text-[9px] sm:text-[10px] font-extrabold leading-none mt-0.5">ضمادة</span>
                 </button>
 
-                <!-- Row 2: Left Slash | Thrust | Right Slash -->
-                <button id="btn-side-slash" class="combat-btn h-[58px] sm:h-[68px]" style="grid-column: span 2; justify-self: stretch; border-color: rgba(254, 215, 170, 0.9);">
+                <button id="btn-side-slash" class="combat-btn w-[62px] h-[62px] sm:w-[72px] sm:h-[72px]" style="border-color: rgba(254, 215, 170, 0.9);">
                     <span class="key-hint">E/R</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-100">
                         <path d="M3 12h18"/><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>
@@ -2305,7 +2284,6 @@ video {
                     <span class="text-[9px] sm:text-[10px] font-extrabold leading-none mt-0.5">طعن</span>
                 </button>
 
-                <!-- Row 3: Parry | Dash | Kick -->
                 <button id="btn-parry" class="combat-btn parry-btn w-[60px] h-[60px] sm:w-[70px] sm:h-[70px]">
                     <span class="key-hint">C / كليك يمين</span>
                     <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200">
@@ -2320,15 +2298,9 @@ video {
                         </svg>
                         <span class="text-[9px] sm:text-[10px] font-extrabold leading-tight mt-0.5">تفادي</span>
                     </button>
-                <button id="btn-kick" class="combat-btn kick-btn w-[58px] h-[58px] sm:w-[68px] sm:h-[68px]">
-                    <span class="key-hint">V/5</span>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-red-200">
-                        <path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/>
-                    </svg>
-                    <span class="text-[9px] sm:text-[10px] font-extrabold leading-none mt-0.5">ركل</span>
-                </button>
             </div>
         </div>
+</div>
     </div>
 
     <!-- Round Banner -->
@@ -2342,7 +2314,7 @@ video {
             </div>
             <h1 class="text-3xl sm:text-5xl font-black gold-text mb-2">ساحة الفرسان</h1>
             <p class="text-sm sm:text-base text-amber-100/80 mb-6 leading-relaxed">
-                قاتل بأسلوب <span class="text-amber-300 font-bold">Chivalry 2</span>: اقرأ اتجاه ضربات الخصم، اصد في التوقيت المثالي لإطلاق الشرار، واكسر دفاعه بالركلة!
+                قاتل بأسلوب <span class="text-amber-300 font-bold">Chivalry 2</span>: اقرأ اتجاه ضربات الخصم، اصد في التوقيت المثالي لإطلاق الشرار، وافرض إيقاعك!
             </p>
 
             <button id="btn-resume" class="hidden w-full mb-3 py-3 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 cursor-pointer">متابعة المباراة</button>
@@ -2366,14 +2338,11 @@ video {
                 <span class="mx-1">WASD</span> حركة •
                 <span class="mx-1">Tab</span> تبديل التركيز •
                 <span class="mx-1">Shift</span> تفادي •
-                <span class="mx-1">X</span> لكمة •
                 <span class="mx-1">H</span> ضمادة •
-                <span class="mx-1">G</span> صرخة •
                 <span class="mx-1">Q/E/R/F</span> هجمات •
                 <span class="mx-1">C</span> صد •
-                <span class="mx-1">V</span> ركل •
                 <span class="mx-1">B</span> متراس
-                <div class="mt-1.5"><strong class="text-amber-300">أسرار الحلبة:</strong> الصد قبل الإصابة مباشرة يفتح ضربة مرتدة سريعة. زر الصد أثناء تجهيز ضربتك يلغيها خداعاً. اركل من يطيل الصد. أبقِ زر الضربة مضغوطاً لضربة ثقيلة. ومن وضع الصد، اضرب بنفس نوع ضربة خصمك لهجوم مضاد.</div>
+                <div class="mt-1.5"><strong class="text-amber-300">أسرار الحلبة:</strong> الصد قبل الإصابة مباشرة يفتح ضربة مرتدة سريعة. زر الصد أثناء تجهيز ضربتك يلغيها خداعاً. أبقِ زر الضربة مضغوطاً لضربة ثقيلة. ومن وضع الصد، اضرب بنفس نوع ضربة خصمك لهجوم مضاد.</div>
             </div>
         </div>
     </div>
@@ -3039,6 +3008,7 @@ video {
                 this.noise(out, { dur: dur * 0.7, at: 0.03, type: 'highpass', f0: 3800, g: 0.09, a: dur * 0.3 });
             }
             playParryClang(perfect = false, pos = null) { if (this.ok) { this.metal(pos, perfect, perfect ? 0.62 : 0.5); if (perfect) this.noise(this.out(pos, 0.25, 0.5), { dur: 0.5, f0: 5200, f1: 7800, q: 6, g: 0.5, a: 0.02 }); } }
+            playSwordClash(pos = null) { if (!this.ok) return; this.metal(pos, true, 0.62); this.metal(pos, false, 0.4); }
             playHitThud(heavy = false, pos = null) {
                 if (!this.ok) return; const out = this.out(pos, heavy ? 0.95 : 0.7, 0.14);
                 this.tone(out, { f0: heavy ? 125 : 160, f1: 42, dur: heavy ? 0.26 : 0.17, g: 0.9 });
@@ -3055,10 +3025,6 @@ video {
             playEffort(k, heavy) { this.voice(k.pos, { from: heavy ? 190 : 165, to: heavy ? 105 : 120, dur: heavy ? 0.42 : 0.2, g: heavy ? 0.34 : 0.2, v0: heavy ? 'a' : 'u', v1: 'a', rough: 0.65, body: k.body }); }
             playPain(k) { const hi = Math.random() < 0.5; this.voice(k.pos, { from: hi ? 250 : 205, to: 115, dur: 0.3, g: 0.34, v0: hi ? 'a' : 'o', v1: 'u', rough: 0.55, body: k.body }); }
             playDeath(k) { this.voice(k.pos, { from: 330, to: 85, dur: 1.25, g: 0.42, v0: 'a', v1: 'o', rough: 0.6, body: k.body }); if (this.ok) { const o = this.out(k.pos, 0.7, 0.2); this.noise(o, { at: 0.62, dur: 0.22, type: 'lowpass', f0: 900, f1: 180, g: 0.8 }); [900, 1530, 2380].forEach((f, i) => this.tone(o, { at: 0.63 + i * 0.05, f0: f, dur: 0.18, g: 0.1 })); } }
-            playCry(k) {
-                this.voice(k.pos, { from: 215, to: 180, dur: 1.15, g: 0.5, v0: 'o', v1: 'a', rough: 0.85, body: k.body });
-                this.voice(k.pos, { at: 0.02, from: 325, to: 265, dur: 1.0, g: 0.16, v0: 'o', v1: 'a', rough: 0.9, body: k.body });
-            }
             playBandage(pos) { if (!this.ok) return; const o = this.out(pos, 0.4, 0.05); [0, 0.42, 0.8, 1.25].forEach(t => this.noise(o, { at: t, dur: 0.24, f0: 2300, f1: 3600, q: 1.4, g: 0.5, a: 0.08 })); }
             drum(at = 0, g = 1) { const o = this.out(null, 0.85 * g, 0.35); this.tone(o, { at, f0: 118, f1: 46, dur: 0.42, g: 0.95 }); this.noise(o, { at, dur: 0.07, type: 'lowpass', f0: 1300, f1: 250, g: 0.45 }); }
             playDrums() { if (this.ok) [0, 0.34, 0.68, 0.85, 1.02].forEach((t, i) => this.drum(t, i > 2 ? 0.7 : 1)); }
@@ -3089,15 +3055,21 @@ video {
             overhead: { wind: 0.54, act: 0.20, rec: 0.44, dmg: 32, stam: 18, range: 2.55, arc: 0.55, heavy: true },
             right:    { wind: 0.46, act: 0.24, rec: 0.38, dmg: 24, stam: 15, range: 2.50, arc: 1.25, side: 1 },
             left:     { wind: 0.46, act: 0.24, rec: 0.38, dmg: 24, stam: 15, range: 2.50, arc: 1.25, side: -1 },
-            thrust:   { wind: 0.38, act: 0.18, rec: 0.44, dmg: 20, stam: 13, range: 2.95, arc: 0.38 },
-            kick:     { wind: 0.24, act: 0.14, rec: 0.40, dmg: 5,  stam: 14, range: 1.95, arc: 0.60 },
-            jab:      { wind: 0.16, act: 0.12, rec: 0.26, dmg: 8,  stam: 9,  range: 1.85, arc: 0.55 }
+            thrust:   { wind: 0.38, act: 0.18, rec: 0.44, dmg: 20, stam: 13, range: 2.95, arc: 0.38 }
         };
         const HEAVY = { extra: 0.32, power: 1.45, drain: 1.9 };
         const BANDAGE = { heal: 42, time: 1.8 };
         const CHARGEABLE = ['overhead', 'left', 'right', 'thrust'];
         // عائلة الضربة: الضربتان الجانبيتان نوع واحد عند الهجوم المضاد
         const family = t => t === 'left' || t === 'right' ? 'slash' : t;
+        // تصادم السيوف: ضربة مقابل ضربة من نفس النوع تتقاطع فيها النصلان
+        const sameKindStrike = (ta, tb) => {
+            if (!ta || !tb) return false;
+            const sa = ATTACK_DATA[ta], sb = ATTACK_DATA[tb];
+            if (sa && sb && sa.side && sb.side) return sa.side !== sb.side; // الجانبيتان تتقابلان فقط إذا كانتا متعاكستين
+            return ta === tb; // فوق/فوق أو طعن/طعن
+        };
+        const CLASH_CHANCE = 0.2;
         const PARRY = { perfect: 0.28, hold: 0.95, recover: 0.2, riposte: 0.8 };
         const WALK_SPEED = 3.7;
         const FIGHT_RADIUS = 12.1;
@@ -3124,12 +3096,6 @@ video {
             hit:   pose([-0.36, 0.08, 0.26], [-0.62, 0.15, 0.70], 0.35, -0.22),
             stun:  pose([-0.38, -0.08, 0.22], [-0.45, -0.72, 0.50], 0.20, 0.34),
             heal:  pose([-0.10, 0.02, 0.34], [-0.50, -0.60, 0.62], 0.10, 0.26),
-            cry:   pose([-0.30, 0.86, 0.16], [-0.12, 0.98, 0.10], -0.10, -0.16),
-            jab: {
-                wind: pose([-0.22, 0.34, 0.20], [0.05, 0.98, -0.20], -0.40, -0.03),
-                mid:  pose([-0.10, 0.42, 0.48], [0.10, 0.96, -0.26], 0.05, 0.10),
-                end:  pose([0.02, 0.46, 0.68], [0.16, 0.92, -0.36], 0.35, 0.18)
-            },
             right: rightSwing,
             left: { wind: mirror(rightSwing.wind), mid: mirror(rightSwing.mid), end: mirror(rightSwing.end) },
             overhead: {
@@ -3306,7 +3272,7 @@ video {
                 this.hp = 100; this.stam = 100; this.regenWait = 0;
                 this.alive = true; this.st = 'idle'; this.t = 0; this.dur = 0;
                 this.attack = null; this.queued = null; this.wantParry = false; this.parryCd = 0;
-                this.q = 0; this.net = null; this.netSwing = -1; this.predict = 0; this.behind = 0; this.riposte = 0; this.invuln = 0; this.holding = null; this.charged = false; this.counter = 0; this.armor = false; this.bandages = 1; this.cryCd = 0; this.windT = 1; this.dead = 0; this.target = null; this.hitSet = new Set();
+                this.q = 0; this.net = null; this.netSwing = -1; this.predict = 0; this.behind = 0; this.riposte = 0; this.invuln = 0; this.holding = null; this.charged = false; this.counter = 0; this.armor = false; this.bandages = 1; this.windT = 1; this.dead = 0; this.target = null; this.hitSet = new Set();
                 this.ai = { next: rand(0.6, 1.4), side: Math.random() < 0.5 ? 1 : -1, sideT: 1, seen: 0, parryAt: -1, dashAt: -1, feintAt: -1, release: 0, stuck: 0, lastX: x, lastZ: z };
                 blendPose(this.pose, POSES.guard, POSES.guard, 1); this.trailPts.length = 0;
                 this.fall.rotation.set(0, 0, 0); this.fall.position.set(0, 0, 0);
@@ -3319,13 +3285,10 @@ video {
             strike(type) {
                 if (!this.alive) return false;
                 const late = this.st === 'recover' && this.t > this.dur * 0.35;
-                const quick = type === 'jab' || type === 'kick';
-                // خداع إلى لكمة أو ركلة أثناء تجهيز ضربة أخرى
-                const swap = quick && this.st === 'windup' && this.t < this.dur * 0.72 && CHARGEABLE.includes(this.attack);
                 // هجوم مضاد: من وضع الصد بنفس نوع ضربة الخصم القادمة
-                const counter = (this.st === 'parry' || this.st === 'parryEnd') && !quick && this.riposte <= 0 && fighters.some(f => f.team !== this.team && (f.st === 'windup' || f.st === 'active') && f.attack && family(f.attack) === family(type) && f.pos.distanceTo(this.pos) < 3.5);
+                const counter = (this.st === 'parry' || this.st === 'parryEnd') && this.riposte <= 0 && fighters.some(f => f.team !== this.team && (f.st === 'windup' || f.st === 'active') && f.attack && family(f.attack) === family(type) && f.pos.distanceTo(this.pos) < 3.5);
                 if (this.st === 'active' || this.st === 'recover' && !late || this.st === 'parryEnd' && !counter) { this.queued = type; return false; }
-                if (this.st !== 'idle' && this.st !== 'parry' && !late && !swap && !counter) return false;
+                if (this.st !== 'idle' && this.st !== 'parry' && !late && !counter) return false;
                 const a = ATTACK_DATA[type];
                 if (this.stam < a.stam * 0.6) { if (this === player && !demo) popup('لا طاقة!', '#7dd3fc', this); return false; }
                 const combo = late && this.landed;
@@ -3368,25 +3331,20 @@ video {
                 if (!this.alive || this.st !== 'idle' || !this.bandages || this.hp > 94) return false;
                 this.bandages--; this.set('heal', BANDAGE.time); sfx.playBandage(this.pos); return true;
             }
-            cry() {
-                if (!this.alive || this.st !== 'idle' || this.cryCd > 0) return false;
-                this.cryCd = 9; this.stam = Math.min(100, this.stam + 25); this.set('cry', 0.75); sfx.playCry(this); return true;
-            }
-
             // يُستدعى على جهاز صاحب الفارس المضروب فقط: يحسم النتيجة ثم يطبقها ويبلغ البقية
             receive(from, type, power) {
                 const a = ATTACK_DATA[type], heavy = !!(a.heavy || from.charged);
                 const nx = this.pos.x - from.pos.x, nz = this.pos.z - from.pos.z, nl = Math.hypot(nx, nz) || 1;
                 const facing = (Math.sin(this.yaw) * -nx + Math.cos(this.yaw) * -nz) / nl;
-                const guarding = this.st === 'parry' && facing > 0.15, ready = type !== 'kick' && this.st === 'windup' && facing > 0.15;
+                const guarding = this.st === 'parry' && facing > 0.15, ready = this.st === 'windup' && facing > 0.15;
                 let kind = 'hit', dmg = 0;
                 if (this.invuln > 0) kind = 'dodge';
-                else if (guarding && type === 'kick') kind = 'break';
+                else if (this.alive && from.alive && this.st === 'active' && this.attack && sameKindStrike(this.attack, type) && Math.random() < CLASH_CHANCE) kind = 'clash';
                 else if (ready && this.counter > 0 && family(type) === family(this.attack)) kind = 'counter';
                 else if (ready && this.armor) kind = 'armor'; // المرتدة تحمي صاحبها من ضربة واحدة أثناء تجهيزها
                 else if (guarding) kind = this.t <= PARRY.perfect ? 'perfect' : this.stam <= a.dmg * 0.75 * (from.charged ? HEAVY.drain : 1) ? 'crush' : 'guard';
                 else {
-                    dmg = type === 'kick' ? a.dmg : a.dmg * power * (facing < -0.35 ? 1.3 : 1) * (0.93 + Math.random() * 0.14);
+                    dmg = a.dmg * power * (facing < -0.35 ? 1.3 : 1) * (0.93 + Math.random() * 0.14);
                     if (from.bot && !this.bot) dmg *= DIFF[difficulty].dmg;
                     dmg = Math.max(1, Math.round(dmg));
                 }
@@ -3401,7 +3359,7 @@ video {
 
             // ---------- التحديث ----------
             update(dt) {
-                this.t += dt; this.predict -= dt; this.counter -= dt; this.cryCd -= dt;
+                this.t += dt; this.predict -= dt; this.counter -= dt;
                 this.invuln -= dt; this.parryCd -= dt; this.riposte -= dt; this.regenWait -= dt;
                 if (this.alive && this.regenWait <= 0 && this.st !== 'parry') this.stam = Math.min(100, this.stam + 14 * dt);
                 const a = this.attack && ATTACK_DATA[this.attack];
@@ -3411,7 +3369,7 @@ video {
                         if (this.t >= this.dur && this.holding === this.attack && !this.charged && CHARGEABLE.includes(this.attack)) { this.charged = true; this.power *= HEAVY.power; this.dur += HEAVY.extra; this.spend(6); }
                         if (this.t >= this.dur) {
                             this.set('active', a.act); sfx.playWhoosh(a.heavy || this.charged ? 0.8 : 1.15, this.pos);
-                            if (this.charged || Math.random() < 0.45 && this.attack !== 'jab') sfx.playEffort(this, this.charged);
+                            if (this.charged || Math.random() < 0.45) sfx.playEffort(this, this.charged);
                             if (this === player && !demo) blurKick = 0.7;
                         }
                         break;
@@ -3426,7 +3384,7 @@ video {
                     case 'parry': if (this.t >= this.dur) this.endParry(); break;
                     case 'parryEnd':
                         if (this.queued && (this.riposte > 0 || this.t >= this.dur)) { const q = this.queued; this.queued = null; this.set('idle', 0); this.strike(q); break; }
-                    case 'cry': case 'heal':
+                    case 'heal':
                         if (this.st === 'heal') this.hp = Math.min(100, this.hp + BANDAGE.heal / BANDAGE.time * dt);
                     case 'dash': case 'hit': case 'stun':
                         if (this.t >= this.dur) { this.queued = null; this.set('idle', 0); }
@@ -3460,11 +3418,11 @@ video {
                 let mx = this.moveX, mz = this.moveZ, sp = 1;
                 const st = this.st;
                 if (st === 'windup') sp = 0.72; else if (st === 'active') sp = 0.35; else if (st === 'recover') sp = 0.55;
-                else if (st === 'parry') sp = 0.5; else if (st === 'heal') sp = 0.45; else if (st === 'cry') sp = 0.3; else if (st === 'stun' || st === 'hit' || st === 'dead') sp = 0;
+                else if (st === 'parry') sp = 0.5; else if (st === 'heal') sp = 0.45; else if (st === 'stun' || st === 'hit' || st === 'dead') sp = 0;
                 const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
                 if (mx * fx + mz * fz < -0.3) sp *= 0.78;
                 let tx = mx * WALK_SPEED * sp, tz = mz * WALK_SPEED * sp;
-                if (st === 'active' && this.attack !== 'kick') { tx += fx * 1.9; tz += fz * 1.9; }
+                if (st === 'active') { tx += fx * 1.9; tz += fz * 1.9; }
                 if (st === 'dash') { const s = 9.5 * (1 - 0.55 * this.t / this.dur); this.vel.x = this.dashX * s; this.vel.z = this.dashZ * s; }
                 else { const k = 1 - Math.exp(-13 * dt); this.vel.x += (tx - this.vel.x) * k; this.vel.z += (tz - this.vel.z) * k; }
                 this.pos.x += (this.vel.x + this.push.x) * dt; this.pos.z += (this.vel.z + this.push.z) * dt;
@@ -3482,13 +3440,12 @@ video {
             animate(dt) {
                 const P = this.pose, k = this.dur ? clamp(this.t / this.dur, 0, 1) : 1, set = POSES[this.attack];
                 const settle = (to, time) => blendPose(P, this.from, to, easeOut(clamp(this.t / time, 0, 1)));
-                if (this.attack && this.attack !== 'kick' && this.st === 'windup') settle(set.wind, this.windT);
-                else if (this.attack && this.attack !== 'kick' && this.st === 'active') {
+                if (this.attack && this.st === 'windup') settle(set.wind, this.windT);
+                else if (this.attack && this.st === 'active') {
                     if (k < 0.5) blendPose(P, set.wind, set.mid, k * 2); else blendPose(P, set.mid, set.end, easeOut(k * 2 - 1));
                 } else if (this.st === 'recover' && this.attack) settle(POSES.guard, this.dur);
                 else if (this.st === 'parry') settle(POSES.parry, 0.09);
                 else if (this.st === 'heal') settle(POSES.heal, 0.25);
-                else if (this.st === 'cry') settle(this.t < 0.5 ? POSES.cry : POSES.guard, this.t < 0.5 ? 0.18 : 0.75);
                 else if (this.st === 'hit') settle(POSES.hit, 0.1);
                 else if (this.st === 'stun' || this.st === 'dead') settle(POSES.stun, 0.2);
                 else settle(POSES.guard, 0.22);
@@ -3504,7 +3461,7 @@ video {
                 const breathe = Math.sin(clock * 2.4 + this.slot * 2) * 0.008;
                 const hipY = 0.9 + breathe - this.stride * 0.035 + Math.abs(Math.cos(this.phase)) * 0.03 * this.stride - (this.st === 'stun' ? 0.1 : 0) - (this.st === 'dash' ? 0.14 : 0);
                 this.torso.position.set(0, hipY, 0);
-                this.torso.rotation.set(P.ln + clamp(lz * 0.022, -0.1, 0.12) - (this.attack === 'kick' && this.st !== 'recover' ? 0.22 : 0), P.tw, clamp(-lx * 0.02, -0.1, 0.1));
+                this.torso.rotation.set(P.ln + clamp(lz * 0.022, -0.1, 0.12), P.tw, clamp(-lx * 0.02, -0.1, 0.1));
                 this.head.rotation.set(-P.ln * 0.7, -P.tw * 0.85, 0);
                 this.plume.rotation.set(Math.sin(clock * 5.2 + this.slot) * 0.06 - clamp(lz * 0.05, -0.25, 0.3), 0, Math.sin(clock * 3.7 + this.slot * 2) * 0.09);
 
@@ -3523,10 +3480,6 @@ video {
                     y += Math.max(0, Math.cos(ph)) * 0.17 * this.stride;
                     l.foot.set(fxL, y, fzL);
                     let pitch = Math.max(0, Math.cos(ph)) * 0.3 * this.stride;
-                    if (l.s < 0 && this.attack === 'kick') {
-                        const q = this.st === 'windup' ? k * 0.45 : this.st === 'active' ? 0.45 + 0.55 * easeOut(k) : 1 - k;
-                        l.foot.lerp(ikTmp2.set(-0.05, 0.92, q > 0.45 ? 0.82 : 0.35), q); pitch = -1.1 * q;
-                    }
                     ikHip.set(l.s * 0.115, hipY + 0.02, 0); ikHand.copy(l.foot); ikHand.y += 0.09;
                     solveLimb(l.up, l.lo, ikHip, ikHand, 0.46, 0.46, KNEE);
                     l.joint.position.copy(ikMid); l.boot.position.copy(ikEnd); l.boot.position.y -= 0.09; l.boot.rotation.set(pitch, l.s * 0.18, 0);
@@ -3557,7 +3510,7 @@ video {
             }
             updateTrail() {
                 const pts = this.trailPts;
-                if (this.st === 'active' && this.attack !== 'kick' && this.attack !== 'jab') {
+                if (this.st === 'active') {
                     this.root.updateMatrixWorld(true);
                     pts.unshift([this.sword.localToWorld(new THREE.Vector3(0, 0.35, 0)), this.sword.localToWorld(new THREE.Vector3(0, 1.1, 0))]);
                     if (pts.length > TRAIL_N) pts.pop();
@@ -3584,11 +3537,12 @@ video {
             const stagger = t => { if (A) { from.attack = null; from.set('stun', t); shove(from, -4); } else if (!from.local && from.alive) { from.attack = null; from.set('stun', t); from.predict = 0.45; } };
             const stop = (t, s) => { if (us) { hitStop = t; shake(s); } };
             if (kind === 'dodge') { if (us) popup('تفادي!', '#a7f3d0', v); return; }
-            if (kind === 'break') {
-                sfx.playKick(point); sfx.playGuardBreak(point); shove(v, 5.5);
-                if (V) { v.spend(28); v.attack = null; v.set('stun', 1.15); }
-                if (A) { from.landed = true; from.riposte = 0.9; }
-                spawnEffekseerRing(point, 0xff6b4a, 2.6); shake(us ? 0.25 : 0.05); popup('كسر الدفاع!', '#fca5a5', v); return;
+            if (kind === 'clash') {
+                const recoil = k => { if (k && k.local && k.alive) { k.attack = null; k.queued = null; k.charged = false; k.set('recover', 0.28); } };
+                recoil(v); recoil(from);
+                if (V) { const mid = v.pos.clone().add(from.pos).multiplyScalar(0.5); mid.y += 1.2; sfx.playSwordClash(mid); spawnSparks(mid, 0xffe08a, 18 * fxScale, 8); }
+                stop(0.05, 0.12); if (us) popup('تصادم سيوف!', '#fde68a', v);
+                return;
             }
             if (kind === 'counter') {
                 if (V) { v.counter = 0; v.power *= 1.3; v.t = Math.max(v.t, v.dur * 0.7); }
@@ -3609,7 +3563,7 @@ video {
                 if (kind === 'crush') { if (V) v.set('stun', 1.1); sfx.playGuardBreak(point); popup('انهار الدفاع!', '#fca5a5', v); } else if (mine) popup('صد', '#cbd5e1', v);
                 return;
             }
-            shove(v, type === 'kick' ? 5.5 : heavy ? 4.6 : type === 'jab' ? 3.8 : 3); if (A) from.landed = true;
+            shove(v, heavy ? 4.6 : 3); if (A) from.landed = true;
             if (V) v.hp = Math.max(0, v.hp - dmg);
             spawnSparks(point, TEAM[v.team].spark, (heavy ? 16 : 10) * fxScale, 6);
             if (dmg > 9) sfx.playHitThud(heavy, point); else sfx.playKick(point);
@@ -3670,9 +3624,9 @@ video {
         // 6. الذكاء الاصطناعي
         // ============================================================
         const DIFF = {
-            easy:   { parry: 0.22, perfect: 0.15, dodge: 0.04, gap: 1.75, dmg: 0.65, kick: 0.25, feint: 0,    heavy: 0.08, solo: true },
-            normal: { parry: 0.46, perfect: 0.32, dodge: 0.10, gap: 1.10, dmg: 0.90, kick: 0.55, feint: 0.06, heavy: 0.18, solo: true },
-            hard:   { parry: 0.68, perfect: 0.50, dodge: 0.16, gap: 0.70, dmg: 1.10, kick: 0.85, feint: 0.17, heavy: 0.28, solo: false }
+            easy:   { parry: 0.22, perfect: 0.15, dodge: 0.04, gap: 1.75, dmg: 0.65, feint: 0,    heavy: 0.08, solo: true },
+            normal: { parry: 0.46, perfect: 0.32, dodge: 0.10, gap: 1.10, dmg: 0.90, feint: 0.06, heavy: 0.18, solo: true },
+            hard:   { parry: 0.68, perfect: 0.50, dodge: 0.16, gap: 0.70, dmg: 1.10, feint: 0.17, heavy: 0.28, solo: false }
         };
         function pickTarget(k) {
             let best = null, bs = 1e9;
@@ -3700,8 +3654,6 @@ video {
                 if (Math.hypot(ex, ez) > 3.5 || Math.abs(angDiff(Math.atan2(ex, ez), e.yaw)) > 0.7) continue;
                 ai.seen = e.swing;
                 const eta = e.dur - e.t + 0.08, roll = Math.random();
-                if (e.attack === 'jab') continue;
-                if (e.attack === 'kick') { if (roll < D.dodge * 2) ai.dashAt = 0.12; continue; }
                 if (roll < D.parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
                 else if (roll < D.parry + D.dodge) ai.dashAt = Math.max(0.12, eta - 0.1);
             }
@@ -3714,8 +3666,7 @@ video {
             const crowd = D.solo && !T.bot && fighters.some(m => m !== k && m.team === k.team && m.target === T && (m.st === 'windup' || m.st === 'active'));
             const wants = ai.next <= 0.35 && k.stam > 26 && !crowd;
             if (k.st === 'idle' && ai.next <= 0 && !crowd && ai.parryAt < 0) {
-                if (T.st === 'parry' && T.t > 0.15 && dist < 1.9 && Math.random() < D.kick) { k.strike('kick'); ai.next = 0.25; }
-                else if (dist < 2.45 && k.stam > 26) {
+                if (dist < 2.45 && k.stam > 26) {
                     const r = Math.random();
                     k.strike(T.st === 'stun' ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
                     k.holding = Math.random() < D.heavy ? k.attack : null;
@@ -3727,7 +3678,6 @@ video {
             if (k.st === 'idle') {
                 const near = fighters.some(f => f.team !== k.team && f.alive && f.pos.distanceTo(k.pos) < 3);
                 if (k.hp < 38 && !near && difficulty !== 'easy' && Math.random() < dt * 1.5) k.bandage();
-                else if (T.st === 'windup' && T.dur - T.t > 0.3 && dist < 1.75 && Math.random() < dt * D.kick * 1.6) k.strike('jab');
             }
             // التحرك: اقتراب عند نية الهجوم ودوران حول الخصم فيما عداه
             const want = wants ? 1.75 : crowd ? 3.6 : 2.55;
@@ -3816,7 +3766,7 @@ video {
         function updateHud() {
             if (isFFA()) {
                 hud('p-hp', player.hp, true); hud('p-stam', player.stam);
-                $('btn-bandage').classList.toggle('spent', !player.bandages); $('btn-cry').classList.toggle('spent', player.cryCd > 0);
+                $('btn-bandage').classList.toggle('spent', !player.bandages);
                 const s = Math.max(0, Math.ceil(timer));
                 put('round-timer', String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'));
                 updateFFAScoreboard(); return;
@@ -3827,7 +3777,7 @@ video {
             if (ally) hud('ally-hp', ally.hp, true);
             if (e2) hud('e2-hp', e2.hp, true);
             put('score-blue', scoreBlue); put('score-red', scoreRed);
-            $('btn-bandage').classList.toggle('spent', !player.bandages); $('btn-cry').classList.toggle('spent', player.cryCd > 0);
+            $('btn-bandage').classList.toggle('spent', !player.bandages);
             const s = Math.max(0, Math.ceil(timer));
             put('round-timer', String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'));
         }
@@ -3903,12 +3853,12 @@ video {
             if (isFFA()) {
                 const winner = (typeof win === 'number' && win >= 0) ? fighters[win] : null;
                 sfx.playHorn(winner === player);
-                fighters.forEach(f => { if (f.alive && f.local && f === winner) { f.set('idle', 0); f.cryCd = 0; if (f !== player) f.cry(); } });
+                fighters.forEach(f => { if (f.alive && f.local && f === winner) f.set('idle', 0); });
                 banner(winner ? (winner === player ? 'فزت بالجولة' : 'فاز ' + winner.name) : 'تعادل', timer <= 0 ? 'انتهى الوقت' : '');
                 return;
             }
             sfx.playHorn(win === 'blue');
-            fighters.forEach(f => { if (f.alive && f.local && f.team === win) { f.set('idle', 0); f.cryCd = 0; if (f !== player) f.cry(); } });
+            fighters.forEach(f => { if (f.alive && f.local && f.team === win) f.set('idle', 0); });
             banner(win === 'blue' ? 'فزت بالجولة' : win === 'red' ? 'خسرت الجولة' : 'تعادل', timer <= 0 ? 'انتهى الوقت' : '');
         }
         function finishMatch() {
@@ -4004,17 +3954,17 @@ video {
         };
         const ACTIONS = {
             overhead: () => swing('overhead'), side: () => { const t = chooseSlash(); swing(t); lastSlash = t; }, thrust: () => swing('thrust'),
-            kick: () => player.strike('kick'), jab: () => player.strike('jab'), bandage: () => player.bandage(), cry: () => player.cry(),
+            bandage: () => player.bandage(),
             parry: () => { player.wantParry = true; player.parry(); }, parryUp: () => { player.wantParry = false; player.endParry(); },
             dash: () => player.dash(...moveVector()), swap: swapLock
         };
         const act = a => { sfx.init(); if (canAct()) ACTIONS[a](); };
-        Object.entries({ 'btn-overhead': 'overhead', 'btn-side-slash': 'side', 'btn-thrust': 'thrust', 'btn-kick': 'kick', 'btn-parry': 'parry', 'btn-dash': 'dash', 'btn-swap-lock': 'swap', 'btn-jab': 'jab', 'btn-bandage': 'bandage', 'btn-cry': 'cry' }).forEach(([id, a]) => {
+        Object.entries({ 'btn-overhead': 'overhead', 'btn-side-slash': 'side', 'btn-thrust': 'thrust', 'btn-parry': 'parry', 'btn-dash': 'dash', 'btn-swap-lock': 'swap', 'btn-bandage': 'bandage' }).forEach(([id, a]) => {
             const b = $(id);
             b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('active'); act(a); });
             ['pointerup', 'pointercancel'].forEach(n => b.addEventListener(n, () => { b.classList.remove('active'); release(a); }));
         });
-        const KEYS = { KeyQ: 'overhead', Digit1: 'overhead', KeyE: 'side', Digit2: 'side', KeyR: 'side', Digit3: 'side', KeyF: 'thrust', Digit4: 'thrust', KeyV: 'kick', Digit5: 'kick', KeyC: 'parry', ShiftLeft: 'dash', ShiftRight: 'dash', Tab: 'swap', KeyX: 'jab', KeyH: 'bandage', KeyG: 'cry' };
+        const KEYS = { KeyQ: 'overhead', Digit1: 'overhead', KeyE: 'side', Digit2: 'side', KeyR: 'side', Digit3: 'side', KeyF: 'thrust', Digit4: 'thrust', KeyC: 'parry', ShiftLeft: 'dash', ShiftRight: 'dash', Tab: 'swap', KeyH: 'bandage' };
         addEventListener('keydown', e => {
             if (e.target.tagName === 'INPUT') return;
             if (demo || paused) { if (e.code === 'Escape' && paused && !editing && $('settings').classList.contains('hidden')) resume(); return; }
@@ -4078,19 +4028,37 @@ video {
         // لكل اتجاه شاشة تخطيط مستقل؛ x و y مركز الزر كنسبة من الشاشة، و s حجمه
         const CONTROLS = [...document.querySelectorAll('#hud .combat-btn'), zone];
         let editing = false, picked = null, drag = null, layout = {}, backup = {}, reopen = null;
-        const layoutKey = () => innerWidth < innerHeight ? 'layout-portrait' : 'layout-landscape';
+        const isLandscape = () => innerWidth >= innerHeight;
+        const layoutKey = () => isLandscape() ? 'layout2-landscape' : 'layout2-portrait';
+        // المواضع الافتراضية كما في لقطة المستخدم (2048×930): x و y مركز الزر كنسبة من الشاشة
+        const DEFAULT_SPOTS = {
+            'joystick-zone':  { x: 0.1270, y: 0.7473, s: 1 },
+            'btn-swap-lock':  { x: 0.2646, y: 0.8172, s: 1 },
+            'btn-bandage':    { x: 0.9450, y: 0.1806, s: 1 },
+            'btn-overhead':   { x: 0.8450, y: 0.3979, s: 1 },
+            'btn-side-slash': { x: 0.7705, y: 0.6151, s: 1 },
+            'btn-thrust':     { x: 0.9326, y: 0.6258, s: 1 },
+            'btn-parry':      { x: 0.7764, y: 0.8548, s: 1 },
+            'btn-dash':       { x: 0.8853, y: 0.8602, s: 1 }
+        };
+        const cloneSpot = q => ({ x: q.x, y: q.y, s: q.s });
         function loadLayout() {
             layout = {};
-            try { const v = JSON.parse(store.get(layoutKey(), '{}')); for (const el of CONTROLS) { const q = v && v[el.id]; if (q && [q.x, q.y, q.s].every(Number.isFinite)) layout[el.id] = q; } } catch (e) { /* تخطيط تالف: نستخدم الافتراضي */ }
+            if (isLandscape()) CONTROLS.forEach(el => { if (DEFAULT_SPOTS[el.id]) layout[el.id] = cloneSpot(DEFAULT_SPOTS[el.id]); });
+            try { const v = JSON.parse(store.get(layoutKey(), '{}')); for (const el of CONTROLS) { const q = v && v[el.id]; if (q && [q.x, q.y, q.s].every(Number.isFinite)) layout[el.id] = cloneSpot(q); } } catch (e) { /* تخطيط تالف: نستخدم الافتراضي */ }
         }
         function applyLayout() {
             if ($('hud').classList.contains('hidden')) return;
             CONTROLS.forEach(el => { el.style.translate = 'none'; el.style.scale = 'none'; });
             const base = CONTROLS.map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; });
+            const belowTop = Math.max(0, $('hud-top').getBoundingClientRect().bottom, $('tools').getBoundingClientRect().bottom);
+            const heightScale = clamp(innerHeight / 400, 0.8, 1);
             CONTROLS.forEach((el, i) => {
                 const q = layout[el.id]; if (!q) return;
-                const [bx, by, half] = base[i], s = clamp(q.s, 0.6, 1.7), h = half * s;
-                el.style.translate = `${clamp(q.x * innerWidth, h, innerWidth - h) - bx}px ${clamp(q.y * innerHeight, h, innerHeight - h) - by}px`; el.style.scale = s;
+                const [bx, by, half] = base[i], s = clamp(q.s, 0.6, 1.7) * heightScale, h = half * s;
+                let x = q.x, y = q.y;
+                if (el.id === 'btn-bandage') { const minY = (belowTop + 8 + h) / innerHeight; if (y < minY) y = minY; }
+                el.style.translate = `${clamp(x * innerWidth, h, innerWidth - h) - bx}px ${clamp(y * innerHeight, h, innerHeight - h) - by}px`; el.style.scale = s;
             });
         }
         function currentSpot(el) {
@@ -4125,7 +4093,7 @@ video {
         }, true);
         ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, e => { if (drag && e.pointerId === drag.id) { drag = null; document.body.classList.remove('dragging'); } }, true));
         $('edit-size').addEventListener('input', e => { if (!picked) return; layout[picked.id] = layout[picked.id] || currentSpot(picked); layout[picked.id].s = e.target.value / 100; applyLayout(); });
-        $('edit-reset').addEventListener('click', () => { layout = {}; applyLayout(); pick(null); });
+        $('edit-reset').addEventListener('click', () => { layout = {}; if (isLandscape()) CONTROLS.forEach(el => { if (DEFAULT_SPOTS[el.id]) layout[el.id] = cloneSpot(DEFAULT_SPOTS[el.id]); }); applyLayout(); pick(null); });
         $('edit-cancel').addEventListener('click', () => endEdit(false));
         $('edit-save').addEventListener('click', () => endEdit(true));
 
@@ -4281,9 +4249,9 @@ video {
         // كل جهاز يحاكي فرسانه هو ويحسم الضربات الواقعة عليهم، فيبقى توقيت الصد عادلاً رغم التأخير.
         // المضيف يدير الجولات والفرسان الآليين. الخانات: 0 و2 الفريق الأول، 1 و3 الفريق الثاني.
         // ============================================================
-        const ST = ['idle', 'windup', 'active', 'recover', 'parry', 'parryEnd', 'dash', 'hit', 'stun', 'dead', 'heal', 'cry'];
-        const AT = [null, 'overhead', 'left', 'right', 'thrust', 'kick', 'jab'];
-        const KINDS = ['hit', 'guard', 'perfect', 'counter', 'armor', 'break', 'dodge', 'crush'];
+        const ST = ['idle', 'windup', 'active', 'recover', 'parry', 'parryEnd', 'dash', 'hit', 'stun', 'dead', 'heal'];
+        const AT = [null, 'overhead', 'left', 'right', 'thrust'];
+        const KINDS = ['hit', 'guard', 'perfect', 'counter', 'armor', 'clash', 'dodge', 'crush'];
         const PHASES = ['intro', 'fight', 'end', 'over'];
         const num = (v, a, b, d = 0) => Number.isFinite(v) ? clamp(v, a, b) : d;
         const cleanName = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14);
@@ -4736,7 +4704,7 @@ video {
                 if (a[13] !== f.netSwing) { f.netSwing = a[13]; f.swing = ++swingCounter; f.hitSet.clear(); f.landed = false; }
                 f.attack = ['windup', 'active', 'recover'].includes(st) ? attack : null; if (st === 'active' && !f.attack) continue;
                 f.set(st, num(a[10], 0, 4)); f.t = num(a[9], 0, 4); f.q = q; f.charged = !!(fl & 1); f.power = num(a[16], 0, 3, 1); if (st === 'windup') f.windT = Math.max(0.05, (f.charged ? f.dur - HEAVY.extra : f.dur) * 0.8);
-                if (st === 'cry') sfx.playCry(f); else if (st === 'heal') sfx.playBandage(f.pos); else if (st === 'dash') sfx.playWhoosh(0.6, f.pos); else if (st === 'active') sfx.playWhoosh(f.charged ? 0.8 : 1.15, f.pos);
+                if (st === 'heal') sfx.playBandage(f.pos); else if (st === 'dash') sfx.playWhoosh(0.6, f.pos); else if (st === 'active') sfx.playWhoosh(f.charged ? 0.8 : 1.15, f.pos);
             }
         }
         function moveRemote(f, dt) {
