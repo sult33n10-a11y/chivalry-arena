@@ -33,7 +33,7 @@ export function resize() {
         h = innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < h ? 68 : 54;
+    camera.fov = w < h ? 74 : 54;
     camera.updateProjectionMatrix();
     if (editing && G.drag) G.drag = null;
     loadLayout();

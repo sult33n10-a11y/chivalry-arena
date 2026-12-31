@@ -8,42 +8,22 @@ import { ARENA_RADIUS } from './arena.js';
 import { camera } from './renderer.js';
 import { put } from '../ui/hud.js';
 
-export let camPos, camLook;
+export let camPos, camLook, fallTime;
 
-export function updateCamera(dt) {
-    if (G.demo) {
-        const a = G.clock * 0.13;
-        camera.position.set(Math.sin(a) * 7.6, 2.9, Math.cos(a) * 7.6);
-        camera.lookAt(0, 1.1, 0);
-        return;
-    }
-    let who = G.player;
-    if (!G.player.alive) {
-        if (G.ally && G.ally.alive) who = G.ally;
-        else {
-            const live = fighters.find(f => f.alive);
-            if (live) who = live;
-        }
-    }
-    const T = who.target;
-    if (T) G.camYaw += angDiff(Math.atan2(T.pos.x - who.pos.x, T.pos.z - who.pos.z), G.camYaw) * (1 - Math.exp(-5.5 * dt));
-    const tall = innerWidth < innerHeight,
-        s = Math.sin(G.camYaw),
-        c = Math.cos(G.camYaw);
-    let back = tall ? 5.0 : 4.3;
-    const side = tall ? 2.0 : 2.3,
-        up = tall ? 3.05 : 2.6;
-    // لا تخترق الكاميرا السور أو الأعمدة
-    for (let i = 0; i < 12; i++) {
-        const x = who.pos.x - s * back - c * side,
-            z = who.pos.z - c * back + s * side;
-        if (Math.hypot(x, z) < ARENA_RADIUS - 0.5 && !pillarBetween(who.pos, { x, z })) break;
+// أقرب مسافة خلف نقطة لا تخترق السور ولا الأعمدة
+function clearBack(from, yaw, back, side) {
+    const s = Math.sin(yaw),
+        c = Math.cos(yaw);
+    for (let i = 0; i < 20 && back > 0.5; i++) {
+        const x = from.x - s * back - c * side,
+            z = from.z - c * back + s * side;
+        if (Math.hypot(x, z) < ARENA_RADIUS - 0.5 && !pillarBetween(from, { x, z })) break;
         back -= 0.25;
     }
-    tmpV.set(who.pos.x - s * back - c * side, who.pos.y + up + (4.1 - Math.min(4.1, back)) * 0.45, who.pos.z - c * back + s * side);
-    const d = T ? Math.min(6, who.pos.distanceTo(T.pos)) : 3;
-    tmpV2.set(who.pos.x + s * d * 0.6, who.pos.y + (tall ? 0.75 : 1.05), who.pos.z + c * d * 0.6);
-    const k = G.camReady ? 1 - Math.exp(-11 * dt) : 1;
+    return back;
+}
+function moveCamera(dt, rate) {
+    const k = G.camReady ? 1 - Math.exp(-rate * dt) : 1;
     G.camReady = true;
     camPos.lerp(tmpV, k);
     camLook.lerp(tmpV2, k);
@@ -53,6 +33,47 @@ export function updateCamera(dt) {
         camera.position.y += (Math.random() - 0.5) * G.shakeAmt * 0.4;
     }
     camera.lookAt(camLook);
+}
+export function updateCamera(dt) {
+    if (G.demo) {
+        const a = G.clock * 0.13;
+        camera.position.set(Math.sin(a) * 7.6, 2.9, Math.cos(a) * 7.6);
+        camera.lookAt(0, 1.1, 0);
+        return;
+    }
+    const me = G.player;
+    fallTime = me.alive ? 0 : fallTime + dt;
+    // انتهت الجولة: ننتقل بهدوء إلى الفائز
+    if (G.phase === 'end' || G.phase === 'over') {
+        const winner = me.alive ? me : fighters.filter(f => f.alive).sort((a, b) => b.hp - a.hp)[0] || me;
+        G.camYaw += dt * 0.25;
+        const back = clearBack(winner.pos, G.camYaw, 4.6, 0);
+        tmpV.set(winner.pos.x - Math.sin(G.camYaw) * back, winner.pos.y + 2.7 + (4.6 - back) * 0.45, winner.pos.z - Math.cos(G.camYaw) * back);
+        tmpV2.set(winner.pos.x, winner.pos.y + 1, winner.pos.z);
+        return moveCamera(dt, 2.2);
+    }
+    let who = me;
+    // عند السقوط تبقى على الفارس وترتفع وتبتعد، ثم تنتقل لمن بقي
+    if (!me.alive && fallTime > 1.4) {
+        const live = G.ally && G.ally.alive ? G.ally : fighters.find(f => f.alive);
+        if (live) who = live;
+    }
+    const rising = !me.alive && who === me ? Math.min(1, fallTime / 1.2) : 0;
+    const T = who.target;
+    if (T) G.camYaw += angDiff(Math.atan2(T.pos.x - who.pos.x, T.pos.z - who.pos.z), G.camYaw) * (1 - Math.exp(-5.5 * dt));
+    const tall = innerWidth < innerHeight,
+        s = Math.sin(G.camYaw),
+        c = Math.cos(G.camYaw),
+        d = T ? Math.min(6, who.pos.distanceTo(T.pos)) : 3;
+    // الوضع العمودي ضيق أفقياً: كاميرا أبعد وأعلى وأقرب للمنتصف حتى يظهر الفارسان معاً
+    const want = (tall ? 5.4 + d * 0.25 : 4.3) + rising * 2,
+        side = tall ? 1.35 : 2.3,
+        up = (tall ? 3.5 : 2.6) + rising * 1.3;
+    const back = clearBack(who.pos, G.camYaw, want, side);
+    tmpV.set(who.pos.x - s * back - c * side, who.pos.y + up + Math.max(0, 4.1 - back) * 0.45, who.pos.z - c * back + s * side);
+    const ahead = d * (tall ? 0.55 : 0.6);
+    tmpV2.set(who.pos.x + s * ahead, who.pos.y + (tall ? 0.8 : 1.05), who.pos.z + c * ahead);
+    moveCamera(dt, me.alive ? 11 : 3);
 }
 export function updateMarkers() {
     const ret = $('lock-reticle'),
@@ -94,4 +115,5 @@ export function setup1() {
     G.camReady = false;
     camPos = new THREE.Vector3();
     camLook = new THREE.Vector3();
+    fallTime = 0;
 }
