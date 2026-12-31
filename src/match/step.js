@@ -10,22 +10,41 @@ import { updateEffects } from '../scene/frame-effects.js';
 import { moveVector } from '../ui/controls.js';
 import { updateHud } from '../ui/hud.js';
 
-        export function step(dt) {
-            if (net.live) G.hitStop = G.slowMo = 0; // لا إبطاء للزمن أونلاين
-            if (G.hitStop > 0) { G.hitStop -= dt; dt *= 0.06; } else if (G.slowMo > 0) { G.slowMo -= dt; dt *= 0.35; }
-            G.clock += dt;
-            const free = G.phase === 'fight';
-            for (const f of fighters) {
-                if (!f.local) continue;
-                f.moveX = f.moveZ = 0;
-                if (!f.alive || !free) { f.target = f.target && f.target.alive ? f.target : pickTarget(f); if (!free && f.st === 'parry') f.endParry(); continue; }
-                if (f === G.player && !G.demo) {
-                    if (!f.target || !f.target.alive) f.target = pickTarget(f);
-                    [f.moveX, f.moveZ] = moveVector();
-                    if (f.wantParry && f.st === 'recover') f.parry();
-                } else think(f, dt);
-            }
-            fighters.forEach(f => f.update(dt));
-            checkRound(dt); if (net.live) { sendKnights(dt); latency.flush(); } updateEffects(dt); updateCamera(dt);
-            if (!G.demo) { updateHud(); updateMarkers(); }
+export function step(dt) {
+    if (net.live) G.hitStop = G.slowMo = 0; // لا إبطاء للزمن أونلاين
+    if (G.hitStop > 0) {
+        G.hitStop -= dt;
+        dt *= 0.06;
+    } else if (G.slowMo > 0) {
+        G.slowMo -= dt;
+        dt *= 0.35;
+    }
+    G.clock += dt;
+    const free = G.phase === 'fight';
+    for (const f of fighters) {
+        if (!f.local) continue;
+        f.moveX = f.moveZ = 0;
+        if (!f.alive || !free) {
+            f.target = f.target && f.target.alive ? f.target : pickTarget(f);
+            if (!free && f.st === 'parry') f.endParry();
+            continue;
         }
+        if (f === G.player && !G.demo) {
+            if (!f.target || !f.target.alive) f.target = pickTarget(f);
+            [f.moveX, f.moveZ] = moveVector();
+            if (f.wantParry && f.st === 'recover') f.parry();
+        } else think(f, dt);
+    }
+    fighters.forEach(f => f.update(dt));
+    checkRound(dt);
+    if (net.live) {
+        sendKnights(dt);
+        latency.flush();
+    }
+    updateEffects(dt);
+    updateCamera(dt);
+    if (!G.demo) {
+        updateHud();
+        updateMarkers();
+    }
+}

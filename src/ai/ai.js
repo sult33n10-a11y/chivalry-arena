@@ -6,85 +6,128 @@ import { obstaclePillars, voxelBlocks } from '../scene/arena.js';
 
 export let DIFF;
 
-        export function pickTarget(k) {
-            let best = null, bs = 1e9;
-            for (const e of fighters) {
-                if (e.team === k.team || !e.alive) continue;
-                const shared = fighters.some(m => m !== k && m.team === k.team && m.alive && m.target === e);
-                const s = k.pos.distanceTo(e.pos) + (shared ? 2.5 : 0) - (k.target === e ? 1.5 : 0);
-                if (s < bs) { bs = s; best = e; }
-            }
-            return best;
+export function pickTarget(k) {
+    let best = null,
+        bs = 1e9;
+    for (const e of fighters) {
+        if (e.team === k.team || !e.alive) continue;
+        const shared = fighters.some(m => m !== k && m.team === k.team && m.alive && m.target === e);
+        const s = k.pos.distanceTo(e.pos) + (shared ? 2.5 : 0) - (k.target === e ? 1.5 : 0);
+        if (s < bs) {
+            bs = s;
+            best = e;
         }
-        export function think(k, dt) {
-            const ai = k.ai, D = k.team !== 'blue' || G.demo || net.live ? DIFF[G.difficulty] : DIFF.normal;
-            if (!k.target || !k.target.alive || Math.random() < dt * 0.6) k.target = pickTarget(k);
-            const T = k.target;
-            k.moveX = k.moveZ = 0;
-            if (!T) return;
-            const dx = T.pos.x - k.pos.x, dz = T.pos.z - k.pos.z, dist = Math.hypot(dx, dz) || 1;
-            ai.next -= dt; ai.sideT -= dt;
+    }
+    return best;
+}
+export function think(k, dt) {
+    const ai = k.ai,
+        D = k.team !== 'blue' || G.demo || net.live ? DIFF[G.difficulty] : DIFF.normal;
+    if (!k.target || !k.target.alive || Math.random() < dt * 0.6) k.target = pickTarget(k);
+    const T = k.target;
+    k.moveX = k.moveZ = 0;
+    if (!T) return;
+    const dx = T.pos.x - k.pos.x,
+        dz = T.pos.z - k.pos.z,
+        dist = Math.hypot(dx, dz) || 1;
+    ai.next -= dt;
+    ai.sideT -= dt;
 
-            // قراءة ضربة الخصم وجدولة الصد
-            for (const e of fighters) {
-                if (e.team === k.team || e.st !== 'windup' || ai.seen === e.swing) continue;
-                const ex = k.pos.x - e.pos.x, ez = k.pos.z - e.pos.z;
-                if (Math.hypot(ex, ez) > 3.5 || Math.abs(angDiff(Math.atan2(ex, ez), e.yaw)) > 0.7) continue;
-                ai.seen = e.swing;
-                const eta = e.dur - e.t + 0.08, roll = Math.random();
-                if (roll < D.parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
-                else if (roll < D.parry + D.dodge) ai.dashAt = Math.max(0.12, eta - 0.1);
-            }
-            if (ai.parryAt >= 0 && (ai.parryAt -= dt) < 0) { ai.parryAt = -1; if (k.st === 'idle' || k.st === 'recover') { k.parry(); ai.release = rand(0.45, 0.75); } }
-            if (ai.dashAt >= 0 && (ai.dashAt -= dt) < 0) { ai.dashAt = -1; k.dash(-dx / dist + dz / dist * ai.side, -dz / dist - dx / dist * ai.side); }
-            if (k.st === 'parry' && (ai.release -= dt) < 0) k.endParry();
-            if (k.st === 'windup' && ai.feintAt > 0 && k.t > ai.feintAt) { ai.feintAt = -1; k.parry(); ai.next = 0.12; }
-
-            if (k.riposte > 0 && dist < 2.7 && ai.next > 0.05) ai.next = 0.05;
-            const crowd = D.solo && !T.bot && fighters.some(m => m !== k && m.team === k.team && m.target === T && (m.st === 'windup' || m.st === 'active'));
-            const wants = ai.next <= 0.35 && k.stam > 26 && !crowd;
-            if (k.st === 'idle' && ai.next <= 0 && !crowd && ai.parryAt < 0) {
-                if (dist < 2.45 && k.stam > 26) {
-                    const r = Math.random();
-                    k.strike(T.st === 'stun' ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
-                    k.holding = Math.random() < D.heavy ? k.attack : null;
-                    ai.feintAt = Math.random() < D.feint ? k.dur * 0.55 : -1;
-                    ai.next = D.gap * rand(0.55, 1.5);
-                    if (Math.random() < 0.28 && k.stam > 45) ai.next = 0;
-                }
-            }
-            if (k.st === 'idle') {
-                const near = fighters.some(f => f.team !== k.team && f.alive && f.pos.distanceTo(k.pos) < 3);
-                if (k.hp < 38 && !near && G.difficulty !== 'easy' && Math.random() < dt * 1.5) k.bandage();
-            }
-            // التحرك: اقتراب عند نية الهجوم ودوران حول الخصم فيما عداه
-            const want = wants ? 1.75 : crowd ? 3.6 : 2.55;
-            const radial = clamp((dist - want) * 1.4, crowd ? -0.8 : -0.4, 1);
-            if (ai.sideT < 0) { ai.sideT = rand(1, 2.6); ai.side = Math.random() < 0.5 ? -1 : 1; }
-            const strafe = dist < 5 ? ai.side * (wants ? 0.2 : 0.62) : 0;
-            let mx = dx / dist * radial + dz / dist * strafe, mz = dz / dist * radial - dx / dist * strafe;
-            // 23. الالتفاف حول الأعمدة والمتاريس
-            const avoid = (x, z, r) => {
-                const ox = x - k.pos.x, oz = z - k.pos.z, od = Math.hypot(ox, oz) || 1;
-                if (od < r && (ox * mx + oz * mz) / od > 0.1) { const s = (ox * mz - oz * mx) > 0 ? 1 : -1; const q = (1 - od / r) * 2.2; mx += -oz / od * s * q; mz += ox / od * s * q; }
-            };
-            obstaclePillars.forEach(p => avoid(p.x, p.z, 2.4));
-            voxelBlocks.forEach(b => avoid(b.position.x, b.position.z, 1.5));
-            const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
-            k.moveX = mx; k.moveZ = mz;
-            // عالق خلف حاجز؟ حطّمه
-            ai.stuck = dist > 3 && k.st === 'idle' && Math.hypot(k.pos.x - ai.lastX, k.pos.z - ai.lastZ) < dt * 0.8 ? ai.stuck + dt : 0;
-            ai.lastX = k.pos.x; ai.lastZ = k.pos.z;
-            if (ai.stuck > 0.5) { ai.stuck = 0; k.strike('overhead'); }
+    // قراءة ضربة الخصم وجدولة الصد
+    for (const e of fighters) {
+        if (e.team === k.team || e.st !== 'windup' || ai.seen === e.swing) continue;
+        const ex = k.pos.x - e.pos.x,
+            ez = k.pos.z - e.pos.z;
+        if (Math.hypot(ex, ez) > 3.5 || Math.abs(angDiff(Math.atan2(ex, ez), e.yaw)) > 0.7) continue;
+        ai.seen = e.swing;
+        const eta = e.dur - e.t + 0.08,
+            roll = Math.random();
+        if (roll < D.parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
+        else if (roll < D.parry + D.dodge) ai.dashAt = Math.max(0.12, eta - 0.1);
+    }
+    if (ai.parryAt >= 0 && (ai.parryAt -= dt) < 0) {
+        ai.parryAt = -1;
+        if (k.st === 'idle' || k.st === 'recover') {
+            k.parry();
+            ai.release = rand(0.45, 0.75);
         }
+    }
+    if (ai.dashAt >= 0 && (ai.dashAt -= dt) < 0) {
+        ai.dashAt = -1;
+        k.dash(-dx / dist + (dz / dist) * ai.side, -dz / dist - (dx / dist) * ai.side);
+    }
+    if (k.st === 'parry' && (ai.release -= dt) < 0) k.endParry();
+    if (k.st === 'windup' && ai.feintAt > 0 && k.t > ai.feintAt) {
+        ai.feintAt = -1;
+        k.parry();
+        ai.next = 0.12;
+    }
+
+    if (k.riposte > 0 && dist < 2.7 && ai.next > 0.05) ai.next = 0.05;
+    const crowd = D.solo && !T.bot && fighters.some(m => m !== k && m.team === k.team && m.target === T && (m.st === 'windup' || m.st === 'active'));
+    const wants = ai.next <= 0.35 && k.stam > 26 && !crowd;
+    if (k.st === 'idle' && ai.next <= 0 && !crowd && ai.parryAt < 0) {
+        if (dist < 2.45 && k.stam > 26) {
+            const r = Math.random();
+            k.strike(T.st === 'stun' ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
+            k.holding = Math.random() < D.heavy ? k.attack : null;
+            ai.feintAt = Math.random() < D.feint ? k.dur * 0.55 : -1;
+            ai.next = D.gap * rand(0.55, 1.5);
+            if (Math.random() < 0.28 && k.stam > 45) ai.next = 0;
+        }
+    }
+    if (k.st === 'idle') {
+        const near = fighters.some(f => f.team !== k.team && f.alive && f.pos.distanceTo(k.pos) < 3);
+        if (k.hp < 38 && !near && G.difficulty !== 'easy' && Math.random() < dt * 1.5) k.bandage();
+    }
+    // التحرك: اقتراب عند نية الهجوم ودوران حول الخصم فيما عداه
+    const want = wants ? 1.75 : crowd ? 3.6 : 2.55;
+    const radial = clamp((dist - want) * 1.4, crowd ? -0.8 : -0.4, 1);
+    if (ai.sideT < 0) {
+        ai.sideT = rand(1, 2.6);
+        ai.side = Math.random() < 0.5 ? -1 : 1;
+    }
+    const strafe = dist < 5 ? ai.side * (wants ? 0.2 : 0.62) : 0;
+    let mx = (dx / dist) * radial + (dz / dist) * strafe,
+        mz = (dz / dist) * radial - (dx / dist) * strafe;
+    // 23. الالتفاف حول الأعمدة والمتاريس
+    const avoid = (x, z, r) => {
+        const ox = x - k.pos.x,
+            oz = z - k.pos.z,
+            od = Math.hypot(ox, oz) || 1;
+        if (od < r && (ox * mx + oz * mz) / od > 0.1) {
+            const s = ox * mz - oz * mx > 0 ? 1 : -1;
+            const q = (1 - od / r) * 2.2;
+            mx += (-oz / od) * s * q;
+            mz += (ox / od) * s * q;
+        }
+    };
+    obstaclePillars.forEach(p => avoid(p.x, p.z, 2.4));
+    voxelBlocks.forEach(b => avoid(b.position.x, b.position.z, 1.5));
+    const l = Math.hypot(mx, mz);
+    if (l > 1) {
+        mx /= l;
+        mz /= l;
+    }
+    k.moveX = mx;
+    k.moveZ = mz;
+    // عالق خلف حاجز؟ حطّمه
+    ai.stuck = dist > 3 && k.st === 'idle' && Math.hypot(k.pos.x - ai.lastX, k.pos.z - ai.lastZ) < dt * 0.8 ? ai.stuck + dt : 0;
+    ai.lastX = k.pos.x;
+    ai.lastZ = k.pos.z;
+    if (ai.stuck > 0.5) {
+        ai.stuck = 0;
+        k.strike('overhead');
+    }
+}
 
 export function setup1() {
-        // ============================================================
-        // 6. الذكاء الاصطناعي
-        // ============================================================
-        DIFF = {
-            easy:   { parry: 0.22, perfect: 0.15, dodge: 0.04, gap: 1.75, dmg: 0.65, feint: 0,    heavy: 0.08, solo: true },
-            normal: { parry: 0.46, perfect: 0.32, dodge: 0.10, gap: 1.10, dmg: 0.90, feint: 0.06, heavy: 0.18, solo: true },
-            hard:   { parry: 0.68, perfect: 0.50, dodge: 0.16, gap: 0.70, dmg: 1.10, feint: 0.17, heavy: 0.28, solo: false }
-        };
+    // ============================================================
+    // 6. الذكاء الاصطناعي
+    // ============================================================
+    DIFF = {
+        easy: { parry: 0.22, perfect: 0.15, dodge: 0.04, gap: 1.75, dmg: 0.65, feint: 0, heavy: 0.08, solo: true },
+        normal: { parry: 0.46, perfect: 0.32, dodge: 0.1, gap: 1.1, dmg: 0.9, feint: 0.06, heavy: 0.18, solo: true },
+        hard: { parry: 0.68, perfect: 0.5, dodge: 0.16, gap: 0.7, dmg: 1.1, feint: 0.17, heavy: 0.28, solo: false }
+    };
 }

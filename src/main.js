@@ -39,29 +39,39 @@ import * as uiOnline from './ui/online.js';
 
 export let last, frames, fpsT, slowFor;
 
-        export function loop(now) {
-            requestAnimationFrame(loop);
-            const real = (now - last) / 1000; last = now;
-            if (!G.paused) { const n = Math.ceil(Math.min(real, 0.25) / 0.034); for (let i = 0; i < n; i++) step(Math.min(real, 0.25) / n); }
-            renderer.render(scene, camera);
-            frames++; fpsT += real;
-            if (fpsT >= 1) {
-                const fps = Math.round(frames / fpsT); frames = fpsT = 0;
-                // خفض تلقائي للجودة إذا بقي الأداء منخفضاً
-                slowFor = fps < 38 && !document.hidden ? slowFor + 1 : 0;
-                if (autoQuality && slowFor >= 3 && G.quality > 0) { G.quality--; slowFor = 0; applyQuality(); }
-            }
+export function loop(now) {
+    requestAnimationFrame(loop);
+    const real = (now - last) / 1000;
+    last = now;
+    if (!G.paused) {
+        const n = Math.ceil(Math.min(real, 0.25) / 0.034);
+        for (let i = 0; i < n; i++) step(Math.min(real, 0.25) / n);
+    }
+    renderer.render(scene, camera);
+    frames++;
+    fpsT += real;
+    if (fpsT >= 1) {
+        const fps = Math.round(frames / fpsT);
+        frames = fpsT = 0;
+        // خفض تلقائي للجودة إذا بقي الأداء منخفضاً
+        slowFor = fps < 38 && !document.hidden ? slowFor + 1 : 0;
+        if (autoQuality && slowFor >= 3 && G.quality > 0) {
+            G.quality--;
+            slowFor = 0;
+            applyQuality();
         }
+    }
+}
 
 function start() {
-        last = performance.now();
-        frames = 0;
-        fpsT = 0;
-        slowFor = 0;
-        startDemo();
- applyQuality();
-        /*TEST*/
-        requestAnimationFrame(loop);
+    last = performance.now();
+    frames = 0;
+    fpsT = 0;
+    slowFor = 0;
+    startDemo();
+    applyQuality();
+    /*TEST*/
+    requestAnimationFrame(loop);
 }
 
 // The order matters: each step uses what the earlier ones created.
