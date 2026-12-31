@@ -1979,6 +1979,7 @@ video {
         .editing #hud .combat-btn, .editing #joystick-zone { outline: 2px dashed rgba(255,224,138,.6); outline-offset: 3px; opacity: 1; cursor: grab; }
         .editing .picked { outline: 3px solid #ffe08a !important; }
         /* أونلاين */
+        #start-overlay #menu-live-note { margin: 0 0 8px; font-weight: 800; color: #ffd27a; }
         #btn-online { min-height: 50px; font-size: 17px; color: #fff; background: #1c4fc4; border: 1px solid #8db4ff; }
         /* أزرار القائمة الجديدة + صوت + تأكيد المغادرة */
         #btn-fullscreen, #btn-quit-match { display: block; width: 100%; min-height: 46px; margin-bottom: 12px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; }
@@ -2328,6 +2329,7 @@ video {
             </p>
 
             <button id="btn-resume" class="hidden w-full mb-3 py-3 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 cursor-pointer">متابعة المباراة</button>
+            <p id="menu-live-note" class="hidden">المباراة مستمرة أثناء فتح القائمة</p>
             <button id="btn-quit-match" class="hidden">مغادرة المباراة والعودة للقائمة الرئيسية</button>
             <!-- Mode Selector: ضد الفارس الآلي (1 ضد 1 فقط) -->
             <div class="grid grid-cols-1 gap-2 sm:gap-3 mb-3">
@@ -3927,7 +3929,7 @@ video {
             if (editing || !$('settings').classList.contains('hidden')) return;
             const running = !demo && phase !== 'over'; paused = running && !net.live; clearInput(); if (!net.live) sfx.setLive(false);
             $('btn-resume').classList.toggle('hidden', !running); $('btn-resume').textContent = net.live ? 'العودة للمباراة الجارية' : 'متابعة المباراة';
-            $('btn-quit-match').classList.toggle('hidden', !running); $('start-overlay').classList.remove('hidden');
+            $('btn-quit-match').classList.toggle('hidden', !running); $('menu-live-note').classList.toggle('hidden', !(running && net.live)); $('start-overlay').classList.remove('hidden');
         }
 
         function startFight() { phase = 'fight'; banner('قاتل!'); sfx.playParryClang(true); sfx.cheer(); }
@@ -5159,7 +5161,7 @@ video {
             if (net.host) { net.roster.live = false; pushRoster(); } showNet();
         }
         function clearLeftovers() {
-            ['btn-resume', 'btn-quit-match', 'lock-reticle', 'threat-indicator'].forEach(id => $(id).classList.add('hidden'));
+            ['btn-resume', 'btn-quit-match', 'menu-live-note', 'lock-reticle', 'threat-indicator'].forEach(id => $(id).classList.add('hidden'));
             $('banner').classList.remove('show'); document.querySelectorAll('.combat-popup').forEach(el => el.remove());
             heartT = 0; paused = false;
         }
