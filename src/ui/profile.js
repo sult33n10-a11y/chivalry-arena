@@ -97,7 +97,7 @@ function draw() {
             `نسبة الفوز ${total ? Math.round((p.wins / total) * 100) : 0}% · الدقة (آخر 20) ${accuracy(p.recent || [])}%`,
             `أطول سلسلة ${p.longest} · الحالية ${p.streak}`,
             `أفضل سلاح: ${WEAPONS[p.bestWeapon]?.name || '—'} · وقت اللعب ${Math.round((p.time || 0) / 60)} دقيقة`,
-            `الذهب ${p.gold}`
+            `الذهب ${p.gold} · ألقاب البطولة ${p.titles || 0}`
         ].map(t => el('p', t))
     );
     $('history-list').replaceChildren(...(list.length ? list.map(details) : [el('p', 'لا توجد مباريات بعد.')]));

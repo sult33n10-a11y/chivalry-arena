@@ -28,14 +28,14 @@ export const SKINS = [
     S('recruit', 'المجند', 'brown', 'ivory', 'steel', { helmet: 'open', plume: 'none', cape: 'none' }, {}),
     S('guard', 'الحارس الأزرق', 'blue', 'grey', 'steel', { helmet: 'great', plume: 'short', cape: 'short' }, {}),
     S('arena', 'فارس الساحة', 'crimson', 'gold', 'steel', { helmet: 'great', plume: 'tall', cape: 'long' }, { price: 300 }),
-    S('desert', 'حارس الصحراء', 'ivory', 'brown', 'bronze', { helmet: 'turban', plume: 'none', cape: 'long' }, { map: 'desert', wins: 10 }),
-    S('forest', 'صياد الغابة', 'olive', 'brown', 'iron', { helmet: 'hood', plume: 'none', cape: 'leaf' }, { map: 'forest', wins: 10 }),
-    S('lava', 'ابن الحمم', 'black', 'orange', 'iron', { helmet: 'great', plume: 'none', cape: 'none', armor: 'cracked' }, { map: 'volcano', wins: 10 }),
-    S('city', 'حارس المدينة', 'grey', 'ivory', 'copper', { helmet: 'open', plume: 'short', cape: 'short', armor: 'checks' }, { map: 'city', wins: 10 }),
+    S('desert', 'حارس الصحراء', 'ivory', 'brown', 'bronze', { helmet: 'turban', plume: 'none', cape: 'long' }, { price: 500 }),
+    S('forest', 'صياد الغابة', 'olive', 'brown', 'iron', { helmet: 'hood', plume: 'none', cape: 'leaf' }, { price: 500 }),
+    S('lava', 'ابن الحمم', 'black', 'orange', 'iron', { helmet: 'great', plume: 'none', cape: 'none', armor: 'cracked' }, { price: 600 }),
+    S('city', 'حارس المدينة', 'grey', 'ivory', 'copper', { helmet: 'open', plume: 'short', cape: 'short', armor: 'checks' }, { price: 500 }),
     S('falcon', 'الصقر', 'ivory', 'gold', 'steel', { helmet: 'wings', plume: 'none', cape: 'long' }, { price: 800 }),
     S('night', 'فارس الليل', 'black', 'violet', 'iron', { helmet: 'closed', plume: 'short', cape: 'long' }, { price: 800 }),
-    S('iron', 'الدرع الحديدي', 'grey', 'black', 'iron', { helmet: 'closed', plume: 'none', cape: 'none', armor: 'heavy' }, { stat: 'largePerfect', value: 25 }),
-    S('duelist', 'المبارز', 'teal', 'black', 'steel', { helmet: 'open', plume: 'tall', cape: 'none', gloves: 'long' }, { stat: 'bareWins', value: 25 }),
+    S('iron', 'الدرع الحديدي', 'grey', 'black', 'iron', { helmet: 'closed', plume: 'none', cape: 'none', armor: 'heavy' }, { price: 700 }),
+    S('duelist', 'المبارز', 'teal', 'black', 'steel', { helmet: 'open', plume: 'tall', cape: 'none', gloves: 'long' }, { price: 700 }),
     S('general', 'اللواء', 'gold', 'crimson', 'goldm', { helmet: 'wings', plume: 'tall', cape: 'long', emblem: 'banner' }, { rank: 15 })
 ];
 export const skinById = id => SKINS.find(s => s.id === id) || SKINS[1];
@@ -46,10 +46,8 @@ export function owns(profile, kind, id) {
         const s = SKINS.find(x => x.id === id);
         if (!s) return false;
         const u = s.unlock;
-        if (u.price) return profile.bought.includes('skin:' + id);
-        if (u.map) return (profile.mapWins[u.map] || 0) >= u.wins;
-        if (u.stat) return (profile.stats[u.stat] || 0) >= u.value;
         if (u.rank) return profile.rank >= u.rank;
+        if (u.price) return profile.bought.includes('skin:' + id) || (profile.kept || []).includes(id);
         return true;
     }
     const item = (kind === 'cloth' ? CLOTHS : METALS).find(x => x.id === id);

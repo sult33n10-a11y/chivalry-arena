@@ -25,7 +25,7 @@ Server: `ready`, `error {code,text}`, `friends`, `friend.request`, `presence`, `
 | Channel | Delivery | Content |
 |---|---|---|
 | `pos` | unreliable, unordered | 14-byte position packet with a sequence number |
-| `ev` | reliable, ordered | `k` knight states, `g` round state, `e` outcomes, `h` hit attempts, `p`/`o` ping, `b` broken barrel id |
+| `ev` | reliable, ordered | `k` knight states, `g` round state, `e` outcomes, `h` hit attempts, `p`/`o` ping, `b` broken barrel id. Knight flag bit 32 marks the one stronger low-health strike. |
 
 Room state carried as presence: `lo` = `[weapon, shield, skin, cloth, cloth2, metal]`, `eq` equal gear, `mp` map, `fx` map effects.
 

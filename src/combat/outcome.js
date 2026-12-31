@@ -9,6 +9,8 @@ import { shake } from '../match/state.js';
 import { TEAM } from '../scene/knight-assets.js';
 import { spawnEffekseerRing, spawnSparks } from '../scene/particles.js';
 import { flash, hitArc, popup } from '../ui/hud.js';
+import { crowdReact } from '../match/crowd.js';
+import { LOW_HP, lowHp } from '../data/low-hp.js';
 
 export let tmpQ, tmpV, tmpV2, ikHand, ikHip, ikTmp2, KNEE;
 
@@ -89,12 +91,13 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         sfx.playParryClang(true, point);
         spawnSparks(point, 0xffd76a, 22 * G.fxScale, 9);
         spawnEffekseerRing(point, 0xffc94a, 3.2);
-        stagger(0.62);
+        stagger(0.8);
         stop(0.08, 0.2);
         if (us) {
             sfx.cheer();
             popup('هجوم مضاد!', '#fcd34d', v, true);
         }
+        crowdReact('counter');
         return;
     }
     if (kind === 'armor') {
@@ -114,12 +117,13 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             v.set('parryEnd', 0.06);
             v.parryCd = 0;
         }
-        stagger(0.72);
+        stagger(0.95);
         stop(0.09, 0.2);
         if (mine) {
             flash('rgba(96,165,250,0.35)');
             popup('صد مثالي!', '#93c5fd', v, true);
         }
+        crowdReact('perfect');
         return;
     }
     if (kind === 'guard' || kind === 'crush') {
@@ -142,7 +146,8 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         else if (byMe) popup('صُدّت', '#cbd5e1', v);
         return;
     }
-    shove(v, (heavy ? 4.6 : 3) * (WEAPONS[from.loadout.weapon].knockback || 1));
+    const spearPush = from.loadout.weapon === 'spear' && type === 'thrust' ? WEAPONS.spear.thrustPush || 0 : 0;
+    shove(v, (heavy ? 4.6 : 3) * (WEAPONS[from.loadout.weapon].knockback || 1) + spearPush);
     if (A) from.landed = true;
     if (V) v.hp = Math.max(G.training ? 1 : 0, v.hp - dmg);
     spawnSparks(point, TEAM[v.team].spark, (heavy ? 16 : 10) * G.fxScale, 6);

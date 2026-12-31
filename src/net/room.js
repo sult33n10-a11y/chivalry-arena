@@ -97,7 +97,9 @@ export function syncMatch() {
         const note = $('hold-note');
         if (note) {
             note.classList.toggle('hidden', !G.hold);
-            if (G.hold) note.textContent = 'بانتظار عودة ' + peerName(G.hold) + ' · ' + Math.max(0, Math.ceil((DROP_HOLD_MS - (performance.now() - net.lost[G.hold])) / 1000)) + ' ث';
+            if (G.hold)
+                note.textContent =
+                    'بانتظار عودة ' + peerName(G.hold) + ' · ' + Math.max(0, Math.ceil((DROP_HOLD_MS - (performance.now() - net.lost[G.hold])) / 1000)) + ' ث';
         }
         for (const id of [...voice.pcs.keys()]) if (!r.slots.includes(id)) voice.drop(id);
     }

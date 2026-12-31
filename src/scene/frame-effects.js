@@ -4,10 +4,32 @@ import { clamp, easeOut } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 import { rayTraceUniforms, sandRipples, torchFlames, torchLights } from './arena.js';
-import { effekseerRings, particles } from './particles.js';
+import { fighters } from '../combat/knight.js';
+import { GEO, blobMat } from './knight-assets.js';
+import { drawSparks, effekseerRings, particles } from './particles.js';
 import { camera, scene } from './renderer.js';
 
+let blobs = null;
+function drawBlobs() {
+    if (!fighters.length) return;
+    if (!blobs || blobs.count < fighters.length) {
+        if (blobs) scene.remove(blobs);
+        blobs = new THREE.InstancedMesh(GEO.blob, blobMat, Math.max(6, fighters.length));
+        blobs.frustumCulled = false;
+        scene.add(blobs);
+    }
+    const dummy = drawBlobs.dummy || (drawBlobs.dummy = new THREE.Object3D());
+    fighters.forEach((f, i) => {
+        dummy.position.set(f.pos.x, f.pos.y + 0.02, f.pos.z);
+        dummy.scale.setScalar(f.alive ? 1 : 0.6);
+        dummy.updateMatrix();
+        blobs.setMatrixAt(i, dummy.matrix);
+    });
+    blobs.count = fighters.length;
+    blobs.instanceMatrix.needsUpdate = true;
+}
 export function updateEffects(dt) {
+    drawBlobs();
     if (!G.demo && G.player.alive && G.phase === 'fight' && G.player.hp < 30 && (G.heartT -= dt) <= 0) {
         G.heartT = 0.6 + G.player.hp / 80;
         sfx.playHeart();
@@ -19,16 +41,13 @@ export function updateEffects(dt) {
         const p = particles[i];
         p.life -= dt;
         if (p.life <= 0) {
-            scene.remove(p.mesh);
             particles.splice(i, 1);
             continue;
         }
         p.vel.y -= 16 * dt;
-        p.mesh.position.addScaledVector(p.vel, dt);
-        tmpV.copy(p.mesh.position).add(p.vel);
-        p.mesh.lookAt(tmpV);
-        p.mesh.scale.setScalar(clamp(p.life / p.maxLife, 0.05, 1));
+        p.pos.addScaledVector(p.vel, dt);
     }
+    drawSparks();
     for (let i = effekseerRings.length - 1; i >= 0; i--) {
         const r = effekseerRings[i];
         r.life -= dt;
@@ -56,11 +75,17 @@ export function updateEffects(dt) {
         r.mesh.material.opacity = 0.2 * r.life;
         r.mesh.scale.setScalar(1.25 - r.life * 0.12);
     }
-    torchFlames.forEach(f => {
-        const w = Math.sin(G.clock * 11 + f.phase) * 0.5 + Math.sin(G.clock * 17.3 + f.phase * 2) * 0.5;
-        f.mesh.scale.set(1 + w * 0.12, 1 + w * 0.22, 1 + w * 0.12);
-        f.mesh.position.y = f.baseY + w * 0.04;
-    });
+    if (torchFlames.mesh) {
+        const dummy = torchFlames.dummy || (torchFlames.dummy = new THREE.Object3D());
+        torchFlames.forEach(f => {
+            const w = Math.sin(G.clock * 11 + f.phase) * 0.5 + Math.sin(G.clock * 17.3 + f.phase * 2) * 0.5;
+            dummy.position.set(f.x, f.baseY + w * 0.04, f.z);
+            dummy.scale.set(1 + w * 0.12, 1 + w * 0.22, 1 + w * 0.12);
+            dummy.updateMatrix();
+            torchFlames.mesh.setMatrixAt(f.index, dummy.matrix);
+        });
+        torchFlames.mesh.instanceMatrix.needsUpdate = true;
+    }
     torchLights.forEach(t => {
         t.light.intensity = 1.5 + Math.sin(G.clock * 9 + t.phase) * 0.22 + Math.sin(G.clock * 21 + t.phase) * 0.12;
     });

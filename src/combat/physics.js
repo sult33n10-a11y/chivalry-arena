@@ -4,7 +4,7 @@ import { clamp } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { FIGHT_RADIUS } from '../data/combat.js';
 import { net } from '../net/common.js';
-import { getTerrainHeight, obstaclePillars, spawnVoxelBlock, voxelBlocks } from '../scene/arena.js';
+import { getTerrainHeight, obstaclePillars, spawnVoxelBlock, syncBlockMesh, voxelBlocks } from '../scene/arena.js';
 import { spawnSparks } from '../scene/particles.js';
 import { scene } from '../scene/renderer.js';
 import { popup } from '../ui/hud.js';
@@ -63,6 +63,7 @@ export function breakVoxel(b) {
     voxelBlocks.forEach(o => {
         if (Math.hypot(o.position.x - b.position.x, o.position.z - b.position.z) < 0.4 && o.position.y > b.position.y) o.position.y -= 0.6;
     });
+    syncBlockMesh();
 }
 export function useVoxelTool() {
     if (G.demo || net.live || G.phase !== 'fight' || !G.player.alive) return;

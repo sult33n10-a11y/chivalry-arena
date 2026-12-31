@@ -82,6 +82,19 @@ export function updateMarkers() {
         fight = G.phase === 'fight' && G.player.alive && !G.paused;
     const on = fight && T && T.alive;
     ret.classList.toggle('hidden', !on);
+    const mark = $('surge-mark');
+    const surging = fight && fighters.some(f => f.surge && f.team !== G.player.team && (f.st === 'windup' || f.st === 'active'));
+    if (mark) {
+        mark.classList.toggle('hidden', !surging);
+        const who = fighters.find(f => f.surge && f.team !== G.player.team);
+        if (surging && who) {
+            tmpV.copy(who.pos)
+                .setY(who.pos.y + 1.8)
+                .project(camera);
+            mark.style.left = (tmpV.x * 0.5 + 0.5) * innerWidth + 'px';
+            mark.style.top = (-tmpV.y * 0.5 + 0.5) * innerHeight + 'px';
+        }
+    }
     if (on) {
         tmpV.copy(T.pos)
             .setY(T.pos.y + 1.3)

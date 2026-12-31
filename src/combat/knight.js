@@ -21,6 +21,9 @@ import { spawnEffekseerRing, spawnSandRipple } from '../scene/particles.js';
 import { scene } from '../scene/renderer.js';
 import { hash2 } from '../scene/textures.js';
 import { popup, staminaShake } from '../ui/hud.js';
+import { compactKnight } from '../scene/compact.js';
+import { LOW_HP, lowHp } from '../data/low-hp.js';
+import { TUNE } from '../data/tune.js';
 
 export let TRAIL_N, fighters, Knight;
 
@@ -63,6 +66,7 @@ export function setup1() {
             this.loadout = { ...DEFAULT_LOADOUT };
             this.guard = guardOf(this.loadout);
             this.build();
+            compactKnight(this);
             this.metalMeshes = lookParts(this);
             this.reset(0, 0, 0);
         }
@@ -154,7 +158,7 @@ export function setup1() {
                 pole: new THREE.Vector3(s * 0.7, -0.8, -0.35),
                 up: add(this.torso, GEO.upperArm, mail),
                 lo: add(this.torso, GEO.foreArm, steel),
-                joint: add(this.torso, GEO.joint, steel),
+                joint: add(this.torso, GEO.joint, steel, 0, 0, 0, false),
                 hand: add(this.torso, GEO.hand, leather),
                 pad: add(this.torso, GEO.pauldron, steel, s * 0.29, 0.475, 0)
             }));
@@ -164,7 +168,7 @@ export function setup1() {
                 const p2 = new THREE.Mesh(GEO.pauldron2, steel);
                 p2.position.set(0, -0.022, 0);
                 a.pad.add(p2);
-                const p3 = new THREE.Mesh(GEO.pauldron3, darkSteel);
+                const p3 = new THREE.Mesh(GEO.pauldron3, steel);
                 p3.position.set(0, -0.07, 0);
                 a.pad.add(p3);
                 // shoulder band in the team colour
@@ -187,11 +191,11 @@ export function setup1() {
                 foot: new THREE.Vector3(),
                 up: add(this.fall, GEO.thigh, mail),
                 lo: add(this.fall, GEO.shin, steel),
-                joint: add(this.fall, GEO.joint, steel),
-                boot: add(this.fall, GEO.foot, darkSteel)
+                joint: add(this.fall, GEO.joint, steel, 0, 0, 0, false),
+                boot: add(this.fall, GEO.foot, steel)
             }));
             this.legs.forEach(l => {
-                const c = new THREE.Mesh(GEO.bootCuff, darkSteel);
+                const c = new THREE.Mesh(GEO.bootCuff, steel);
                 l.boot.add(c);
                 const k = new THREE.Mesh(GEO.knee, steel);
                 k.position.set(0, 0.02, 0.07);
@@ -203,6 +207,7 @@ export function setup1() {
             this.shield = null;
             this.mountWeapon();
             this.blob = new THREE.Mesh(GEO.blob, blobMat);
+            this.blob.visible = false;
             this.root.add(this.blob);
             // أثر النصل
             const g = new THREE.BufferGeometry();
@@ -238,6 +243,10 @@ export function setup1() {
                 this.shield.position.set(0.27, 0.22, 0.3);
                 this.torso.add(this.shield);
             }
+            this.sword.traverse(mesh => {
+                if (mesh.isMesh && mesh.material !== this.bladeMat && mesh.material !== leather) mesh.material = this.bladeMat;
+            });
+            compactKnight(this, false);
         }
         setLoadout(l) {
             const next = cleanLoadout(l);
@@ -286,6 +295,11 @@ export function setup1() {
             this.counter = 0;
             this.armor = false;
             this.morphed = false;
+            this.surge = false;
+            this.surgeUsed = false;
+            this.stuck = 0;
+            this.blockHold = 0;
+            this.fleeT = 0;
             this.windStart = 0;
             this.swingSpeed = 1;
             this.glint = 0;
@@ -371,13 +385,19 @@ export function setup1() {
             this.landed = false;
             this.hitSet.clear();
             this.swing = ++G.swingCounter;
-            this.power = this.riposte > 0 ? 1.25 : 1;
+            this.power = this.riposte > 0 ? 1.35 : 1;
+            this.surge = !this.surgeUsed && lowHp(this.hp);
+            if (this.surge) {
+                this.surgeUsed = true;
+                this.power *= LOW_HP.damage;
+                sfx.playSurge(this.pos);
+            }
             this.fromRiposte = this.riposte > 0;
             if (this.fromRiposte && this === G.player) count('ripostes');
             this.charged = false;
             this.armor = this.riposte > 0;
-            this.counter = counter ? 0.5 : 0;
-            const speed = this.riposte > 0 ? 0.6 : combo ? 0.82 : 1;
+            this.counter = counter ? 0.7 : 0;
+            const speed = this.riposte > 0 ? 0.5 : combo ? 0.82 : 1;
             this.riposte = 0;
             this.morphed = false;
             this.windStart = 0;
@@ -488,13 +508,18 @@ export function setup1() {
             else if (ready && this.armor)
                 kind = 'armor'; // المرتدة تحمي صاحبها من ضربة واحدة أثناء تجهيزها
             else if (guarding)
-                kind = this.t <= this.guard.perfect ? 'perfect' : this.stam <= blockCost(from.loadout, this.loadout, type, from.charged) ? 'crush' : 'guard';
+                kind =
+                    this.t <= this.guard.perfect + (this.loadout.weapon === 'longsword' ? 0.03 : 0)
+                        ? 'perfect'
+                        : this.stam <= blockCost(from.loadout, this.loadout, type, from.charged)
+                          ? 'crush'
+                          : 'guard';
             if (kind === 'hit' || kind === 'guard' || kind === 'crush') {
                 let raw = rawDamage(from.loadout, type, { power, roll: 0.93 + Math.random() * 0.14, distance: nl });
                 if (from.bot && !this.bot) raw *= DIFF[G.difficulty].dmg;
                 // a block lets part of the damage through but never takes the last point of health
                 if (kind === 'hit') dmg = Math.max(1, Math.round(raw * (facing < -0.35 ? 1.3 : 1)));
-                else dmg = Math.max(0, Math.min(Math.floor(this.hp) - 1, throughBlock(raw, this.loadout, from.charged)));
+                else dmg = Math.max(0, Math.min(Math.floor(this.hp) - 1, throughBlock(raw, this.loadout, from.charged, from.loadout)));
             }
             outcome(this, from, kind, dmg, heavy, type);
             netEvent(this, from, kind, dmg, heavy, type);
@@ -506,6 +531,7 @@ export function setup1() {
             sfx.cheer(true);
             this.dead = 0.001;
             this.set('dead', 1);
+            this.surge = false;
             spawnEffekseerRing(this.pos.clone().setY(this.pos.y + 0.9), TEAM[this.team].spark, 3.4);
             if (!G.demo) {
                 G.slowMo = 0.55;
@@ -639,7 +665,16 @@ export function setup1() {
             else if (st === 'recover') sp = 0.55;
             else if (st === 'parry') sp = 0.5;
             else if (st === 'stun' || st === 'hit' || st === 'dead') sp = 0;
-            const slow = G.effects !== false && inStream(current, this.pos.z) ? MAPS[current].special.speed : 1;
+            if (this.stuck > 0) {
+                this.stuck -= dt;
+                this.vel.set(0, 0, 0);
+                return;
+            }
+            let slow = G.effects !== false && inStream(current, this.pos.z) ? MAPS[current].special.speed : 1;
+            if (G.effects !== false && current === 'desert') {
+                const hands = WEAPONS[this.loadout.weapon].hands;
+                slow *= TUNE.desertWalk * (TUNE.desertShield[this.loadout.shield] || 1) * (TUNE.desertHands[hands] || 1);
+            }
             const fx = Math.sin(this.yaw),
                 fz = Math.cos(this.yaw);
             if (mx * fx + mz * fz < -0.3) sp *= 0.78;
@@ -788,6 +823,7 @@ export function setup1() {
             // 8. توهج النصل: يحمرّ عند تجهيز الخصم ليكون إنذاراً مقروءاً
             const e = this.bladeMat.emissive;
             if (this.glint > 0) e.setRGB(0.9, 0.9, 1);
+            else if (this.surge && (this.st === 'windup' || this.st === 'active')) e.setRGB(0.95, 0.05, 0.08);
             else if (this.st === 'windup' && this.charged) e.setRGB(1, 0.6, 0.08);
             else if (this.st === 'windup' && this.team !== 'blue') e.setRGB(0.95 * k, 0.14 * k, 0.04 * k);
             else if (this.riposte > 0) e.setRGB(0.1, 0.35, 0.8);
@@ -808,7 +844,8 @@ export function setup1() {
                 pts.pop();
                 if (pts.length) pts.pop();
             }
-            this.trail.visible = pts.length > 1;
+            // one trail is enough for the draw budget; the others stay hidden
+            this.trail.visible = pts.length > 1 && this === G.player;
             if (!this.trail.visible) return;
             const p = this.trail.geometry.attributes.position,
                 c = this.trail.geometry.attributes.color;

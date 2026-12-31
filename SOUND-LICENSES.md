@@ -19,3 +19,7 @@ USC Cinema / Sunset Editorial sound library.
 Each clip was trimmed, loudness-normalized and encoded to 44.1 kHz mono MP3
 (96 kbps) with ffmpeg. All other audio in the game is synthesized in-browser
 (Web Audio), with no external recordings.
+
+The reactive crowd (cheers on a perfect parry, a counter, low health, the end of
+a bout, and a tournament title) uses that same in-browser crowd noise and voice
+synthesis. No new recording was added. Cheers follow the volume and mute settings.

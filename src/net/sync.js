@@ -259,7 +259,12 @@ export function buildKnights() {
             AT.indexOf(f.attack),
             f.q,
             f.swing || 0,
-            (f.charged ? 1 : 0) | (f.holding && f.holding === f.attack ? 2 : 0) | (f.alive ? 4 : 0) | (f.riposte > 0 ? 8 : 0) | (f.morphed ? 16 : 0),
+            (f.charged ? 1 : 0) |
+                (f.holding && f.holding === f.attack ? 2 : 0) |
+                (f.alive ? 4 : 0) |
+                (f.riposte > 0 ? 8 : 0) |
+                (f.morphed ? 16 : 0) |
+                (f.surge ? 32 : 0),
             f.target ? f.target.id : -1,
             r2(f.power || 1),
             f.bandages
@@ -366,6 +371,7 @@ export function applyKnight(pa) {
     f.target = T && T.team !== f.team ? T : f.target;
     f.holding = fl & 2 ? attack : null;
     f.riposte = fl & 8 ? 0.2 : 0;
+    f.surge = !!(fl & 32);
     if (!(fl & 4)) {
         if (f.alive) f.die(null);
         return;
@@ -377,6 +383,7 @@ export function applyKnight(pa) {
         f.behind = 0;
         f.dur = num(a[10], 0, 4);
         f.charged = !!(fl & 1);
+        f.surge = !!(fl & 32);
         f.power = num(a[16], 0, 3, 1);
         if (Math.abs(f.t - a[9]) > 0.3) f.t = num(a[9], 0, 4);
         return;

@@ -10,6 +10,8 @@ import { sfx } from '../audio/sfx.js';
 import { Knight, fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
+import { crowdReact } from './crowd.js';
+import { tourneyOver } from './tourney.js';
 import { WINS, isFFA } from './state.js';
 import { net } from '../net/common.js';
 import { leaveRoom } from '../net/lobby.js';
@@ -178,6 +180,7 @@ export function endRound(win) {
         banner(winner ? (winner === G.player ? 'فزت بالجولة' : 'فاز ' + winner.name) : 'تعادل', G.timer <= 0 ? 'انتهى الوقت' : '');
         return;
     }
+    crowdReact('end');
     sfx.playHorn(win === 'blue');
     fighters.forEach(f => {
         if (f.alive && f.local && f.team === win) f.set('idle', 0);
@@ -252,6 +255,11 @@ export function finishMatch() {
         $('result-icon').textContent = w ? '🏆' : '💀';
         $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
         $('result-subtitle').textContent = w ? 'فريقك آخر من بقي!' : 'فاز الفريق الأحمر.';
+    }
+    if (G.tourney && tourneyOver(G.scoreBlue > G.scoreRed, G.scoreBlue === G.scoreRed)) {
+        $('result-overlay').classList.add('hidden');
+        $('result-overlay').classList.remove('flex');
+        return;
     }
     $('btn-rematch').textContent = net.live ? 'العودة إلى الغرفة' : 'جولة جديدة ⚔️';
     $('btn-back-menu').textContent = net.live ? 'مغادرة الغرفة' : 'القائمة الرئيسية';
@@ -419,6 +427,12 @@ export function checkRound(dt) {
             return;
         }
         const done = isFFA() ? G.scores.some(x => x >= WINS) : G.scoreBlue >= WINS || G.scoreRed >= WINS;
+        if (done && G.tourney && G.scoreBlue === G.scoreRed) {
+            G.round++;
+            resetRound();
+            beginIntro();
+            return;
+        }
         if (done) finishMatch();
         else {
             G.round++;

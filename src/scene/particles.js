@@ -3,17 +3,36 @@ import { camera, scene } from './renderer.js';
 
 export let particles, effekseerRings, sparkGeo, rippleGeo, rippleMat;
 
+export let sparkMesh;
+const SPARK_MAX = 48;
+const sparkDummy = () => sparkMesh.userData.dummy || (sparkMesh.userData.dummy = new THREE.Object3D());
 export function spawnSparks(pos, color = 0xffd166, count = 16, speed = 8) {
-    const mat = new THREE.MeshBasicMaterial({ color });
-    for (let i = 0; i < count; i++) {
-        const m = new THREE.Mesh(sparkGeo, mat);
-        m.position.copy(pos);
+    if (!sparkMesh) {
+        sparkMesh = new THREE.InstancedMesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffd166 }), SPARK_MAX);
+        sparkMesh.frustumCulled = false;
+        sparkMesh.count = 0;
+        scene.add(sparkMesh);
+    }
+    sparkMesh.material.color.setHex(color);
+    for (let i = 0; i < count && particles.length < SPARK_MAX; i++) {
         const vel = new THREE.Vector3((Math.random() - 0.5) * 2, Math.random() * 1.4 + 0.3, (Math.random() - 0.5) * 2)
             .normalize()
             .multiplyScalar(speed * (0.45 + Math.random() * 0.75));
-        scene.add(m);
-        particles.push({ mesh: m, vel, life: 0.32 + Math.random() * 0.22, maxLife: 0.5 });
+        particles.push({ pos: pos.clone(), vel, life: 0.32 + Math.random() * 0.22, maxLife: 0.5 });
     }
+}
+export function drawSparks() {
+    if (!sparkMesh) return;
+    const dummy = sparkDummy();
+    particles.forEach((p, i) => {
+        dummy.position.copy(p.pos);
+        dummy.scale.setScalar(Math.max(0.05, p.life / p.maxLife));
+        dummy.updateMatrix();
+        sparkMesh.setMatrixAt(i, dummy.matrix);
+    });
+    sparkMesh.count = particles.length;
+    sparkMesh.visible = particles.length > 0;
+    sparkMesh.instanceMatrix.needsUpdate = true;
 }
 
 // 26. Effekseer-inspired Shockwave Burst Ring

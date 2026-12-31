@@ -25,7 +25,7 @@ export function setup1() {
         return ta === tb; // فوق/فوق أو طعن/طعن
     };
     CLASH_CHANCE = 0.2;
-    PARRY = { perfect: 0.28, hold: 0.95, recover: 0.2, riposte: 0.8 };
+    PARRY = { perfect: 0.28, hold: 0.95, recover: 0.2, riposte: 1.15 };
     WALK_SPEED = 3.7;
     FIGHT_RADIUS = 12.1;
 }

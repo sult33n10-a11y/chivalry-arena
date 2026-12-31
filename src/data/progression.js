@@ -50,6 +50,7 @@ export function emptyProfile() {
         seen: [],
         history: [],
         bought: [],
+        titles: 0,
         loadout: { ...DEFAULT_LOADOUT },
         look: { skin: 'guard' },
         sets: []
@@ -169,10 +170,24 @@ export function applyMatch(profile, match) {
     profile.history.length = Math.min(profile.history.length, HISTORY);
     return { counted, rank: profile.rank, rankUp: gold > 0, gold };
 }
+// Keep skins the player already earned under the old map and statistic rules.
+export function migrateProfile(profile) {
+    profile.kept ||= [];
+    const keep = (id, yes) => {
+        if (yes && !profile.kept.includes(id)) profile.kept.push(id);
+    };
+    keep('desert', (profile.mapWins?.desert || 0) >= 10);
+    keep('forest', (profile.mapWins?.forest || 0) >= 10);
+    keep('lava', (profile.mapWins?.volcano || 0) >= 10);
+    keep('city', (profile.mapWins?.city || 0) >= 10);
+    keep('iron', (profile.stats?.largePerfect || 0) >= 25);
+    keep('duelist', (profile.stats?.bareWins || 0) >= 25);
+    return profile;
+}
 export function setLoadout(profile, l) {
     const next = cleanLoadout(l);
-    if (!unlockedWeapons(profile.rank).includes(next.weapon)) return false;
-    if (!unlockedShields(profile.rank).includes(next.shield)) next.shield = 'none';
+    if (!unlockedWeapons().includes(next.weapon)) return false;
+    if (!unlockedShields().includes(next.shield)) next.shield = 'none';
     profile.loadout = next;
     return true;
 }

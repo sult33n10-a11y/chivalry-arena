@@ -46,6 +46,7 @@ import * as uiLoadout from './ui/loadout.js';
 import * as uiProfile from './ui/profile.js';
 import * as uiMaps from './ui/map-pick.js';
 import * as uiApp from './ui/app.js';
+import { setupTourney } from './match/tourney.js';
 
 export let last, frames, fpsT, slowFor;
 
@@ -129,6 +130,7 @@ const STEPS = [
     uiLoadout.setup1,
     uiProfile.setup1,
     uiMaps.setup1,
-    uiApp.setup1
+    uiApp.setup1,
+    setupTourney
 ];
 if (STEPS.every(step_ => step_() !== false)) start();

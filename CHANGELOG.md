@@ -2,6 +2,13 @@
 
 ## 2026-12-31
 - Bandaging no longer slows the knight: you heal while walking at normal speed.
+- Online: a dropped player is frozen and the seat is held, then a bot takes it. After 45 seconds of 2v2 search the host can fill with bots. Impossible speed is refused. Match history compares players.
+- Menus scroll on a short landscape screen, and Back stays visible.
+- Draw calls with six knights were cut by merging meshes and instancing repeated arena pieces.
+- Weapons and shields are open from the start. Skins unlock by rank or gold. Perfect parry windows are narrower. Low health strengthens normal strikes.
+- Weapon traits, an eight-knight tournament, and a reactive crowd on the arena and in tournament bouts.
+- Normal parry lets 10% of the damage through. A heavy war hammer lets 20% through. Below 10 health, one strike deals 20% more.
+- Map effects: desert walking slows with heavier gear, forest logs and mud, volcano heat that stops at 25 health, and comic throws in the arena and the city.
 
 ## Phases 3-5 (branch phase-5-maps, published 2026-12-31)
 - Server for accounts, friends, challenges, parties, matchmaking, results and TURN (off until `SERVER_URL` is set), with its screens.
