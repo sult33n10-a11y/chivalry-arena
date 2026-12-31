@@ -1,6 +1,6 @@
 # Changelog
 
-## Phase 1 (branch phase-1-fixes, not published)
+## Phase 1 (2026-12-31)
 - Fixed bugs B1–B10 (side strike charge, FFA slots, host change, broker traffic, 2v2 draw, markers, leftovers, FFA room list, forfeit text, room code collisions).
 - Default button opacity 70% (saved values are kept).
 - New menu order; clear message when WebGL is missing or lost.
