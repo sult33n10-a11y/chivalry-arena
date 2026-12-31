@@ -300,7 +300,12 @@ export function report() {
         score: isFFA() ? G.scores.slice(0, fighters.length) : [G.scoreBlue, G.scoreRed],
         forfeit: net.live && net.forfeit,
         opponents: slots.filter((s, i) => s && i !== mine && (isFFA() || i % 2 !== mine % 2)),
-        players: fighters.map((f, i) => ({ name: f.name, team: isFFA() ? i : i % 2 })),
+        players: fighters.map((f, i) => ({
+            name: f.name,
+            team: isFFA() ? i : i % 2,
+            hp: Math.round(f.hp),
+            stats: (G.fighterStats && G.fighterStats[f.id]) || {}
+        })),
         loadout: G.player.loadout,
         stats: G.stats
     };

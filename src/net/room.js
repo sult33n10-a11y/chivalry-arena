@@ -5,12 +5,14 @@ import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 import { endForfeit, hideResult, startDemo } from '../match/match.js';
 import { capOf } from '../match/state.js';
-import { net, netMsg, netPeers, num, send } from './common.js';
+import { net, netMsg, netPeers, num, peerName, send } from './common.js';
 import { leaveRoom, mmAnnounceRoom, mmStart, retryCode } from './lobby.js';
 import { dc } from './rtc.js';
 import { hostStart, nameFighter, readAttempts, readEvents, readKnights, readRound, sendRound, startOnline } from './sync.js';
 import { FFA_N } from '../scene/knight-assets.js';
 import { showNet } from '../ui/online.js';
+import { DROP_HOLD_MS, botId, dropState, isBotId } from './drop.js';
+import { banner } from '../ui/hud.js';
 
 export let ownerOf;
 
@@ -76,9 +78,13 @@ export function syncMatch() {
         netMsg(i < 0 ? 'خرجت من المباراة بسبب انقطاع. ستدخل المباراة القادمة.' : '');
     } else if (net.live) {
         fighters.forEach(f => {
-            f.local = r.slots[f.id] === net.me;
-            f.bot = false;
-            if (!r.slots[f.id] && f.alive) {
+            const slot = r.slots[f.id];
+            const bot = isBotId(slot);
+            f.local = slot === net.me || (bot && net.host);
+            f.bot = bot;
+            f.frozen = !!(slot && net.lost[slot]);
+            // a seat stays filled through the hold; only a seat that was never taken is empty
+            if (!slot && f.alive && !net.lostHold) {
                 f.alive = false;
                 f.hp = 0;
                 f.attack = null;
@@ -86,6 +92,13 @@ export function syncMatch() {
             }
             nameFighter(f);
         });
+        const held = Object.keys(net.lost);
+        G.hold = held.length && r.mode !== 3 ? held[0] : null;
+        const note = $('hold-note');
+        if (note) {
+            note.classList.toggle('hidden', !G.hold);
+            if (G.hold) note.textContent = 'بانتظار عودة ' + peerName(G.hold) + ' · ' + Math.max(0, Math.ceil((DROP_HOLD_MS - (performance.now() - net.lost[G.hold])) / 1000)) + ' ث';
+        }
         for (const id of [...voice.pcs.keys()]) if (!r.slots.includes(id)) voice.drop(id);
     }
 }
@@ -112,14 +125,22 @@ export function claimHostRandom(mode, order) {
 }
 
 export function setup1() {
-    ownerOf = i => net.roster.slots[i] || net.roster.h;
+    ownerOf = i => {
+        const slot = net.roster.slots[i];
+        return !slot || isBotId(slot) ? net.roster.h : slot;
+    };
     // نبضة الغرفة: قبول الداخلين، وإخراج المنقطعين، ونقل الاستضافة
     setInterval(() => {
         if (!net.room || !net.me) return;
         const now = performance.now(),
             peers = netPeers(),
             here = new Set(peers.map(p => p.peer));
-        const gone = id => id !== net.me && now - (net.seen[id] || now) > (net.live ? 6000 : here.has(id) ? 1e12 : 3000);
+        const gone = id => {
+            if (id === net.me || isBotId(id)) return false;
+            const state = dropState(net.seen[id] || now, now, net.live);
+            if (!net.live) return state === 'gone' && !here.has(id);
+            return state !== 'here';
+        };
         peers.forEach(p => {
             if (!net.seen[p.peer]) net.seen[p.peer] = now;
         });
@@ -155,12 +176,32 @@ export function setup1() {
             return;
         }
         let changed = false;
-        for (const id of r.order.slice())
-            if (gone(id)) {
-                r.order = r.order.filter(p => p !== id);
-                r.slots = r.slots.map(s => (s === id ? null : s));
-                changed = true;
+        if (net.live) {
+            for (const id of r.slots.filter(s => s && !isBotId(s))) {
+                const state = id === net.me ? 'here' : dropState(net.seen[id] || now, now, true);
+                if (state === 'hold' && !net.lost[id]) {
+                    net.lost[id] = now;
+                    changed = true;
+                } else if (state === 'here' && net.lost[id]) {
+                    delete net.lost[id];
+                    changed = true;
+                    if (net.host) sendRound();
+                } else if (state === 'replace' && r.slots.includes(id)) {
+                    const slot = r.slots.indexOf(id);
+                    r.slots[slot] = botId(slot);
+                    r.order = r.order.filter(p => p !== id);
+                    delete net.lost[id];
+                    changed = true;
+                }
             }
+        } else {
+            for (const id of r.order.slice())
+                if (gone(id)) {
+                    r.order = r.order.filter(p => p !== id);
+                    r.slots = r.slots.map(s => (s === id ? null : s));
+                    changed = true;
+                }
+        }
         for (const p of peers)
             if (!r.order.includes(p.peer) && !gone(p.peer) && r.order.length < capOf(r.mode)) {
                 r.order = [...r.order, p.peer];
@@ -183,7 +224,15 @@ export function setup1() {
                     }
                 }
             }
-            if (net.random) {
+            if (net.fillBots) {
+                const n = capOf(r.mode);
+                for (let i = 0; i < n; i++)
+                    if (!r.slots[i]) {
+                        r.slots[i] = botId(i);
+                        changed = true;
+                    }
+                if (r.slots.slice(0, n).every(Boolean)) hostStart();
+            } else if (net.random) {
                 const present = r.order.filter(id => id === net.me || (net.seen[id] && now - net.seen[id] < 2500));
                 if (r.mode === 3) {
                     if (present.length >= 6) hostStart();
@@ -205,20 +254,21 @@ export function setup1() {
                 mmAnnounceRoom();
             }
         }
-        if (r.live) {
-            const present = r.order.filter(id => id === net.me || (net.seen[id] && now - net.seen[id] < 6000));
+        if (r.live && !Object.keys(net.lost).length) {
+            const present = id => id === net.me || isBotId(id) || (net.seen[id] && now - net.seen[id] < 6000);
             let fo = null;
             if (r.mode === 3) {
-                const rem = r.order.filter(id => present.includes(id));
+                const rem = r.slots.filter(id => id && present(id));
                 if (rem.length <= 1) fo = rem.length === 1 ? r.slots.indexOf(rem[0]) : -1;
             } else {
-                const sideA = r.slots.filter((s2, i) => [0, 2].includes(i) && s2 && present.includes(s2)).length > 0;
-                const sideB = r.slots.filter((s2, i) => [1, 3].includes(i) && s2 && present.includes(s2)).length > 0;
+                const sideA = r.slots.some((s2, i) => [0, 2].includes(i) && s2 && present(s2));
+                const sideB = r.slots.some((s2, i) => [1, 3].includes(i) && s2 && present(s2));
                 if (!sideA && !sideB) fo = 'draw';
                 else if (!sideA || !sideB) fo = (sideB ? 1 : 0) === net.side ? 'blue' : 'red';
             }
             if (fo !== null) endForfeit(fo);
         }
+        if (changed && net.live) syncMatch();
         if (changed) pushRoster();
     }, 400);
 }

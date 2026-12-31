@@ -43,6 +43,7 @@ export function setup1() {
             this.id = 0;
             this.local = true;
             this.bot = true;
+            this.frozen = false;
             this.net = null;
             this.q = 0;
             this.pos = new THREE.Vector3();
@@ -515,6 +516,10 @@ export function setup1() {
 
         // ---------- التحديث ----------
         update(dt) {
+            if (this.frozen) {
+                this.animate(dt);
+                return;
+            }
             this.t += dt;
             this.predict -= dt;
             this.counter -= dt;

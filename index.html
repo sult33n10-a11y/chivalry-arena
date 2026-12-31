@@ -244,6 +244,7 @@
 
     <!-- Round Banner -->
     <div id="banner" aria-live="polite"><strong></strong><span></span></div>
+    <p id="hold-note" class="hidden" role="status"></p>
 
     <!-- START / MODE SELECT OVERLAY -->
     <div id="start-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-black/70 via-black/50 to-black/85 backdrop-blur-sm">
@@ -302,7 +303,7 @@
     <!-- SETTINGS -->
     <div id="settings" class="hidden" role="dialog" aria-label="الإعدادات">
         <div class="medieval-panel">
-            <h2 class="gold-text">الإعدادات</h2>
+            <div class="panel-bar"><h2 class="gold-text">الإعدادات</h2><button id="settings-close" class="gold">رجوع</button></div>
             <button id="btn-edit" class="gold">تغيير أماكن الأزرار وأحجامها</button>
             <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="70"></label>
             <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="100"></label>
@@ -313,13 +314,12 @@
                 <summary>يد التحكم</summary>
                 <div id="pad-map"></div>
             </details>
-            <button id="settings-close">رجوع</button>
         </div>
     </div>
     <!-- ONLINE -->
     <div id="online" class="hidden" role="dialog" aria-label="اللعب أونلاين">
         <div class="medieval-panel">
-            <h2 id="net-title" class="gold-text">العب مع أصدقائك</h2>
+            <div class="panel-bar"><h2 id="net-title" class="gold-text">العب مع أصدقائك</h2><button id="net-back" class="gold">رجوع</button></div>
             <p id="net-msg" role="status"></p>
             <div id="net-home">
                 <label>اسمك<input id="net-name" maxlength="14" autocomplete="off" placeholder="فارس"></label>
@@ -335,6 +335,10 @@
                 <div id="net-mm-area" class="hidden">
                     <p id="net-mm-msg">جارٍ البحث عن لاعبين...</p>
                     <p id="net-mm-count" dir="ltr">1/2</p>
+                    <div id="net-mm-bots" class="hidden">
+                        <button id="net-mm-fill" class="gold">أكمل بفارسين آليين</button>
+                        <button id="net-mm-keep">تابع البحث</button>
+                    </div>
                     <button id="net-mm-cancel">إلغاء</button>
                 </div>
             </div>
@@ -346,7 +350,6 @@
                 <button id="net-start" class="gold">ابدأ المباراة</button>
                 <button id="net-leave">مغادرة الغرفة</button>
             </div>
-            <button id="net-back">القائمة الرئيسية</button>
         </div>
     </div>
     <!-- LAYOUT EDITOR -->
@@ -396,7 +399,7 @@
 
     <div id="profile" class="sheet hidden" role="dialog" aria-label="الرتبة والسجل">
         <div class="medieval-panel">
-            <h2 class="gold-text" id="rank-name"></h2>
+            <div class="panel-bar"><h2 class="gold-text" id="rank-name"></h2><button id="profile-close" class="gold">رجوع</button></div>
             <p id="rank-next"></p>
             <section id="rank-stats"></section>
             <section>
@@ -404,13 +407,12 @@
                 <div class="row"><button data-history="all">الكل</button><button data-history="single">ضد الآلي</button><button data-history="online">أونلاين</button></div>
                 <div id="history-list"></div>
             </section>
-            <button id="profile-close" class="gold">رجوع</button>
         </div>
     </div>
     <div id="gear" class="sheet hidden" role="dialog" aria-label="العتاد والمظهر">
         <div id="gear-preview" aria-label="معاينة الفارس، اسحب لتدويره"></div>
         <div class="medieval-panel">
-            <h2 class="gold-text">العتاد والمظهر</h2>
+            <div class="panel-bar"><h2 class="gold-text">العتاد والمظهر</h2><button id="gear-close" class="gold">رجوع</button></div>
             <p><b id="gear-gold"></b></p>
             <p id="gear-msg" role="status"></p>
             <section><h3>السلاح</h3><div class="row" id="gear-weapons"></div></section>
@@ -429,13 +431,13 @@
                 <label><input id="gear-teams" type="checkbox"> ألوان فرق واضحة (كل الخصوم بلون واحد عندي)</label>
             </section>
             <section><h3>الأطقم المحفوظة</h3><div class="row" id="gear-sets"></div></section>
-            <div class="row"><button id="gear-random">عشوائي</button><button id="gear-close" class="gold">رجوع</button></div>
+            <div class="row"><button id="gear-random">عشوائي</button></div>
         </div>
     </div>
     <div id="set-chips" class="hidden"></div>
     <div id="social" class="sheet hidden" role="dialog" aria-label="حسابي وأصدقائي">
         <div class="medieval-panel">
-            <h2 class="gold-text">حسابي وأصدقائي</h2>
+            <div class="panel-bar"><h2 class="gold-text">حسابي وأصدقائي</h2><button id="social-close" class="gold">رجوع</button></div>
             <p id="social-msg" role="status"></p>
             <section>
                 <h3>الحساب</h3>
@@ -462,7 +464,6 @@
                 <div id="friend-list"></div>
                 <p class="hint">من أغلق اللعبة لا يصله إشعار.</p>
             </section>
-            <button id="social-close">رجوع</button>
         </div>
     </div>
     <div id="invite" class="hidden" role="alertdialog" aria-label="دعوة">

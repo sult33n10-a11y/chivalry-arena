@@ -59,6 +59,9 @@ export function setup1() {
         ffaCdT: 0,
         ffaN: 0,
         creating: false,
+        lost: {},
+        hold: null,
+        holdUsed: {},
         get host() {
             return !!this.roster && this.roster.h === this.me;
         }

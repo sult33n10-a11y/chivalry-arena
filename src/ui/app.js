@@ -18,6 +18,9 @@ export function setup1() {
         history.pushState({ game: true }, '');
         back();
     });
+    addEventListener('keydown', e => {
+        if (e.key === 'Escape') back();
+    });
     if (!('serviceWorker' in navigator) || location.hostname === '127.0.0.1') return;
     const had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').catch(() => {});

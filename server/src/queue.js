@@ -63,6 +63,27 @@ export class Queue {
         await this.ctx.storage.put('mode', ticket.mode);
         await this.run();
     }
+    async fillBots(id) {
+        await this.load();
+        const ticket = this.tickets.find(t => t.members.some(m => m.id === id));
+        if (!ticket || ticket.mode !== 2 || Date.now() - ticket.since < BOTS_OFFER_MS) return false;
+        const group = [ticket];
+        let size = ticket.members.length;
+        for (const t of this.tickets) {
+            if (t === ticket || size + t.members.length > 4 || !compatible(ticket, t)) continue;
+            group.push(t);
+            size += t.members.length;
+        }
+        this.tickets = this.tickets.filter(t => !group.includes(t));
+        const members = group.flatMap(t => t.members);
+        const slots = assignSlots(2, group);
+        const order = slots.filter(Boolean);
+        const host = order[0];
+        const code = await newCodeRoom(this.env, { mode: 2, members, host, slots, auto: true });
+        await Promise.all(members.map(m => this.env.PLAYERS.getByName(m.id).deliver('match.found', { code, mode: 2, host, order, auto: true, bots: true })));
+        await this.ctx.storage.put('q', this.tickets);
+        return true;
+    }
     async leave(id) {
         await this.load();
         const before = this.tickets.length;

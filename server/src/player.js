@@ -425,6 +425,11 @@ export class Player {
                     blocked
                 });
             }
+            case 'queue.fillBots':
+                if (!d.queue) throw new Fail('not_found');
+                if (!(await this.env.QUEUES.getByName('mode' + d.queue).fillBots(d.id))) throw new Fail('not_found');
+                d.queue = null;
+                return this.save();
             case 'queue.leave':
                 if (d.queue) await this.env.QUEUES.getByName('mode' + d.queue).leave(d.id);
                 d.queue = null;

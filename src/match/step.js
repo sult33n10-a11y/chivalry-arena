@@ -21,6 +21,15 @@ export function step(dt) {
         G.slowMo -= dt;
         dt *= 0.35;
     }
+    if (net.live && G.hold) {
+        fighters.forEach(f => f.animate(dt));
+        updateCamera(dt);
+        if (!G.demo) {
+            updateHud();
+            updateMarkers();
+        }
+        return;
+    }
     G.clock += dt;
     const free = G.phase === 'fight';
     for (const f of fighters) {
