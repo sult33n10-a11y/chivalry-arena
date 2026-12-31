@@ -10,7 +10,28 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MCP_PW = '/usr/local/lib/node_modules/@playwright/mcp/node_modules/playwright/index.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || (fs.existsSync(MCP_PW) ? MCP_PW : 'playwright'));
 const EXE = process.env.CHROMIUM || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+
+// TEST BUILD (served from memory only): every module-level name becomes visible to window.__t,
+// the /*TEST*/ marker in main.js installs it, 3D drawing is off and MQTT points at the local broker.
+const modules = () => fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => f.endsWith('.js') && f !== 'main.js' && f !== 'core/shared.js');
+const exportedNames = src => [...src.matchAll(/^export (?:async )?(?:let |const |function |class )([^=;({\n]+)/gm)].flatMap(m => m[1].split(',').map(x => x.trim()));
+
+function testBuild(file, src, port) {
+    if (file === '/src/net/mqtt.js' || file === '/src/net/transport.js') src = src.replace(/MQTT_BROKERS = \[[^\]]*\]/, `MQTT_BROKERS = ['ws://127.0.0.1:${port}/mqtt']`);
+    if (file === '/src/core/shared.js') return src;
+    if (file !== '/src/main.js') {
+        const names = [...src.matchAll(/^export let ([^;]+);/gm)].flatMap(m => m[1].split(',').map(x => x.trim()));
+        return src + `\nexport function __set(n, v) { ${names.map(n => `if (n === '${n}') ${n} = v;`).join(' ')} }\n`;
+    }
+    if (!src.includes('/*TEST*/')) throw new Error('missing /*TEST*/ marker');
+    const list = modules(), imports = list.map((f, i) => `import * as __m${i} from './${f}';\n`).join('') + "import { G as __shared } from './core/shared.js';\n";
+    const hook = `for (const m of [${list.map((f, i) => '__m' + i)}]) for (const k of Object.keys(m)) if (k !== '__set' && !/^setup\\d+$/.test(k)) try { Object.defineProperty(window, k, { configurable: true, get: () => m[k], set: v => m.__set(k, v) }); } catch (e) {}
+        for (const k of Object.keys(__shared)) Object.defineProperty(window, k, { configurable: true, get: () => __shared[k], set: v => { __shared[k] = v; } });
+        for (const [k, get] of Object.entries({ ${exportedNames(src).concat(['step', 'loop']).filter((v, i, a) => a.indexOf(v) === i && !/^setup/.test(v)).map(n => `${n}: () => ${n}`).join(', ')} })) if (!(k in window)) Object.defineProperty(window, k, { configurable: true, get });
+        window.__t = s => (0, eval)(s); renderer.render = () => {};`;
+    return imports + src.replace('/*TEST*/', () => hook);
+}
 
 function frame(data) {
     const n = data.length;
@@ -31,13 +52,7 @@ export async function startServer() {
         const full = path.join(ROOT, path.normalize(file));
         if (!full.startsWith(ROOT) || !fs.existsSync(full)) { res.writeHead(404); return res.end(); }
         let body = fs.readFileSync(full);
-        if (file === '/index.html') {
-            const port = server.address().port;
-            const src = body.toString('utf8');
-            if (!src.includes('/*TEST*/')) throw new Error('missing /*TEST*/ marker');
-            body = src.replace('/*TEST*/', 'window.__t = s => eval(s); renderer.render = () => {};')
-                .replace(/const MQTT_BROKERS = \[[^\]]*\];/, `const MQTT_BROKERS = ['ws://127.0.0.1:${port}/mqtt'];`);
-        }
+        if (file.startsWith('/src/') && file.endsWith('.js')) body = testBuild(file, body.toString('utf8'), server.address().port);
         res.writeHead(200, { 'content-type': TYPES[path.extname(full)] || 'application/octet-stream' }); res.end(body);
     });
     server.on('upgrade', (req, socket) => {
