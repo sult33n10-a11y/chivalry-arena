@@ -1977,6 +1977,10 @@ video {
         .editing #hud-top { visibility: hidden; }
         .editing #hud { background: rgba(8,6,4,.45); z-index: 58; }
         .editing #hud .combat-btn, .editing #joystick-zone { outline: 2px dashed rgba(255,224,138,.6); outline-offset: 3px; opacity: 1; cursor: grab; }
+        #edit-bar #edit-warn { color: #fca5a5; font-size: 13px; }
+        #edit-bar #edit-warn.hidden { display: none; }
+        #edit-bar button:disabled { opacity: .45; cursor: default; }
+        .editing .clash { outline: 3px solid #ff4d3d !important; box-shadow: 0 0 18px #ff4d3d; }
         .editing .picked { outline: 3px solid #ffe08a !important; }
         #gl-error { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: rgba(8,6,4,.95); font-size: 17px; font-weight: 800; color: #ffe9b0; }
         #gl-error.hidden { display: none; }
@@ -2416,6 +2420,7 @@ video {
     <!-- LAYOUT EDITOR -->
     <div id="edit-bar" class="hidden medieval-panel">
         <p>اسحب أي زر إلى المكان الذي يريحك</p>
+        <p id="edit-warn" class="hidden" role="alert">الأزرار متداخلة أو فوق منطقة ممنوعة. حرّك المحدد بالأحمر قبل الحفظ.</p>
         <label>حجم الزر المحدد<input id="edit-size" type="range" min="60" max="170" value="100" disabled></label>
         <div><button id="edit-save" class="gold">حفظ</button><button id="edit-cancel">إلغاء</button><button id="edit-reset">الافتراضي</button></div>
     </div>
@@ -4204,6 +4209,32 @@ video {
                 if (el.id === 'btn-bandage') { const minY = (belowTop + 8 + h) / innerHeight; if (y < minY) y = minY; }
                 el.style.translate = `${clamp(x * innerWidth, h, innerWidth - h) - bx}px ${clamp(y * innerHeight, h, innerHeight - h) - by}px`; el.style.scale = s;
             });
+            if (editing) checkLayout();
+        }
+        // مناطق لا يُحفظ فوقها زر: أشرطة الصحة واللياقة (كل الأنماط)، المايك، ووسط الشاشة حيث يظهر سهم الخطر
+        const DANGER = { x0: 0.30, x1: 0.70, y0: 0.25, y1: 0.66 };
+        function forbiddenRects() {
+            const hidden = ['ally-hud', 'enemy2-hud', 'voice-bar'].map($).filter(el => el.classList.contains('hidden'));
+            hidden.forEach(el => el.classList.remove('hidden'));
+            const rects = [...document.querySelectorAll('#hud-top .bar-bg'), $('voice-toggle')].map(el => [el.id === 'voice-toggle' ? 'mic' : 'bars', el.closest('.medieval-panel.flex') || el]).map(([n, el]) => [n, el.getBoundingClientRect()]);
+            hidden.forEach(el => el.classList.add('hidden'));
+            rects.push(['danger', { left: DANGER.x0 * innerWidth, right: DANGER.x1 * innerWidth, top: DANGER.y0 * innerHeight, bottom: DANGER.y1 * innerHeight }]);
+            return rects;
+        }
+        const circleOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
+        function layoutProblems() {
+            const list = CONTROLS.map(el => [el.id, circleOf(el)]), rects = forbiddenRects(), out = [];
+            list.forEach(([id, c], i) => {
+                for (const [other, d] of list.slice(i + 1)) if (Math.hypot(c.x - d.x, c.y - d.y) < c.r + d.r - 1) out.push([id, other]);
+                const hit = rects.find(([, q]) => Math.hypot(c.x - clamp(c.x, q.left, q.right), c.y - clamp(c.y, q.top, q.bottom)) < c.r - 1);
+                if (hit) out.push([id, hit[0]]);
+            });
+            return out;
+        }
+        function checkLayout() {
+            const bad = editing ? layoutProblems() : [], ids = new Set(bad.flat());
+            CONTROLS.forEach(el => el.classList.toggle('clash', ids.has(el.id)));
+            $('edit-save').disabled = bad.length > 0; $('edit-warn').classList.toggle('hidden', !bad.length);
         }
         function currentSpot(el) {
             const r = el.getBoundingClientRect(), q = layout[el.id];
@@ -4220,8 +4251,9 @@ video {
             loadLayout(); applyLayout(); backup = JSON.stringify(layout); pick(null);
         }
         function endEdit(save) {
+            if (save && layoutProblems().length) return;
             if (!save) layout = JSON.parse(backup); else store.set(layoutKey(), JSON.stringify(layout));
-            applyLayout(); pick(null); drag = null; editing = false; document.body.classList.remove('editing', 'dragging'); $('edit-bar').classList.add('hidden');
+            applyLayout(); pick(null); drag = null; editing = false; checkLayout(); document.body.classList.remove('editing', 'dragging'); $('edit-bar').classList.add('hidden');
             if (demo) $('hud').classList.add('hidden');
             openSettings(reopen);
         }
