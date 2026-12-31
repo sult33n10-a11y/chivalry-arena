@@ -4905,7 +4905,7 @@ video {
         }
         function claimHost(gone) {
             const r = net.roster || { t: 0, order: [net.me], mode: net.homeMode, diff: difficulty, slots: [net.me, null, null, null, null, null], m: 0, live: false };
-            net.roster = { ...r, t: r.t + 1, h: net.me, order: r.order.filter(p => p !== gone).slice(0, capOf(r.mode)), slots: r.slots.map(p => p === gone ? null : p) };
+            net.roster = { ...r, t: r.t + 1, h: net.me, live: !!(net.live && phase !== 'over'), order: r.order.filter(p => p !== gone).slice(0, capOf(r.mode)), slots: r.slots.map(p => p === gone ? null : p) };
             if (net.live) sendRound(); pushRoster();
         }
         function claimHostRandom(mode, order) {
