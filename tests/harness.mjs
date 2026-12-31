@@ -35,7 +35,7 @@ export async function startServer() {
             const port = server.address().port;
             const src = body.toString('utf8');
             if (!src.includes('/*TEST*/')) throw new Error('missing /*TEST*/ marker');
-            body = src.replace('/*TEST*/', 'window.__t = s => eval(s);')
+            body = src.replace('/*TEST*/', 'window.__t = s => eval(s); renderer.render = () => {};')
                 .replace(/const MQTT_BROKERS = \[[^\]]*\];/, `const MQTT_BROKERS = ['ws://127.0.0.1:${port}/mqtt'];`);
         }
         res.writeHead(200, { 'content-type': TYPES[path.extname(full)] || 'application/octet-stream' }); res.end(body);
