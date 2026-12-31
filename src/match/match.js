@@ -1,4 +1,5 @@
 import { resetStats } from './record.js';
+import { syncLoadouts } from './loadout.js';
 import { record } from '../net/profile.js';
 import { send as sendServer } from '../net/server/client.js';
 import { stopTraining } from './training.js';
@@ -86,6 +87,7 @@ export function launch(n) {
     G.scores = [0, 0, 0, 0, 0, 0];
     resetStats();
     spawnTeams(n);
+    syncLoadouts();
     resetRound();
     clearInput();
     G.camReady = false;
@@ -117,6 +119,7 @@ export function countdown() {
     const n = Math.min(COUNTDOWN, Math.ceil(G.phaseT));
     if (n < 1 || n === G.count) return;
     G.count = n;
+    syncLoadouts();
     const title =
         G.mode === 1 ? 'الجولة ' + G.round + ' — أول من يفوز بجولتين' : G.mode === 3 ? 'آخر فارس يبقى يفوز بالمباراة' : 'آخر فريق يبقى يفوز بالمباراة';
     banner(String(n), title);

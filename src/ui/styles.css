@@ -2172,3 +2172,23 @@ body.pad button:focus { outline: 3px solid #ffe08a; }
 #voice-people .row { display: flex; gap: 8px; align-items: center; }
 #voice-people span { flex: 1; text-align: start; }
 #voice-people button { min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.45); color: #f0dcae; }
+
+/* gear and looks */
+.sheet .hidden { display: none; }
+.sheet button[aria-pressed='true'] { background: #d9a53a; color: #1c1206; }
+.sheet button.locked { opacity: 0.55; }
+.sheet button:disabled { opacity: 0.3; }
+.sheet button.swatch { width: 40px; min-height: 40px; padding: 0; }
+.sheet button.swatch[aria-pressed='true'] { outline: 3px solid #fff; }
+/* the preview area is see-through: the game canvas behind it shows the knight */
+#gear { display: flex; gap: 10px; background: transparent; overflow: hidden; }
+#gear.hidden { display: none; }
+#gear-preview { flex: 2; touch-action: none; }
+#gear > .medieval-panel { flex: 3; margin: 0; overflow: auto; align-content: start; }
+@media (orientation: portrait) { #gear { flex-direction: column; } }
+#gear-bars .bar { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+#gear-bars i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(to left, #d9a53a calc(var(--v) * 100%), rgba(255, 255, 255, 0.12) 0); }
+#set-chips { position: fixed; bottom: 34%; left: 50%; translate: -50% 0; z-index: 45; display: flex; gap: 8px; direction: rtl; }
+#set-chips.hidden { display: none; }
+#set-chips button { min-height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.75); border: 1px solid #d9a53a; color: #ffe08a; font-weight: 800; }
+#set-chips button[aria-pressed='true'] { background: #d9a53a; color: #1c1206; }

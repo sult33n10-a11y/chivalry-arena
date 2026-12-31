@@ -9,6 +9,9 @@ import { POSES, UP, blendPose, ikEnd, ikMid, pose, solveLimb } from './poses.js'
 import { angDiff, clamp, easeOut, lerp, rand } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { ATTACK_DATA, BANDAGE, CHARGEABLE, CLASH_CHANCE, HEAVY, PARRY, WALK_SPEED, family, sameKindStrike } from '../data/combat.js';
+import { DEFAULT_LOADOUT, WEAPONS, blockCost, cleanLoadout, guardOf, rawDamage, stopsAtFirst, strikeStats, throughBlock } from '../data/weapons.js';
+import { lookParts } from '../scene/looks.js';
+import { MODELS, buildShield, buildWeapon } from '../scene/weapon-models.js';
 import { moveRemote, netEvent, netHitAttempt } from '../net/sync.js';
 import { getTerrainHeight, voxelBlocks } from '../scene/arena.js';
 import { GEO, TEAM, blobMat, brass, capeMat, darkSteel, leather, mail, slit, steel } from '../scene/knight-assets.js';
@@ -48,7 +51,10 @@ export function setup1() {
             this.phase = Math.random() * 6;
             this.tip = new THREE.Vector3();
             this.hilt = new THREE.Vector3();
+            this.loadout = { ...DEFAULT_LOADOUT };
+            this.guard = guardOf(this.loadout);
             this.build();
+            this.metalMeshes = lookParts(this);
             this.reset(0, 0, 0);
         }
         build() {
@@ -81,9 +87,11 @@ export function setup1() {
                 return new THREE.ShapeGeometry(sh, 8);
             })();
             const tabF = new THREE.Mesh(tabardGeo, col);
+            this.tabards = [tabF];
             tabF.position.set(0, 0.56, 0.235);
             this.torso.add(tabF);
             const tabB = new THREE.Mesh(tabardGeo, col);
+            this.tabards.push(tabB);
             tabB.position.set(0, 0.56, -0.235);
             this.torso.add(tabB);
             const emblem = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.125, 24), col2);
@@ -92,16 +100,18 @@ export function setup1() {
             const emblemCore = new THREE.Mesh(new THREE.CircleGeometry(0.048, 20), col2);
             emblemCore.position.set(0, 0.18, 0.258);
             this.torso.add(emblemCore);
+            this.emblems = [emblem, emblemCore];
             add(this.torso, GEO.gorget, brass, 0, 0.56, 0, false);
             this.head = new THREE.Group();
             this.head.position.set(0, 0.59, 0.01);
             this.torso.add(this.head);
             add(this.head, GEO.helmet, steel);
-            add(this.head, GEO.visor, brass, 0, 0.228, 0.148, false);
+            this.visor = [add(this.head, GEO.visor, brass, 0, 0.228, 0.148, false)];
             add(this.head, GEO.helmBand, brass, 0, 0.035, 0, false);
             add(this.head, GEO.helmRidge, brass, 0, 0.342, 0, false);
-            add(this.head, GEO.visorSlit, slit, 0, 0.2, 0.158, false);
-            add(this.head, GEO.nose, brass, 0, 0.11, 0.162, false);
+            this.visorSlitMesh = add(this.head, GEO.visorSlit, slit, 0, 0.2, 0.158, false);
+            this.visor.push(add(this.head, GEO.nose, brass, 0, 0.11, 0.162, false));
+            this.helmetExtra = null;
             // 5. ريش الخوذة
             this.plume = new THREE.Group();
             this.plume.position.set(0, 0.38, -0.02);
@@ -134,6 +144,7 @@ export function setup1() {
                 hand: add(this.torso, GEO.hand, leather),
                 pad: add(this.torso, GEO.pauldron, steel, s * 0.29, 0.475, 0)
             }));
+            this.bands = [];
             this.arms.forEach(a => {
                 a.pad.rotation.z = -a.s * 0.5;
                 const p2 = new THREE.Mesh(GEO.pauldron2, steel);
@@ -142,6 +153,11 @@ export function setup1() {
                 const p3 = new THREE.Mesh(GEO.pauldron3, darkSteel);
                 p3.position.set(0, -0.07, 0);
                 a.pad.add(p3);
+                // shoulder band in the team colour
+                const band = new THREE.Mesh(GEO.rondel, col);
+                band.position.y = -0.045;
+                a.pad.add(band);
+                this.bands.push(band);
                 const rd = new THREE.Mesh(GEO.rondel, brass);
                 a.pad.add(rd);
             });
@@ -170,16 +186,8 @@ export function setup1() {
             this.sword = new THREE.Group();
             this.torso.add(this.sword);
             this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, metalness: 1.0, roughness: 0.15, envMapIntensity: 2.4, emissive: 0x000000 });
-            const bladeMesh = add(this.sword, GEO.blade, this.bladeMat);
-            const guardMesh = add(this.sword, GEO.guard, brass);
-            bladeMesh.add(new THREE.Mesh(GEO.fuller, darkSteel));
-            [-1, 1].forEach(s => {
-                const q = new THREE.Mesh(GEO.quillon, brass);
-                q.position.set(s * 0.17, 0, 0);
-                guardMesh.add(q);
-            });
-            add(this.sword, GEO.grip, leather, 0, 0, 0, false);
-            add(this.sword, GEO.pommel, brass, 0, 0, 0, false);
+            this.shield = null;
+            this.mountWeapon();
             this.blob = new THREE.Mesh(GEO.blob, blobMat);
             this.root.add(this.blob);
             // أثر النصل
@@ -206,6 +214,26 @@ export function setup1() {
             this.trailPts = [];
             scene.add(this.root);
             scene.add(this.trail);
+        }
+        mountWeapon() {
+            this.sword.clear();
+            buildWeapon(this.loadout.weapon, this.sword, this.bladeMat);
+            if (this.shield) this.torso.remove(this.shield);
+            this.shield = this.loadout.shield === 'none' ? null : buildShield(this.loadout.shield, (TEAM[this.team] || TEAM.blue).main);
+            if (this.shield) {
+                this.shield.position.set(0.27, 0.22, 0.3);
+                this.torso.add(this.shield);
+            }
+        }
+        setLoadout(l) {
+            const next = cleanLoadout(l);
+            if (next.weapon === this.loadout.weapon && next.shield === this.loadout.shield) return;
+            this.loadout = next;
+            this.guard = guardOf(next);
+            this.mountWeapon();
+        }
+        stats(type) {
+            return strikeStats(this.loadout, type);
         }
         dispose() {
             scene.remove(this.root);
@@ -314,7 +342,7 @@ export function setup1() {
                 return false;
             }
             if (this.st !== 'idle' && this.st !== 'parry' && !late && !counter) return false;
-            const a = ATTACK_DATA[type];
+            const a = this.stats(type);
             if (this.stam < a.stam * 0.6) {
                 if (this === G.player && !G.demo) {
                     staminaShake();
@@ -346,7 +374,7 @@ export function setup1() {
         }
         // نفس الضربة (نفس رقم السيف ونفس قائمة من أُصيبوا) بشكل آخر
         morph(type) {
-            const next = morphTiming(this.t, this.dur, ATTACK_DATA[type].wind, this.swingSpeed);
+            const next = morphTiming(this.t, this.dur, this.stats(type).wind, this.swingSpeed);
             this.spend(MORPH.cost);
             this.attack = type;
             this.morphed = true;
@@ -381,7 +409,7 @@ export function setup1() {
             if ((this.st !== 'idle' && this.st !== 'heal' && !late) || this.parryCd > 0) return;
             this.attack = null;
             this.queued = null;
-            this.set('parry', PARRY.hold);
+            this.set('parry', this.guard.hold);
         }
         endParry() {
             if (this.st === 'parry') {
@@ -390,8 +418,8 @@ export function setup1() {
             }
         }
         dash(x, z) {
-            if (this.alive && this.stam < 16 && this === G.player && !G.demo) staminaShake();
-            if (!this.alive || this.stam < 16) return;
+            if (this.alive && this.stam < this.guard.dodge * 0.67 && this === G.player && !G.demo) staminaShake();
+            if (!this.alive || this.stam < this.guard.dodge * 0.67) return;
             const early = this.st === 'windup' && this.t < this.dur * 0.5;
             if (this.st !== 'idle' && this.st !== 'parry' && this.st !== 'parryEnd' && this.st !== 'heal' && !early) return;
             const l = Math.hypot(x, z);
@@ -402,7 +430,7 @@ export function setup1() {
                 x /= l;
                 z /= l;
             }
-            this.spend(24);
+            this.spend(this.guard.dodge);
             this.attack = null;
             this.set('dash', 0.3);
             if (this === G.player && G.training && fighters.some(f => f !== this && (f.st === 'windup' || f.st === 'active'))) trainingEvent('dodge');
@@ -426,7 +454,7 @@ export function setup1() {
         // يُستدعى على جهاز صاحب الفارس المضروب فقط: يحسم النتيجة ثم يطبقها ويبلغ البقية
         receive(from, type, power, ox, oz, oy) {
             power = power || 1;
-            const a = ATTACK_DATA[type],
+            const a = from.stats(type),
                 heavy = !!(a.heavy || from.charged);
             const vx = ox !== undefined ? ox : this.pos.x,
                 vz = oz !== undefined ? oz : this.pos.z,
@@ -445,11 +473,14 @@ export function setup1() {
             else if (ready && this.counter > 0 && family(type) === family(this.attack)) kind = 'counter';
             else if (ready && this.armor)
                 kind = 'armor'; // المرتدة تحمي صاحبها من ضربة واحدة أثناء تجهيزها
-            else if (guarding) kind = this.t <= PARRY.perfect ? 'perfect' : this.stam <= a.dmg * 0.75 * (from.charged ? HEAVY.drain : 1) ? 'crush' : 'guard';
-            else {
-                dmg = a.dmg * power * (facing < -0.35 ? 1.3 : 1) * (0.93 + Math.random() * 0.14);
-                if (from.bot && !this.bot) dmg *= DIFF[G.difficulty].dmg;
-                dmg = Math.max(1, Math.round(dmg));
+            else if (guarding)
+                kind = this.t <= this.guard.perfect ? 'perfect' : this.stam <= blockCost(from.loadout, this.loadout, type, from.charged) ? 'crush' : 'guard';
+            if (kind === 'hit' || kind === 'guard' || kind === 'crush') {
+                let raw = rawDamage(from.loadout, type, { power, roll: 0.93 + Math.random() * 0.14, distance: nl });
+                if (from.bot && !this.bot) raw *= DIFF[G.difficulty].dmg;
+                // a block lets part of the damage through but never takes the last point of health
+                if (kind === 'hit') dmg = Math.max(1, Math.round(raw * (facing < -0.35 ? 1.3 : 1)));
+                else dmg = Math.max(0, Math.min(Math.floor(this.hp) - 1, throughBlock(raw, this.loadout, from.charged)));
             }
             outcome(this, from, kind, dmg, heavy, type);
             netEvent(this, from, kind, dmg, heavy, type);
@@ -481,8 +512,8 @@ export function setup1() {
             this.poise -= dt;
             this.sinceHit += dt;
             this.glint -= dt;
-            if (this.alive && this.regenWait <= 0 && this.st !== 'parry') this.stam = Math.min(100, this.stam + 14 * dt);
-            const a = this.attack && ATTACK_DATA[this.attack];
+            if (this.alive && this.regenWait <= 0 && this.st !== 'parry') this.stam = Math.min(100, this.stam + this.guard.regen * dt);
+            const a = this.attack && this.stats(this.attack);
             switch (this.st) {
                 case 'windup':
                     // إبقاء زر الضربة مضغوطاً يحوّلها إلى ضربة ثقيلة
@@ -495,7 +526,7 @@ export function setup1() {
                     if (this.t >= this.dur) {
                         this.set('active', a.act);
                         if (this === G.player) countStrike(this.attack);
-                        sfx.playWhoosh(a.heavy || this.charged ? 0.8 : 1.15, this.pos);
+                        sfx.playWhoosh((a.heavy || this.charged ? 0.8 : 1.15) / Math.sqrt(WEAPONS[this.loadout.weapon].windup), this.pos);
                         if (this.charged || Math.random() < 0.45) sfx.playEffort(this, this.charged);
                         if (this === G.player && !G.demo) G.blurKick = 0.7;
                     }
@@ -557,12 +588,14 @@ export function setup1() {
                     dist = Math.hypot(dx, dz);
                 const rel = angDiff(Math.atan2(dx, dz), this.yaw);
                 if (dist > a.range || Math.abs(rel) > a.arc) continue;
+                if (stopsAtFirst(this.loadout, this.charged) && [...this.hitSet].some(h => h !== 'wood')) break;
                 const need = a.side ? clamp(0.5 + (a.side * rel) / (a.arc * 2), 0.08, 0.92) : 0.4;
                 if (k < need || pillarBetween(this.pos, e.pos)) continue;
                 this.hitSet.add(e);
                 if (e.local) e.receive(this, this.attack, this.power);
                 else netHitAttempt(this, e, this.attack, this.power); // خصم أونلاين: محاولة إصابة تُحسم على جهازه
                 if (this.st !== 'active') return;
+                if (stopsAtFirst(this.loadout, this.charged)) break;
             }
             if (k > 0.4 && !this.hitSet.has('wood')) {
                 const b = voxelBlocks.find(v => {
@@ -591,8 +624,8 @@ export function setup1() {
             const fx = Math.sin(this.yaw),
                 fz = Math.cos(this.yaw);
             if (mx * fx + mz * fz < -0.3) sp *= 0.78;
-            let tx = mx * WALK_SPEED * sp,
-                tz = mz * WALK_SPEED * sp;
+            let tx = mx * WALK_SPEED * this.guard.speed * sp,
+                tz = mz * WALK_SPEED * this.guard.speed * sp;
             if (st === 'active') {
                 tx += fx * 1.9;
                 tz += fz * 1.9;
@@ -671,8 +704,20 @@ export function setup1() {
 
             this.sword.position.copy(P.p);
             this.sword.quaternion.setFromUnitVectors(UP, P.d);
+            if (this.shield) {
+                const up = this.st === 'parry';
+                this.shieldShake = Math.max(0, (this.shieldShake || 0) - dt);
+                const q = 1 - Math.exp(-18 * dt);
+                this.shield.position.x += ((up ? 0.04 : 0.28) - this.shield.position.x) * q;
+                this.shield.position.y += ((up ? 0.36 : 0.2) - this.shield.position.y) * q;
+                this.shield.position.z += ((up ? 0.46 : 0.28) - this.shield.position.z) * q;
+                this.shield.rotation.set(0, up ? 0 : 0.45, Math.sin(G.clock * 70) * this.shieldShake);
+            }
             for (const a of this.arms) {
-                ikHand.copy(P.p).addScaledVector(P.d, a.s < 0 ? 0.0 : -0.13);
+                const off = a.s > 0 && WEAPONS[this.loadout.weapon].hands === 1;
+                if (off && this.shield) ikHand.copy(this.shield.position).z -= 0.07;
+                else if (off) ikHand.set(0.3, this.st === 'parry' ? 0.3 : 0.12, 0.24);
+                else ikHand.copy(P.p).addScaledVector(P.d, a.s < 0 ? 0.0 : -MODELS[this.loadout.weapon].grip);
                 solveLimb(a.up, a.lo, a.sh, ikHand, 0.36, 0.36, a.pole);
                 a.joint.position.copy(ikMid);
                 a.hand.position.copy(ikEnd);
@@ -732,7 +777,10 @@ export function setup1() {
             const pts = this.trailPts;
             if (this.st === 'active') {
                 this.root.updateMatrixWorld(true);
-                pts.unshift([this.sword.localToWorld(new THREE.Vector3(0, 0.35, 0)), this.sword.localToWorld(new THREE.Vector3(0, 1.1, 0))]);
+                pts.unshift([
+                    this.sword.localToWorld(new THREE.Vector3(0, 0.35, 0)),
+                    this.sword.localToWorld(new THREE.Vector3(0, MODELS[this.loadout.weapon].reach, 0))
+                ]);
                 if (pts.length > TRAIL_N) pts.pop();
             } else if (pts.length) {
                 pts.pop();

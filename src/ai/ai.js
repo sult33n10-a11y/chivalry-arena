@@ -28,6 +28,7 @@ export function think(k, dt) {
     if (!k.target || !k.target.alive || Math.random() < dt * 0.6) k.target = pickTarget(k);
     const T = k.target;
     k.moveX = k.moveZ = 0;
+    const reach = k.stats('right').range / 2.5; // a bot keeps the distance its weapon needs
     if (!T) return;
     const dx = T.pos.x - k.pos.x,
         dz = T.pos.z - k.pos.z,
@@ -81,7 +82,7 @@ export function think(k, dt) {
     const opening = !G.demo && G.timer > 120 - BOT_OPENING;
     const wants = ai.next <= 0.35 && k.stam > 26 && !crowd;
     if (k.st === 'idle' && ai.next <= 0 && !crowd && !opening && ai.parryAt < 0) {
-        if (dist < 2.45 && k.stam > 26) {
+        if (dist < 2.45 * reach && k.stam > 26) {
             const r = Math.random();
             k.strike(T.st === 'stun' ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
             k.holding = Math.random() < D.heavy ? k.attack : null;
@@ -96,7 +97,7 @@ export function think(k, dt) {
         if (k.hp < 38 && !near && G.difficulty !== 'easy' && Math.random() < dt * 1.5) k.bandage();
     }
     // التحرك: اقتراب عند نية الهجوم ودوران حول الخصم فيما عداه
-    const want = wants ? 1.75 : crowd ? 3.6 : 2.55;
+    const want = wants ? 1.75 * reach : crowd ? 3.6 : 2.55 * reach;
     const radial = clamp((dist - want) * 1.4, crowd ? -0.8 : -0.4, 1);
     if (ai.sideT < 0) {
         ai.sideT = rand(1, 2.6);

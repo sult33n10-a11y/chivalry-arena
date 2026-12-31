@@ -2,7 +2,8 @@ import { countOutcome } from '../match/record.js';
 import { registerHit } from './rules.js';
 import { sfx } from '../audio/sfx.js';
 import { G } from '../core/shared.js';
-import { ATTACK_DATA, HEAVY, PARRY, family } from '../data/combat.js';
+import { PARRY, family } from '../data/combat.js';
+import { WEAPONS, blockCost } from '../data/weapons.js';
 import { trainingEvent } from '../match/training.js';
 import { shake } from '../match/state.js';
 import { TEAM } from '../scene/knight-assets.js';
@@ -13,8 +14,7 @@ export let tmpQ, tmpV, tmpV2, ikHand, ikHip, ikTmp2, KNEE;
 
 // تطبيق نتيجة ضربة: حالة كل فارس يغيّرها جهاز صاحبه، والمؤثرات تظهر عند الجميع
 export function outcome(v, from, kind, dmg, heavy, type) {
-    const a = ATTACK_DATA[type],
-        V = v.local && v.alive,
+    const V = v.local && v.alive,
         A = from.local && from.alive;
     const nx = v.pos.x - from.pos.x,
         nz = v.pos.z - from.pos.z,
@@ -123,9 +123,15 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         return;
     }
     if (kind === 'guard' || kind === 'crush') {
-        sfx.playParryClang(false, point);
+        if (!v.shield) sfx.playParryClang(false, point);
         spawnSparks(point, 0xffb84d, 10 * G.fxScale, 6);
-        if (V) v.spend(a.dmg * (from.charged ? 0.75 * HEAVY.drain : 0.75));
+        if (V) {
+            v.spend(blockCost(from.loadout, v.loadout, type, from.charged));
+            v.hp = Math.max(1, v.hp - dmg);
+        }
+        v.shieldShake = 0.25;
+        if (v.shield) sfx.playShieldBlock(v.loadout.shield, point);
+        if (dmg > 0 && us) popup('-' + dmg, mine ? '#f87171' : '#fde68a', v);
         shove(v, 2.6);
         shove(from, -1.8);
         if (kind === 'crush') {
@@ -136,7 +142,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         else if (byMe) popup('صُدّت', '#cbd5e1', v);
         return;
     }
-    shove(v, heavy ? 4.6 : 3);
+    shove(v, (heavy ? 4.6 : 3) * (WEAPONS[from.loadout.weapon].knockback || 1));
     if (A) from.landed = true;
     if (V) v.hp = Math.max(G.training ? 1 : 0, v.hp - dmg);
     spawnSparks(point, TEAM[v.team].spark, (heavy ? 16 : 10) * G.fxScale, 6);

@@ -276,6 +276,15 @@ export function setup1() {
             this.tone(out, { f0: 170, f1: 48, dur: 0.19, g: 0.9 });
             this.noise(out, { dur: 0.07, type: 'lowpass', f0: 1100, f1: 300, g: 0.6 });
         }
+        // each shield size has its own sound: the larger, the deeper
+        playShieldBlock(size, pos = null) {
+            if (!this.ok) return;
+            const f = { small: 260, medium: 190, large: 130 }[size] || 200,
+                o = this.out(pos, 0.8, 0.12);
+            this.tone(o, { f0: f, f1: f * 0.45, dur: 0.16, g: 0.9 });
+            this.noise(o, { dur: 0.09, type: 'lowpass', f0: f * 9, f1: f * 2, g: 0.7, a: 0.002 });
+            this.tone(o, { f0: f * 7, dur: 0.07, g: 0.1, a: 0.001 });
+        }
         playGuardBreak(pos) {
             if (!this.ok) return;
             this.metal(pos, false, 0.45);

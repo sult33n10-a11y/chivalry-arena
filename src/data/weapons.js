@@ -61,6 +61,11 @@ export function guardOf(loadout) {
 }
 export const family = strike => (strike === 'left' || strike === 'right' ? 'side' : strike);
 
+// Cut and chop carry on to the next opponent; the dagger and a light blunt strike stop at the first.
+export function stopsAtFirst(loadout, charged) {
+    const w = WEAPONS[cleanLoadout(loadout).weapon];
+    return !!w.noCleave || (w.type === 'blunt' && !charged);
+}
 // The numbers of one strike with a loadout.
 export function strikeStats(loadout, strike) {
     const { weapon } = cleanLoadout(loadout),

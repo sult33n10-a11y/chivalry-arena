@@ -268,7 +268,8 @@
                 </button>
             </div>
 
-                        <button id="btn-social" class="hidden w-full mb-3 rounded-xl font-bold cursor-pointer">حسابي وأصدقائي</button>
+                        <button id="btn-gear" class="w-full mb-3 rounded-xl font-bold cursor-pointer">العتاد والمظهر</button>
+            <button id="btn-social" class="hidden w-full mb-3 rounded-xl font-bold cursor-pointer">حسابي وأصدقائي</button>
             <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
             <!-- Difficulty -->
             <button id="btn-training" class="w-full mb-3 rounded-xl font-bold cursor-pointer">جولة التدريب</button>
@@ -335,6 +336,7 @@
                 <div class="teams"><section><h3>الفريق الأول</h3><div id="net-a"></div></section><section><h3>الفريق الثاني</h3><div id="net-b"></div></section></div>
                 <div id="net-ffa" class="hidden"><section><h3>المقاتلون (حتى 6)</h3><div id="net-ffa-slots"></div></section></div>
                 <p id="net-wait"></p>
+                <label><input id="net-equal" type="checkbox"> عتاد موحد (يطبقه المضيف)</label>
                 <button id="net-start" class="gold">ابدأ المباراة</button>
                 <button id="net-leave">مغادرة الغرفة</button>
             </div>
@@ -386,6 +388,32 @@
         </div>
     </div>
 
+    <div id="gear" class="sheet hidden" role="dialog" aria-label="العتاد والمظهر">
+        <div id="gear-preview" aria-label="معاينة الفارس، اسحب لتدويره"></div>
+        <div class="medieval-panel">
+            <h2 class="gold-text">العتاد والمظهر</h2>
+            <p><b id="gear-gold"></b></p>
+            <p id="gear-msg" role="status"></p>
+            <section><h3>السلاح</h3><div class="row" id="gear-weapons"></div></section>
+            <section>
+                <h3>الدرع المحمول</h3>
+                <div class="row" id="gear-shields"></div>
+                <p id="gear-two" class="hint hidden">سلاح بيدين: لا يُحمل معه درع.</p>
+                <div id="gear-bars"></div>
+            </section>
+            <section><h3>الأزياء</h3><div class="row" id="gear-skins"></div></section>
+            <section>
+                <h3>الألوان: القماش الأساسي، الثانوي، المعدن</h3>
+                <div class="row" id="gear-cloth"></div>
+                <div class="row" id="gear-cloth2"></div>
+                <div class="row" id="gear-metal"></div>
+                <label><input id="gear-teams" type="checkbox"> ألوان فرق واضحة (كل الخصوم بلون واحد عندي)</label>
+            </section>
+            <section><h3>الأطقم المحفوظة</h3><div class="row" id="gear-sets"></div></section>
+            <div class="row"><button id="gear-random">عشوائي</button><button id="gear-close" class="gold">رجوع</button></div>
+        </div>
+    </div>
+    <div id="set-chips" class="hidden"></div>
     <div id="social" class="sheet hidden" role="dialog" aria-label="حسابي وأصدقائي">
         <div class="medieval-panel">
             <h2 class="gold-text">حسابي وأصدقائي</h2>

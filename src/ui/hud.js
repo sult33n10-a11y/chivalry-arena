@@ -1,5 +1,4 @@
 import { angDiff, clamp } from '../core/math.js';
-import { ATTACK_DATA } from '../data/combat.js';
 import { fighters } from '../combat/knight.js';
 import { tmpV2 } from '../combat/outcome.js';
 import { G } from '../core/shared.js';
@@ -60,9 +59,9 @@ export function staminaShake() {
 // أزرار الهجوم تبهت حين لا تكفي اللياقة
 export function dimAttacks() {
     for (const [id, cost] of [
-        ['btn-overhead', ATTACK_DATA.overhead.stam],
-        ['btn-side-slash', ATTACK_DATA.right.stam],
-        ['btn-thrust', ATTACK_DATA.thrust.stam]
+        ['btn-overhead', G.player.stats('overhead').stam],
+        ['btn-side-slash', G.player.stats('right').stam],
+        ['btn-thrust', G.player.stats('thrust').stam]
     ])
         $(id).classList.toggle('spent', G.player.stam < cost * 0.6);
 }

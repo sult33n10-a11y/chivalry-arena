@@ -42,6 +42,7 @@ import * as uiTraining from './ui/training-menu.js';
 import * as uiAccount from './ui/account.js';
 import * as uiSocial from './ui/social.js';
 import * as uiConnection from './ui/connection.js';
+import * as uiLoadout from './ui/loadout.js';
 
 export let last, frames, fpsT, slowFor;
 
@@ -54,7 +55,8 @@ export function loop(now) {
         const n = Math.ceil(Math.min(real, 0.25) / 0.034);
         for (let i = 0; i < n; i++) step(Math.min(real, 0.25) / n);
     }
-    renderer.render(scene, camera);
+    if (G.preview) G.preview.tick();
+    renderer.render(G.preview?.scene || scene, G.preview?.camera || camera);
     frames++;
     fpsT += real;
     if (fpsT >= 1) {
@@ -120,6 +122,7 @@ const STEPS = [
     uiTraining.setup1,
     uiAccount.setup1,
     uiSocial.setup1,
-    uiConnection.setup1
+    uiConnection.setup1,
+    uiLoadout.setup1
 ];
 if (STEPS.every(step_ => step_() !== false)) start();
