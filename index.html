@@ -5146,10 +5146,15 @@ video {
             voice.stop(); ping.stop(); net.live = false; hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden');
             if (net.host) { net.roster.live = false; pushRoster(); } showNet();
         }
+        function clearLeftovers() {
+            ['btn-resume', 'btn-quit-match', 'lock-reticle', 'threat-indicator'].forEach(id => $(id).classList.add('hidden'));
+            $('banner').classList.remove('show'); document.querySelectorAll('.combat-popup').forEach(el => el.remove());
+            heartT = 0; paused = false;
+        }
         function leaveToMain() {
             if (net.room) leaveRoom(true);
             voice.stop(); ping.stop(); net.forfeit = false; net.win = null;
-            hideResult(); startDemo();
+            hideResult(); startDemo(); clearLeftovers();
             $('online').classList.add('hidden'); $('settings').classList.add('hidden'); $('edit-bar').classList.add('hidden');
             $('start-overlay').classList.remove('hidden');
         }
