@@ -43,8 +43,8 @@ test('gold is spent once and locked items stay locked', () => {
     assert.ok(!buy(p, 'skin', 'arena'));
     assert.equal(p.gold, 100);
     assert.ok(!buy(p, 'metal', 'goldm'));
-    assert.equal(setLoadout(p, { weapon: 'greatsword' }), false);
-    assert.equal(p.loadout.weapon, 'longsword');
+    assert.equal(setLoadout(p, { weapon: 'greatsword' }), true);
+    assert.equal(p.loadout.weapon, 'greatsword');
     p.weaponWins.longsword = 30;
     assert.equal(mastery(p, 'longsword'), 3);
     p.weaponPerfect.longsword = 50;

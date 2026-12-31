@@ -1,6 +1,6 @@
 // One object per account: profile, key hash, friends, presence, socket and match history.
 import { Fail, ERRORS, VERSION, MAX_MESSAGE, capOf, cleanName, isCode, isId, isMode, sha256 } from './protocol.js';
-import { emptyProfile, applyMatch, publicProfile, setLoadout } from '../../src/data/progression.js';
+import { emptyProfile, applyMatch, migrateProfile, publicProfile, setLoadout } from '../../src/data/progression.js';
 import { newCodeRoom } from './room.js';
 
 const MAX_FRIENDS = 100,
@@ -14,6 +14,7 @@ export class Player {
     }
     async load() {
         this.data ??= (await this.ctx.storage.get('p')) || null;
+        if (this.data?.profile) migrateProfile(this.data.profile);
         return this.data;
     }
     save() {
@@ -425,6 +426,11 @@ export class Player {
                     blocked
                 });
             }
+            case 'queue.fillBots':
+                if (!d.queue) throw new Fail('not_found');
+                if (!(await this.env.QUEUES.getByName('mode' + d.queue).fillBots(d.id))) throw new Fail('not_found');
+                d.queue = null;
+                return this.save();
             case 'queue.leave':
                 if (d.queue) await this.env.QUEUES.getByName('mode' + d.queue).leave(d.id);
                 d.queue = null;

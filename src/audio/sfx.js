@@ -246,6 +246,16 @@ export function setup1() {
             this.noise(out, { dur, f0: 380 * pitch, f1: 1500 * pitch, q: 1.3, g: 0.7, a: dur * 0.45 });
             this.noise(out, { dur: dur * 0.7, at: 0.03, type: 'highpass', f0: 3800, g: 0.09, a: dur * 0.3 });
         }
+        playSurge(pos = null) {
+            if (!this.ok) return;
+            const out = this.out(pos, 0.55, 0.05);
+            this.tone(out, { type: 'square', f0: 140, f1: 70, dur: 0.16, g: 0.28 });
+        }
+        playThrow(pos = null) {
+            if (!this.ok) return;
+            const out = this.out(pos, 0.35, 0.05);
+            this.noise(out, { dur: 0.12, f0: 900, f1: 300, q: 1.2, g: 0.4, a: 0.02 });
+        }
         playScrape(pos = null) {
             if (!this.ctx) return;
             const out = this.out(pos, 0.7, 0.1);

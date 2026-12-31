@@ -11,6 +11,7 @@ import { updateCamera, updateMarkers } from '../scene/camera.js';
 import { updateEffects } from '../scene/frame-effects.js';
 import { moveVector } from '../ui/controls.js';
 import { updateHud } from '../ui/hud.js';
+import { crowdHeat } from './crowd.js';
 
 export function step(dt) {
     if (net.live) G.hitStop = G.slowMo = 0; // لا إبطاء للزمن أونلاين
@@ -20,6 +21,15 @@ export function step(dt) {
     } else if (G.slowMo > 0) {
         G.slowMo -= dt;
         dt *= 0.35;
+    }
+    if (net.live && G.hold) {
+        fighters.forEach(f => f.animate(dt));
+        updateCamera(dt);
+        if (!G.demo) {
+            updateHud();
+            updateMarkers();
+        }
+        return;
     }
     G.clock += dt;
     const free = G.phase === 'fight';
@@ -47,6 +57,7 @@ export function step(dt) {
         latency.flush();
     }
     updateEffects(dt);
+    if (G.player) crowdHeat(G.player.hp);
     updateCamera(dt);
     if (!G.demo) {
         updateHud();

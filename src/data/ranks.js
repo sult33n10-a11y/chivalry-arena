@@ -18,6 +18,19 @@ export const RANKS = [
     R('لواء', 550, { key: 'accuracy', value: 45, text: '% دقة آخر 20 مباراة محتسبة' }, 1500, { skin: 'general' })
 ];
 // ranks are numbered from 1
-export const unlockedWeapons = rank => RANKS.slice(0, rank).flatMap(r => r.weapons || []);
-export const unlockedShields = rank => ['none', ...RANKS.slice(0, rank).flatMap(r => r.shields || [])];
+// Weapons and shields are open from the start. Rank rewards are cosmetic.
+export const ALL_WEAPONS = ['longsword', 'sword', 'falchion', 'axe', 'spear', 'mace', 'dagger', 'maul', 'greatsword', 'halberd'];
+export const unlockedWeapons = () => ALL_WEAPONS.slice();
+export const unlockedShields = () => ['none', 'small', 'medium', 'large'];
 export const rankNeeding = (kind, id) => RANKS.findIndex(r => r[kind]?.includes(id)) + 1;
+export const RANK_SKINS = {
+    2: 'sword-skin',
+    3: 'falchion-skin',
+    4: 'axe-skin',
+    5: 'spear-skin',
+    6: 'mace-skin',
+    7: 'dagger-skin',
+    8: 'maul-skin',
+    9: 'greatsword-skin',
+    10: 'halberd-skin'
+};

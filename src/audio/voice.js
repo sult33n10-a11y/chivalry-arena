@@ -5,6 +5,7 @@ import { net, peerName } from '../net/common.js';
 import { dec8, utf8 } from '../net/mqtt.js';
 import { dc } from '../net/rtc.js';
 import { SELF_ID } from '../net/transport.js';
+import { isBotId } from '../net/drop.js';
 import { popup } from '../ui/hud.js';
 
 export let STUN, voice, voiceRoute;
@@ -136,7 +137,23 @@ export function setup1() {
             pc.onconnectionstatechange = () => {
                 if (pc.connectionState === 'failed' && this.pcs.get(id) === pc) this.drop(id);
             };
+            // a short drop: ask ICE to find a new path before giving up on the peer
+            pc.oniceconnectionstatechange = () => {
+                const state = pc.iceConnectionState;
+                if ((state === 'disconnected' || state === 'failed') && this.pcs.get(id) === pc) this.restart(id, pc);
+                if (state === 'connected' || state === 'completed') pc._restarting = false;
+            };
             return pc;
+        },
+        restart(id, pc) {
+            if (pc._restarting || !this.offers(id)) return;
+            pc._restarting = true;
+            pc.createOffer({ iceRestart: true })
+                .then(o => pc.setLocalDescription(o))
+                .then(() => this.sig(id, { s: pc._sid, sdp: pc.localDescription }))
+                .catch(() => {
+                    pc._restarting = false;
+                });
         },
         // عنصر صوت عادي: يعمل معه إلغاء الصدى في كروم
         playRemote(id, st) {
@@ -228,6 +245,12 @@ export function setup1() {
                 pc._ice = [];
                 return;
             }
+            if (pc && msg.sdp && msg.sdp.type === 'offer' && pc._sid === msg.s && pc.signalingState === 'stable') {
+                await pc.setRemoteDescription(msg.sdp);
+                await pc.setLocalDescription(await pc.createAnswer());
+                this.sig(id, { s: pc._sid, sdp: pc.localDescription });
+                return;
+            }
             if (!pc) return;
             if (msg.ice) {
                 if (pc.remoteDescription && pc._sid === msg.s) await pc.addIceCandidate(msg.ice);
@@ -305,7 +328,7 @@ export function setup1() {
             }
             this.stop();
             this.up = true;
-            const others = () => ((net.roster && net.roster.slots) || []).filter(id => id && id !== net.me);
+            const others = () => ((net.roster && net.roster.slots) || []).filter(id => id && id !== net.me && !isBotId(id));
             others().forEach(id => this.ensure(id));
             // إعادة إنشاء قنوات البيانات/الصوت لأي طرف انقطع اتصاله
             this.talkTimer = setInterval(() => {

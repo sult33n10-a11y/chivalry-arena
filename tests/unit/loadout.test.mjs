@@ -29,7 +29,8 @@ test('the check example of 6.5: a charged longsword overhead through each guard'
     const raw = rawDamage({ weapon: 'longsword' }, 'overhead', { power: 1.45 });
     assert.ok(Math.abs(raw - 46.4) < 1e-9);
     const through = (weapon, shield) => throughBlock(raw, { weapon, shield }, true);
-    assert.deepEqual([through('longsword'), through('sword', 'small'), through('sword', 'medium'), through('sword', 'large')], [19, 13, 7, 2]);
+    // a normal parry now lets exactly 10% through, on every guard
+    assert.deepEqual([through('longsword'), through('sword', 'small'), through('sword', 'medium'), through('sword', 'large')], [5, 5, 5, 5]);
 });
 test('a two-handed weapon cannot carry a shield', () => {
     assert.deepEqual(cleanLoadout({ weapon: 'axe', shield: 'large' }), { weapon: 'axe', shield: 'none' });

@@ -1,7 +1,7 @@
 import { $ } from '../core/storage.js';
 import { capOf } from '../match/state.js';
 import { net, netMsg, peerName } from '../net/common.js';
-import { enterRoom, leaveRoom, mmStart, mmStop, newCode, openOnline, saveName, showOpenRooms } from '../net/lobby.js';
+import { enterRoom, fillBots, leaveRoom, mm, mmStart, mmStop, newCode, openOnline, saveName, showOpenRooms } from '../net/lobby.js';
 import { hostStart } from '../net/sync.js';
 
 export let netView;
@@ -81,5 +81,10 @@ export function setup1() {
     $('net-mm-cancel').addEventListener('click', () => {
         mmStop();
         showNet();
+    });
+    $('net-mm-fill').addEventListener('click', () => fillBots());
+    $('net-mm-keep').addEventListener('click', () => {
+        if (mm) mm.keepLooking = true;
+        $('net-mm-bots').classList.add('hidden');
     });
 }

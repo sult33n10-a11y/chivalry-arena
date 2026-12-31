@@ -58,9 +58,8 @@ function sync() {
 function lockedCondition(skin) {
     const u = skin.unlock;
     if (u.price) return `${u.price} ذهب`;
-    if (u.map) return `${u.wins} انتصارات في خريطتها`;
     if (u.rank) return 'رتبة «لواء»';
-    return u.stat === 'bareWins' ? `${u.value} انتصاراً بلا درع` : `${u.value} صدّة مثالية بالدرع الكبير`;
+    return 'مقفل';
 }
 function tryOrBuy(kind, id, key) {
     const p = localProfile();
@@ -85,7 +84,7 @@ function draw() {
     $('gear-gold').textContent = `الذهب: ${p.gold}`;
     $('gear-weapons').replaceChildren(
         ...Object.entries(WEAPONS).map(([id, w]) => {
-            const locked = !unlockedWeapons(p.rank).includes(id);
+            const locked = !unlockedWeapons().includes(id);
             return chip(`${w.name}${locked ? ' 🔒' : ' · ' + mastery(p, id)}`, {
                 pressed: now.weapon === id,
                 locked,
@@ -96,7 +95,7 @@ function draw() {
     const twoHands = WEAPONS[now.weapon].hands === 2;
     $('gear-shields').replaceChildren(
         ...['none', ...Object.keys(SHIELDS)].map(id => {
-            const locked = id !== 'none' && !unlockedShields(p.rank).includes(id);
+            const locked = id !== 'none' && !unlockedShields().includes(id);
             const b = chip((id === 'none' ? 'بلا درع' : SHIELDS[id].name) + (locked ? ' 🔒' : ''), {
                 pressed: now.shield === id,
                 locked,
@@ -108,6 +107,7 @@ function draw() {
     );
     $('gear-two').classList.toggle('hidden', !twoHands);
     bars(now);
+    $('gear-trait').textContent = WEAPONS[now.weapon].trait || '';
     $('gear-skins').replaceChildren(
         ...SKINS.map(s =>
             chip(s.name + (owns(p, 'skin', s.id) ? '' : ' 🔒'), {
@@ -162,7 +162,7 @@ function draw() {
 function randomize() {
     const p = localProfile(),
         any = list => list[Math.floor(Math.random() * list.length)];
-    chooseLoadout({ weapon: any(unlockedWeapons(p.rank)), shield: any(unlockedShields(p.rank)) });
+    chooseLoadout({ weapon: any(unlockedWeapons()), shield: any(unlockedShields()) });
     chooseLook({
         skin: any(SKINS.filter(s => owns(p, 'skin', s.id))).id,
         cloth: any(CLOTHS.filter(c => owns(p, 'cloth', c.id))).id,

@@ -1,8 +1,12 @@
 // Offline single player. Always the network first, so a new version is never mixed with old files;
 // the saved copy is used only without a connection. Server requests (other origins) are never cached.
-const CACHE = 'fursan-v5';
+// A stamped build replaces CACHE and PRECACHE (see tools/stamp.mjs).
+const CACHE = 'fursan-v6';
+const PRECACHE = [];
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', e =>
+    e.waitUntil((PRECACHE.length ? caches.open(CACHE).then(c => c.addAll(PRECACHE)) : Promise.resolve()).then(() => self.skipWaiting()))
+);
 self.addEventListener('activate', e =>
     e.waitUntil(
         caches

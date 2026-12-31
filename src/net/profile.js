@@ -1,12 +1,12 @@
 // The player's rank and history: on the server when there is one, otherwise kept on this device.
 import { $, store } from '../core/storage.js';
-import { applyMatch, emptyProfile, publicProfile, setLoadout, setLook, buy } from '../data/progression.js';
+import { applyMatch, emptyProfile, migrateProfile, publicProfile, setLoadout, setLook, buy } from '../data/progression.js';
 import { RANKS } from '../data/ranks.js';
 import { api, enabled, hasAccount } from './server/client.js';
 
 export function localProfile() {
     try {
-        return { ...emptyProfile(), ...JSON.parse(store.get('profile', '{}')) };
+        return migrateProfile({ ...emptyProfile(), ...JSON.parse(store.get('profile', '{}')) });
     } catch {
         return emptyProfile();
     }

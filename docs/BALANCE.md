@@ -59,5 +59,17 @@ dagger large vs longsword 49
 
 Shield rows are the one-handed weapon with a shield against a bare longsword. Shields were not tested against each other or against every weapon.
 
+## Parry windows (seconds)
+A normal parry lets 10% of the damage through. A heavy war hammer lets 20% through. A perfect parry lets none through. Perfect windows were narrowed. Riposte window is 1.15 s (was 0.8).
+
+| Guard | Old perfect | New perfect |
+|---|---|---|
+| no shield | 0.30 | 0.18 |
+| small | 0.28 | 0.16 |
+| medium | 0.25 | 0.14 |
+| large | 0.20 | 0.12 |
+
+Low health (`src/data/tune.js`): below 10 HP, one strike per bout deals × 1.2 damage. No extra stagger and no narrower parry window.
+
 ## Maps
 Obstacle symmetry and clear spawn points are unit tests. The 400-duel spawn-side comparison was not run.

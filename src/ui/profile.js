@@ -56,6 +56,28 @@ function details(m) {
         ...(m.players || []).map(p => `مشارك: ${p.name || p.id || '—'}${p.rank ? ' · ' + RANKS[p.rank - 1].name : ''}`)
     ];
     box.append(...lines.map(t => el('p', t)));
+    const people = (m.players || []).filter(p => p.stats && Object.keys(p.stats).length);
+    if (people.length) {
+        const table = document.createElement('table');
+        table.className = 'compare';
+        const keys = [
+            ['hits', 'إصابات'],
+            ['dealt', 'ضرر'],
+            ['taken', 'ضرر عليه'],
+            ['perfect', 'صد مثالي'],
+            ['blocks', 'صد'],
+            ['dodges', 'تفادي']
+        ];
+        const head = document.createElement('tr');
+        head.append(el('th', 'مقارنة'), ...people.map(p => el('th', p.name || p.id || '—')));
+        table.append(head);
+        for (const [key, name] of keys) {
+            const row = document.createElement('tr');
+            row.append(el('th', name), ...people.map(p => el('td', String(p.stats[key] || 0))));
+            table.append(row);
+        }
+        box.append(table);
+    }
     return box;
 }
 function draw() {
@@ -75,7 +97,7 @@ function draw() {
             `نسبة الفوز ${total ? Math.round((p.wins / total) * 100) : 0}% · الدقة (آخر 20) ${accuracy(p.recent || [])}%`,
             `أطول سلسلة ${p.longest} · الحالية ${p.streak}`,
             `أفضل سلاح: ${WEAPONS[p.bestWeapon]?.name || '—'} · وقت اللعب ${Math.round((p.time || 0) / 60)} دقيقة`,
-            `الذهب ${p.gold}`
+            `الذهب ${p.gold} · ألقاب البطولة ${p.titles || 0}`
         ].map(t => el('p', t))
     );
     $('history-list').replaceChildren(...(list.length ? list.map(details) : [el('p', 'لا توجد مباريات بعد.')]));

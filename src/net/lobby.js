@@ -98,6 +98,21 @@ export function mmDraw() {
         n = Math.min(mm.peers.size + 1, cap);
     $('net-mm-count').textContent = `${n}/${cap}`;
     $('net-mm-msg').textContent = mm.mode === 3 && n >= 2 ? 'اكتمل حد البدء. تبدأ قريباً...' : 'جارٍ البحث عن لاعبين...';
+    const offer = mm.mode === 2 && Date.now() - mm.startT >= 45000 && !mm.keepLooking;
+    $('net-mm-bots').classList.toggle('hidden', !offer);
+}
+// After 45 s the leader may fill the empty 2v2 seats with bots instead of waiting.
+export function fillBots() {
+    if (net.server) return sendServer('queue.fillBots');
+    if (!mm.active || mm.mode !== 2) return;
+    const seekers = [...mm.peers.values(), { peer: SELF_ID, name: net.name, t: mm.startT }].sort((a, b) => a.t - b.t || (a.peer < b.peer ? -1 : 1));
+    mm.active = false;
+    clearInterval(mm.timer);
+    mm.timer = 0;
+    mm.room = newCode();
+    net.fillBots = true;
+    $('net-mm-area').classList.add('hidden');
+    enterRoom(mm.room, true, { mode: 2, order: seekers.slice(0, 4).map(g => g.peer), random: true });
 }
 export function mmTick() {
     if (!mm.active || mm.room) return;
@@ -248,6 +263,7 @@ export function setup1() {
     // أحداث المطابقة من السيرفر
     on('queue', d => {
         $('net-mm-count').textContent = `${Math.min(d.have, d.cap)}/${d.cap}`;
+        $('net-mm-bots').classList.toggle('hidden', !d.offerBots);
     });
     on('match.found', d => {
         $('net-mm-area').classList.add('hidden');
@@ -255,6 +271,7 @@ export function setup1() {
         $('start-overlay').classList.add('hidden');
         $('online').classList.remove('hidden');
         net.homeMode = d.mode;
+        net.fillBots = !!d.bots;
         enterRoom(d.code, d.host === account.id, { mode: d.mode, order: d.order, random: true });
     });
     // ---------- مطابقة اللاعبين العشوائيين (بنقرة واحدة بدون رمز) ----------

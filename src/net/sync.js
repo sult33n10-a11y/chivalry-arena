@@ -8,7 +8,8 @@ import { clamp, lerp } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 import { HEAVY } from '../data/combat.js';
-import { LIMITS, rejectAttempt } from '../combat/validate.js';
+import { LIMITS, rejectAttempt, rejectSpeed } from '../combat/validate.js';
+import { isBotId } from './drop.js';
 import { beginIntro, endRound, finishMatch, hideResult, launch, resetRound, startDemo, startFight } from '../match/match.js';
 import { isFFA } from '../match/state.js';
 import { AT, KINDS, PHASES, ST, allOpen, net, netMsg, netPeers, num, otherPeers, peerName, send } from './common.js';
@@ -21,11 +22,13 @@ import { scene } from '../scene/renderer.js';
 import { showNet } from '../ui/online.js';
 
 const lastHit = new Map();
+const lastPos = new Map();
 export let compactSlots, relTeam, r2;
 
 // ---------- المباراة ----------
 export function nameFighter(f) {
-    f.name = net.live ? (net.roster.slots[f.id] ? peerName(net.roster.slots[f.id]) : 'منسحب') : f.baseName;
+    const slot = net.roster?.slots[f.id];
+    f.name = net.live ? (isBotId(slot) ? 'فارس آلي' : slot ? peerName(slot) : 'منسحب') : f.baseName;
     if (isFFA()) return;
     const reds = fighters.filter(x => x.team === 'red');
     const key = f === G.player ? 'n-p' : f === G.ally ? 'n-ally' : f === reds[0] ? 'n-e1' : 'n-e2';
@@ -68,7 +71,7 @@ export function startOnline() {
 export function hostStart() {
     const r = net.roster;
     if (!net.host || r.live) return;
-    const foe = r.mode === 3 ? r.order.length >= 2 : [0, 2].some(i => r.slots[i]) && [1, 3].some(i => r.slots[i]);
+    const foe = r.mode === 3 ? r.slots.filter(Boolean).length >= 2 : [0, 2].some(i => r.slots[i]) && [1, 3].some(i => r.slots[i]);
     if (!foe) {
         netMsg('بانتظار لاعب خصم للبدء...');
         return;
@@ -256,7 +259,12 @@ export function buildKnights() {
             AT.indexOf(f.attack),
             f.q,
             f.swing || 0,
-            (f.charged ? 1 : 0) | (f.holding && f.holding === f.attack ? 2 : 0) | (f.alive ? 4 : 0) | (f.riposte > 0 ? 8 : 0) | (f.morphed ? 16 : 0),
+            (f.charged ? 1 : 0) |
+                (f.holding && f.holding === f.attack ? 2 : 0) |
+                (f.alive ? 4 : 0) |
+                (f.riposte > 0 ? 8 : 0) |
+                (f.morphed ? 16 : 0) |
+                (f.surge ? 32 : 0),
             f.target ? f.target.id : -1,
             r2(f.power || 1),
             f.bandages
@@ -290,6 +298,16 @@ export function dcApplyPos(pa) {
         o = pa[1];
     const f = fighters[o.fid];
     if (!f || f.local || ownerOf(f.id) !== id) return;
+    const now = performance.now(),
+        prev = lastPos.get(f.id);
+    if (prev) {
+        const refused = rejectSpeed({ dist: Math.hypot(o.x - prev.x, o.z - prev.z), dt: (now - prev.t) / 1000 });
+        if (refused) {
+            net.rejected = (net.rejected || 0) + 1;
+            return;
+        }
+    }
+    lastPos.set(f.id, { x: o.x, z: o.z, t: now });
     f.net = { x: o.x, z: o.z, yaw: o.yaw, vx: o.vx, vz: o.vz, age: 0 };
     f.hp = o.hp;
     f.stam = o.stam;
@@ -333,7 +351,16 @@ export function applyKnight(pa) {
     const f = fighters[a[0]],
         st = ST[a[8]];
     if (!f || f.local || !st || ownerOf(f.id) !== peer) return;
-    f.net = { x: num(a[1], -14, 14), z: num(a[2], -14, 14), yaw: a[3], vx: num(a[4], -14, 14), vz: num(a[5], -14, 14), age: 0 };
+    const nx = num(a[1], -14, 14),
+        nz = num(a[2], -14, 14),
+        now = performance.now(),
+        prev = lastPos.get(f.id);
+    if (prev && rejectSpeed({ dist: Math.hypot(nx - prev.x, nz - prev.z), dt: (now - prev.t) / 1000 })) {
+        net.rejected = (net.rejected || 0) + 1;
+        return;
+    }
+    lastPos.set(f.id, { x: nx, z: nz, t: now });
+    f.net = { x: nx, z: nz, yaw: a[3], vx: num(a[4], -14, 14), vz: num(a[5], -14, 14), age: 0 };
     f.hp = num(a[6], 0, 100);
     f.stam = num(a[7], 0, 100);
     f.bandages = a[17];
@@ -344,6 +371,7 @@ export function applyKnight(pa) {
     f.target = T && T.team !== f.team ? T : f.target;
     f.holding = fl & 2 ? attack : null;
     f.riposte = fl & 8 ? 0.2 : 0;
+    f.surge = !!(fl & 32);
     if (!(fl & 4)) {
         if (f.alive) f.die(null);
         return;
@@ -355,6 +383,7 @@ export function applyKnight(pa) {
         f.behind = 0;
         f.dur = num(a[10], 0, 4);
         f.charged = !!(fl & 1);
+        f.surge = !!(fl & 32);
         f.power = num(a[16], 0, 3, 1);
         if (Math.abs(f.t - a[9]) > 0.3) f.t = num(a[9], 0, 4);
         return;

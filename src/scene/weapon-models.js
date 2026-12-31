@@ -38,14 +38,14 @@ export function buildWeapon(id, group, bladeMat) {
     };
     const handle = (from, to, pommel = true) => {
         add(rod(id + 'haft', 0.024, from, to), leather);
-        if (pommel) add(rod(id + 'cap', 0.034, from - 0.05, from), brass);
+        if (pommel) add(rod(id + 'cap', 0.034, from - 0.05, from), bladeMat);
     };
     const sword = (length, width) => {
         add(GEO.blade, bladeMat).scale.set(width, length, 1);
-        add(GEO.fuller, darkSteel).scale.set(1, length, 1);
-        add(GEO.guard, brass).scale.set(width, 1, 1);
+        add(GEO.fuller, bladeMat).scale.set(1, length, 1);
+        add(GEO.guard, bladeMat).scale.set(width, 1, 1);
         add(GEO.grip, leather);
-        add(GEO.pommel, brass);
+        add(GEO.pommel, bladeMat);
     };
     if (id === 'longsword') sword(1, 1);
     else if (id === 'sword') sword(0.74, 1.05);

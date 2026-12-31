@@ -46,6 +46,9 @@ import * as uiLoadout from './ui/loadout.js';
 import * as uiProfile from './ui/profile.js';
 import * as uiMaps from './ui/map-pick.js';
 import * as uiApp from './ui/app.js';
+import { setupTourney } from './match/tourney.js';
+import * as sceneKnightView from './scene/knight-view.js';
+import * as scenePresent from './scene/present.js';
 
 export let last, frames, fpsT, slowFor;
 
@@ -100,6 +103,7 @@ const STEPS = [
     sceneKnightAssets.setup1,
     matchState.setup1,
     combatKnight.setup1,
+    sceneKnightView.setup1,
     combatOutcome.setup1,
     aiAi.setup1,
     coreStorage.setup1,
@@ -129,6 +133,8 @@ const STEPS = [
     uiLoadout.setup1,
     uiProfile.setup1,
     uiMaps.setup1,
-    uiApp.setup1
+    uiApp.setup1,
+    setupTourney,
+    scenePresent.setup1
 ];
 if (STEPS.every(step_ => step_() !== false)) start();

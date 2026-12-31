@@ -3,12 +3,22 @@ import { G } from '../core/shared.js';
 import { STAT_KEYS } from '../data/progression.js';
 import { family } from '../data/weapons.js';
 
+const blank = () => Object.fromEntries(STAT_KEYS.map(k => [k, 0]));
 export function resetStats() {
-    G.stats = Object.fromEntries(STAT_KEYS.map(k => [k, 0]));
+    G.stats = blank();
+    G.fighterStats = {};
     G.matchStart = G.clock;
 }
+const bag = f => {
+    if (!f || G.demo || G.training) return null;
+    return (G.fighterStats[f.id] ||= blank());
+};
 const add = (key, n = 1) => {
     if (G.stats && !G.demo && !G.training) G.stats[key] += n;
+};
+const addTo = (f, key, n = 1) => {
+    const s = bag(f);
+    if (s) s[key] += n;
 };
 export const countStrike = type => {
     add('active');
@@ -17,6 +27,25 @@ export const countStrike = type => {
 export const count = add;
 // Called from the one place where strikes are decided (`outcome`), on every device.
 export function countOutcome(v, from, kind, dmg) {
+    if (['hit', 'guard', 'crush', 'perfect', 'counter', 'armor', 'clash'].includes(kind)) addTo(from, 'reached');
+    if (kind === 'hit') {
+        addTo(from, 'hits');
+        addTo(from, 'dealt', dmg);
+        if (from.morphed) addTo(from, 'morphHits');
+        if (from.fromRiposte) addTo(from, 'riposteHits');
+        if (v.hp <= dmg) addTo(from, 'takedowns');
+        addTo(v, 'taken', dmg);
+    }
+    if (kind === 'guard' || kind === 'crush') {
+        addTo(v, 'blocks');
+        addTo(v, 'blocked', dmg);
+    }
+    if (kind === 'perfect') {
+        addTo(v, 'perfect');
+        if (v.loadout?.shield === 'large') addTo(v, 'largePerfect');
+    }
+    if (kind === 'counter') addTo(v, 'counters');
+    if (kind === 'dodge') addTo(v, 'dodges');
     if (from === G.player) {
         if (['hit', 'guard', 'crush', 'perfect', 'counter', 'armor', 'clash'].includes(kind)) add('reached');
         if (kind === 'hit') {

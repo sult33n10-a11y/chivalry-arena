@@ -1,4 +1,6 @@
 
+#map-load { position: fixed; inset: auto 12% 18%; z-index: 60; color: #fde68a; font-weight: 800; text-align: center; }
+#map-load i { display: block; height: 8px; margin-top: 6px; background: #f59e0b; width: 0; }
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -2006,6 +2008,11 @@ video {
         #online section button.free { border-style: dashed; font-weight: 700; }
         #online .diff-row { margin: 0; } #online .diff-row.two { grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); }
         /* إضافات */
+        #hold-note { position: fixed; top: 18%; left: 50%; translate: -50% 0; z-index: 36; margin: 0; padding: 8px 14px; border-radius: 12px; background: rgba(8,6,4,.82); color: #ffe08a; font-weight: 800; pointer-events: none; }
+        #hold-note.hidden, #net-mm-bots.hidden { display: none; }
+        #net-mm-bots { display: grid; gap: 8px; }
+        .compare { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .compare th, .compare td { border-bottom: 1px solid rgba(212,175,55,.25); padding: 4px 6px; text-align: center; }
         #banner { position: fixed; inset: 27% 0 auto; text-align: center; pointer-events: none; z-index: 35; opacity: 0; }
         #banner strong { display: block; font-size: clamp(34px, 9vw, 60px); font-weight: 900; line-height: 1.1; color: #ffe9b0; text-shadow: 0 4px 18px #000, 0 0 40px rgba(212,160,60,.5); }
         #banner span { font-size: 15px; font-weight: 700; color: #f0ddb4; text-shadow: 0 2px 8px #000; }
@@ -2096,6 +2103,10 @@ video {
     z-index: 11;
     opacity: 0;
 }
+#splat { position: fixed; inset: 0; pointer-events: none; z-index: 12; opacity: 0; background: radial-gradient(circle at 30% 40%, rgba(190,40,30,.45), transparent 28%), radial-gradient(circle at 70% 62%, rgba(210,160,40,.4), transparent 24%); }
+#splat.show { opacity: 1; }
+#surge-mark { position: fixed; z-index: 22; width: 18px; height: 18px; margin: -9px 0 0 -9px; background: #ff2a2a; transform: rotate(45deg); box-shadow: 0 0 10px #ff2a2a; pointer-events: none; }
+#surge-mark.hidden { display: none; }
 #low-hp {
     background: radial-gradient(ellipse at center, transparent 45%, rgba(150, 0, 0, 0.75) 100%);
 }
@@ -2204,3 +2215,45 @@ body.pad button:focus { outline: 3px solid #ffe08a; }
 
 #btn-gear, #btn-profile, #btn-social { min-height: 44px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(0, 0, 0, 0.35); color: #f0dcae; }
 #btn-social.hidden { display: none; }
+
+/* Short landscape: every menu scrolls inside the screen, and Back stays on screen. */
+#settings, #online, #start-overlay, .sheet, .ask, #quit-confirm, #result-overlay {
+    overflow: hidden;
+    align-items: stretch;
+    justify-content: center;
+    padding: max(var(--sa-top), 8px) max(var(--sa-right), 8px) max(var(--sa-bottom), 8px) max(var(--sa-left), 8px);
+}
+#settings, #settings *, #online, #online *, #start-overlay, #start-overlay *, .sheet, .sheet *, .ask, .ask *, #quit-confirm, #quit-confirm *, #result-overlay, #result-overlay * {
+    touch-action: pan-y;
+}
+#gear-preview, #gear-preview * { touch-action: none; }
+#settings > div, #online > div, #start-overlay > div, .sheet > .medieval-panel, .ask > div, #quit-confirm .qc-panel, #result-overlay > div {
+    margin: 0 auto;
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    width: min(560px, 100%);
+}
+#gear { overflow: hidden; }
+#gear > .medieval-panel { max-height: 100%; overflow-y: auto; }
+.panel-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0 8px;
+    background: linear-gradient(#1a120c, rgba(26, 18, 12, 0.92));
+}
+.panel-bar h2 { margin: 0; font-size: 22px; text-align: start; flex: 1; }
+.panel-bar button { min-height: 44px; min-width: 72px; flex: none; }
+button:active { filter: brightness(1.12); }
+#settings, #online, .sheet, #start-overlay { transition: opacity 0.16s ease; }
+@media (max-height: 420px) {
+    .panel-bar h2 { font-size: 18px; }
+    #settings > div, #online > div, .sheet > .medieval-panel { padding: 10px 12px; gap: 8px; }
+    #settings button, .sheet button, #online button { min-height: 44px; }
+}

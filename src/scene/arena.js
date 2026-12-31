@@ -2,6 +2,7 @@ import { MAPS, mapId } from '../data/maps.js';
 import { hemiLight, skyMat, sunLight } from './lighting.js';
 import { scene } from './renderer.js';
 import { fbm, hash2, sandTex, stoneTex, woodTex } from './textures.js';
+import { emit } from '../combat/hooks.js';
 
 let blockId = 0;
 export let ARENA_RADIUS,
@@ -87,6 +88,7 @@ export function buildArena() {
         stakeMesh.setMatrixAt(i, dummy.matrix);
     }
     world.add(stakeMesh);
+    stakeMesh.visible = true;
 
     // Instanced Rocks
     const rockCount = 40;
@@ -103,6 +105,7 @@ export function buildArena() {
         dummy.updateMatrix();
         rockMesh.setMatrixAt(i, dummy.matrix);
     }
+    rockMesh.visible = false;
     world.add(rockMesh);
 
     // Instanced distant spectator knights
@@ -122,6 +125,7 @@ export function buildArena() {
         specMesh.setMatrixAt(i, dummy.matrix);
     }
     world.add(specMesh);
+    specMesh.userData.crowd = true;
 
     // 19. Subsurface Scattering style banners (cloth sheen/translucency tint)
     const blueBannerMat = new THREE.MeshPhysicalMaterial({ color: 0x1d4ed8, roughness: 0.72, sheen: new THREE.Color(0x2f5c9c), side: THREE.DoubleSide });
@@ -129,44 +133,58 @@ export function buildArena() {
 
     // Torches, pillars, banners & 9. Volumetric Light shafts
     const segments = 32;
+    const ringCount = segments / 4;
+    const pillars = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, 5.2, 1.3), stonePillarMat, ringCount);
+    const bowls = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.28, 0.16, 0.35, 8),
+        new THREE.MeshStandardMaterial({ color: 0x22201e, metalness: 0.85, roughness: 0.35 }),
+        ringCount
+    );
+    const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.045, 3.4, 8), woodMat, ringCount);
+    const blueBanners = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.35, 2.7), blueBannerMat, ringCount / 2);
+    const redBanners = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.35, 2.7), redBannerMat, ringCount / 2);
+    pillars.castShadow = true;
+    let blueN = 0,
+        redN = 0,
+        ring = 0;
     for (let i = 0; i < segments; i += 4) {
         const angle = (i / segments) * Math.PI * 2;
         const px = Math.cos(angle) * (ARENA_RADIUS + 0.55);
         const pz = Math.sin(angle) * (ARENA_RADIUS + 0.55);
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 5.2, 1.3), stonePillarMat);
-        pillar.position.set(px, 2.6, pz);
-        pillar.rotation.y = -angle;
-        pillar.castShadow = true;
-        world.add(pillar);
+        dummy.position.set(px, 2.6, pz);
+        dummy.rotation.set(0, -angle, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        pillars.setMatrixAt(ring, dummy.matrix);
 
         // 8. Emission Torch & Brazier
         const tx = Math.cos(angle) * (ARENA_RADIUS - 0.15);
         const tz = Math.sin(angle) * (ARENA_RADIUS - 0.15);
-        const bowl = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.28, 0.16, 0.35, 8),
-            new THREE.MeshStandardMaterial({ color: 0x22201e, metalness: 0.85, roughness: 0.35 })
-        );
-        bowl.position.set(tx, 3.45, tz);
-        world.add(bowl);
+        dummy.position.set(tx, 3.45, tz);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        bowls.setMatrixAt(ring, dummy.matrix);
 
-        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.58, 7), new THREE.MeshBasicMaterial({ color: 0xffaa33 }));
-        flame.position.set(tx, 3.85, tz);
-        world.add(flame);
-        torchFlames.push({ mesh: flame, baseY: 3.85, phase: Math.random() * Math.PI * 2 });
+        torchFlames.push({ x: tx, z: tz, baseY: 3.85, phase: Math.random() * Math.PI * 2, index: ring });
 
         const tLight = new THREE.PointLight(0xff8c33, 1.35, 13);
         tLight.position.set(tx, 4.1, tz);
         world.add(tLight);
         torchLights.push({ light: tLight, phase: Math.random() * Math.PI * 2 });
 
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.4, 8), woodMat);
-        pole.position.set(Math.cos(angle) * (ARENA_RADIUS - 0.05), 1.9, Math.sin(angle) * (ARENA_RADIUS - 0.05));
-        world.add(pole);
-        const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.7), i < 16 ? blueBannerMat : redBannerMat);
-        banner.position.set(Math.cos(angle) * (ARENA_RADIUS - 0.32), 1.95, Math.sin(angle) * (ARENA_RADIUS - 0.32));
-        banner.rotation.y = -angle + Math.PI / 2;
-        world.add(banner);
+        dummy.position.set(Math.cos(angle) * (ARENA_RADIUS - 0.05), 1.9, Math.sin(angle) * (ARENA_RADIUS - 0.05));
+        dummy.updateMatrix();
+        poles.setMatrixAt(ring, dummy.matrix);
+        dummy.position.set(Math.cos(angle) * (ARENA_RADIUS - 0.32), 1.95, Math.sin(angle) * (ARENA_RADIUS - 0.32));
+        dummy.rotation.set(0, -angle + Math.PI / 2, 0);
+        dummy.updateMatrix();
+        if (i < 16) blueBanners.setMatrixAt(blueN++, dummy.matrix);
+        else redBanners.setMatrixAt(redN++, dummy.matrix);
+        ring++;
     }
+    const flames = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.58, 7), new THREE.MeshBasicMaterial({ color: 0xffaa33 }), ringCount);
+    torchFlames.mesh = flames;
+    world.add(pillars, bowls, poles, blueBanners, redBanners, flames);
 
     // Distant castle wall (stone) + battlements
     const wallBack = new THREE.Mesh(
@@ -181,6 +199,7 @@ export function buildArena() {
     );
     wallBack.position.y = 5;
     wallBack.receiveShadow = true;
+    wallBack.visible = false;
     world.add(wallBack);
     const merlons = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 1.6, 1.6), stonePillarMat, 28);
     for (let i = 0; i < 28; i++) {
@@ -190,6 +209,7 @@ export function buildArena() {
         dummy.updateMatrix();
         merlons.setMatrixAt(i, dummy.matrix);
     }
+    merlons.visible = false;
     world.add(merlons);
 }
 
@@ -290,6 +310,29 @@ function buildSurroundings(map, stone, wood) {
     }
 }
 
+let blockMesh = null;
+export function syncBlockMesh() {
+    if (blockMesh) {
+        scene.remove(blockMesh);
+        blockMesh.geometry.dispose();
+        blockMesh = null;
+    }
+    if (!voxelBlocks.length) return;
+    const barrel = MAPS[current]?.special?.type === 'barrels';
+    blockMesh = new THREE.InstancedMesh(
+        barrel ? new THREE.CylinderGeometry(0.3, 0.3, 0.62, 10) : new THREE.BoxGeometry(0.58, 0.58, 0.58),
+        barrel ? crateMat || new THREE.MeshStandardMaterial({ color: 0x8b5a2b }) : crateMat,
+        voxelBlocks.length
+    );
+    const dummy = new THREE.Object3D();
+    voxelBlocks.forEach((b, i) => {
+        dummy.position.copy(b.position);
+        dummy.updateMatrix();
+        blockMesh.setMatrixAt(i, dummy.matrix);
+    });
+    blockMesh.castShadow = true;
+    scene.add(blockMesh);
+}
 export function spawnVoxelBlock(x, y, z, mat) {
     const barrel = MAPS[current].special?.type === 'barrels';
     crateMat ||= new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.88, normalMap: woodTex.normalMap });
@@ -298,8 +341,11 @@ export function spawnVoxelBlock(x, y, z, mat) {
     box.castShadow = true;
     box.receiveShadow = true;
     box.userData.id = ++blockId;
+    // collision still uses the mesh, but drawing is batched below
+    box.visible = false;
     scene.add(box);
     voxelBlocks.push(box);
+    syncBlockMesh();
 }
 function clearBlocks() {
     blockId = 0; // the same ids on every device
@@ -307,6 +353,7 @@ function clearBlocks() {
         scene.remove(b);
         b.geometry.dispose();
     });
+    syncBlockMesh();
 }
 // Barrels come back every round; the arena's crates come back with them.
 export function resetBlocks() {
@@ -333,6 +380,12 @@ export function resetBlocks() {
 export function loadMap(id) {
     const next = mapId(id);
     if (next === current) return;
+    const bar = document.getElementById('map-load'),
+        fill = document.getElementById('map-load-bar');
+    if (bar) {
+        bar.classList.remove('hidden');
+        if (fill) fill.style.width = '35%';
+    }
     if (world) {
         world.traverse(o => {
             o.geometry?.dispose();
@@ -341,6 +394,7 @@ export function loadMap(id) {
         scene.remove(world);
     }
     current = next;
+    emit('map', next);
     const map = MAPS[next];
     world = new THREE.Group();
     scene.add(world);
@@ -357,6 +411,8 @@ export function loadMap(id) {
     hemiLight.intensity = map.hemi.power;
     buildArena();
     resetBlocks();
+    if (fill) fill.style.width = '100%';
+    if (bar) requestAnimationFrame(() => bar.classList.add('hidden'));
 }
 
 export function setup1() {

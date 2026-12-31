@@ -65,10 +65,13 @@ export function setup1() {
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyMat));
 
     // Lighting
-    hemiLight = new THREE.HemisphereLight(0xffe2b6, 0x403124, 0.44);
+    hemiLight = new THREE.HemisphereLight(0xffe8c8, 0x3a2a1c, 0.58);
     scene.add(hemiLight);
 
-    sunLight = new THREE.DirectionalLight(0xffe2b0, 1.12);
+    sunLight = new THREE.DirectionalLight(0xffe6bc, 1.28);
+    const fill = new THREE.DirectionalLight(0x9eb6d4, 0.28);
+    fill.position.set(-12, 10, -8);
+    scene.add(fill);
     sunLight.position.set(16, 26, 12);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
