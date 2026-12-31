@@ -1,3 +1,6 @@
+import { resetStats } from './record.js';
+import { record } from '../net/profile.js';
+import { send as sendServer } from '../net/server/client.js';
 import { stopTraining } from './training.js';
 import { COUNTDOWN } from '../combat/rules.js';
 import { sfx } from '../audio/sfx.js';
@@ -81,6 +84,7 @@ export function launch(n) {
     G.round = 1;
     G.scoreBlue = G.scoreRed = 0;
     G.scores = [0, 0, 0, 0, 0, 0];
+    resetStats();
     spawnTeams(n);
     resetRound();
     clearInput();
@@ -189,6 +193,7 @@ export function endElim() {
 }
 export function finishMatch() {
     G.phase = 'over';
+    report();
     clearInput();
     if (net.forfeit) {
         const fw = net.win;
@@ -245,6 +250,63 @@ export function finishMatch() {
     $('start-overlay').classList.add('hidden');
     $('result-overlay').classList.remove('hidden');
     $('result-overlay').classList.add('flex');
+}
+// نتيجة المباراة: تُحفظ في السجل، وأونلاين تُرسل للسيرفر ليتأكد من تطابقها
+export function report() {
+    if (G.demo || G.training || !G.stats) return;
+    const slots = net.live && net.roster ? net.roster.slots : [];
+    const side = net.live ? net.side : 0;
+    let won = null; // خانات الفائزين
+    if (isFFA()) won = typeof net.win === 'number' && net.win >= 0 ? [net.win] : [];
+    else {
+        const team = net.forfeit
+            ? net.win === 'blue'
+                ? side
+                : net.win === 'red'
+                  ? 1 - side
+                  : null
+            : G.mode === 1
+              ? G.scoreBlue > G.scoreRed
+                  ? side
+                  : G.scoreBlue < G.scoreRed
+                    ? 1 - side
+                    : null
+              : net.win === 'blue'
+                ? side
+                : net.win === 'red'
+                  ? 1 - side
+                  : null;
+        won = team === null ? [] : fighters.map((f, i) => i).filter(i => i % 2 === team);
+    }
+    const mine = net.live ? net.slot : 0;
+    const match = {
+        id: net.live ? `${net.code}-${net.match}` : 'solo-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        date: Date.now(),
+        mode: G.mode,
+        map: G.map || 'arena',
+        online: net.live,
+        difficulty: G.difficulty,
+        result: !won.length ? 'draw' : won.includes(mine) ? 'win' : 'loss',
+        duration: G.clock - G.matchStart,
+        rounds: G.round,
+        score: isFFA() ? G.scores.slice(0, fighters.length) : [G.scoreBlue, G.scoreRed],
+        forfeit: net.live && net.forfeit,
+        opponents: slots.filter((s, i) => s && i !== mine && (isFFA() || i % 2 !== mine % 2)),
+        players: fighters.map((f, i) => ({ name: f.name, team: isFFA() ? i : i % 2 })),
+        loadout: G.player.loadout,
+        stats: G.stats
+    };
+    G.stats = null;
+    record(match);
+    const serverMatch = net.room?.view?.match;
+    if (net.live && serverMatch)
+        sendServer('result', {
+            match: serverMatch,
+            winners: won.map(i => slots[i]).filter(Boolean),
+            stats: match.stats,
+            seconds: match.duration,
+            forfeit: match.forfeit
+        });
 }
 export function checkRound(dt) {
     if (G.training && G.phase === 'fight') return; // التدريب بلا وقت ولا نهاية جولة

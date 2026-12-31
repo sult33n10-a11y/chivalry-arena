@@ -52,6 +52,7 @@ export function setup1() {
         tie: 0,
         forfeit: false,
         random: false,
+        server: false,
         homeMode: 1,
         preOrder: [],
         ffaCd: 0,

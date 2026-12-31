@@ -128,7 +128,7 @@ export function setup1() {
         if (!r) {
             if (net.creating) {
                 if (now - net.joinedAt > 1800) {
-                    if (peers.some(p => p.peer !== net.me)) return retryCode();
+                    if (!net.server && peers.some(p => p.peer !== net.me)) return retryCode();
                     net.creating = false;
                     if (net.random && net.preOrder.length) claimHostRandom(net.homeMode, net.preOrder);
                     else claimHost();

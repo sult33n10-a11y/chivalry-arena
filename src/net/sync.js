@@ -1,3 +1,4 @@
+import { send as sendServer } from './server/client.js';
 import { sfx } from '../audio/sfx.js';
 import { voice } from '../audio/voice.js';
 import { fighters } from '../combat/knight.js';
@@ -9,7 +10,7 @@ import { $ } from '../core/storage.js';
 import { HEAVY } from '../data/combat.js';
 import { beginIntro, endRound, finishMatch, hideResult, launch, resetRound, startDemo, startFight } from '../match/match.js';
 import { isFFA } from '../match/state.js';
-import { AT, KINDS, PHASES, ST, net, netMsg, netPeers, num, otherPeers, peerName, send } from './common.js';
+import { AT, KINDS, PHASES, ST, allOpen, net, netMsg, netPeers, num, otherPeers, peerName, send } from './common.js';
 import { leaveRoom } from './lobby.js';
 import { ownerOf, pushRoster, syncMatch } from './room.js';
 import { dc, latency, ping } from './rtc.js';
@@ -71,7 +72,21 @@ export function hostStart() {
         netMsg('بانتظار لاعب خصم للبدء...');
         return;
     }
+    // مع السيرفر لا تمر بيانات القتال عبره: لا نبدأ قبل اتصال كل الأجهزة
+    if (net.server && !allOpen()) {
+        netMsg(
+            performance.now() - net.joinedAt > 15000
+                ? 'تعذر الاتصال بـ ' +
+                      otherPeers()
+                          .filter(p => !dc.open(p.peer))
+                          .map(p => peerName(p.peer))
+                          .join('، ')
+                : 'جارٍ الاتصال بين الأجهزة...'
+        );
+        return;
+    }
     if (r.mode === 3) r.slots = compactSlots(r.slots);
+    if (net.server) sendServer('room.start');
     r.m = Date.now();
     r.live = true;
     net.ffaCd = 0;
@@ -372,6 +387,7 @@ export function backToRoom() {
     $('start-overlay').classList.add('hidden');
     $('online').classList.remove('hidden');
     if (net.host) {
+        if (net.server) sendServer('room.end');
         net.roster.live = false;
         pushRoster();
     }

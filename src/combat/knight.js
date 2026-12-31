@@ -1,3 +1,4 @@
+import { count, countStrike } from '../match/record.js';
 import { trainingEvent } from '../match/training.js';
 import { MORPH, canMorph, morphTiming } from './rules.js';
 import { DIFF } from '../ai/ai.js';
@@ -330,6 +331,7 @@ export function setup1() {
             this.swing = ++G.swingCounter;
             this.power = this.riposte > 0 ? 1.25 : 1;
             this.fromRiposte = this.riposte > 0;
+            if (this.fromRiposte && this === G.player) count('ripostes');
             this.charged = false;
             this.armor = this.riposte > 0;
             this.counter = counter ? 0.5 : 0;
@@ -355,6 +357,7 @@ export function setup1() {
             this.windT = Math.max(next.t + 0.1, next.dur * 0.8);
             this.morphFx();
             if (this === G.player) trainingEvent('morph');
+            if (this === G.player) count('morphs');
             if (this === G.player && !G.demo) popup('تبديل', '#fde68a', this);
             return true;
         }
@@ -416,6 +419,7 @@ export function setup1() {
             this.bandages--;
             this.set('heal', BANDAGE.time);
             if (this === G.player) trainingEvent('bandage');
+            if (this === G.player) count('bandages');
             sfx.playBandage(this.pos);
             return true;
         }
@@ -490,6 +494,7 @@ export function setup1() {
                     }
                     if (this.t >= this.dur) {
                         this.set('active', a.act);
+                        if (this === G.player) countStrike(this.attack);
                         sfx.playWhoosh(a.heavy || this.charged ? 0.8 : 1.15, this.pos);
                         if (this.charged || Math.random() < 0.45) sfx.playEffort(this, this.charged);
                         if (this === G.player && !G.demo) G.blurKick = 0.7;

@@ -1,3 +1,4 @@
+import { record } from '../net/profile.js';
 // Training round (specification 4.5): eight steps against an opponent who cannot take you down.
 import { G } from '../core/shared.js';
 import { $, store } from '../core/storage.js';
@@ -61,6 +62,7 @@ export function trainingEvent(name) {
             begin(t.step + 1);
         } else {
             store.set('trained', '1');
+            record({ id: 'training', result: 'training' });
             leaveToMain();
             $('train-done').classList.remove('hidden');
         }

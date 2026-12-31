@@ -246,3 +246,8 @@ export function setup1() {
         }
     };
 }
+
+// وضع السيرفر: معرّف اللاعب هو معرّف حسابه
+export function setSelfId(id) {
+    SELF_ID = id;
+}

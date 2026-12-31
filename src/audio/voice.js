@@ -1,3 +1,4 @@
+import { iceServers } from '../net/server/room.js';
 import { $ } from '../core/storage.js';
 import { net } from '../net/common.js';
 import { dec8, utf8 } from '../net/mqtt.js';
@@ -58,7 +59,7 @@ export function setup1() {
             if (tr) tr.sender.replaceTrack(this.on && this.mic ? this.mic.getAudioTracks()[0] : null).catch(() => {});
         },
         makePc(id, sid) {
-            const pc = new RTCPeerConnection({ iceServers: [{ urls: STUN }] });
+            const pc = new RTCPeerConnection({ iceServers: iceServers || [{ urls: STUN }] });
             pc._sid = sid;
             pc._born = performance.now();
             pc._ice = [];

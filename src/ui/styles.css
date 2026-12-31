@@ -2143,3 +2143,4 @@ body.pad .combat-btn .key-hint { display: block !important; }
 button:focus { outline: 3px solid #ffe08a; outline-offset: 2px; }
 button:focus:not(:focus-visible) { outline: none; }
 body.pad button:focus { outline: 3px solid #ffe08a; }
+.ask .code { font: 900 20px monospace; color: #ffe08a; user-select: text; -webkit-user-select: text; }

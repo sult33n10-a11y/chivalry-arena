@@ -1,3 +1,8 @@
+import { ServerRoom } from './server/room.js';
+import { account, connect, enabled, ensureAccount, on, send as sendServer } from './server/client.js';
+import { flush } from './profile.js';
+import { setSelfId } from './transport.js';
+import { showRecovery } from '../ui/account.js';
 import { voice, voiceRoute } from '../audio/voice.js';
 import { $, store } from '../core/storage.js';
 import { hideResult, startDemo } from '../match/match.js';
@@ -18,6 +23,7 @@ export async function openOnline() {
     showNet();
     if (net.api) return;
     netMsg('جارٍ الاتصال...');
+    if (enabled()) return connectServer();
     try {
         await Promise.race([netTransport.connect(), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 22000))]);
     } catch (e) {
@@ -27,6 +33,25 @@ export async function openOnline() {
     netMsg('');
     showNet();
     net.api.onPeers(showOpenRooms, netFail);
+}
+// وضع السيرفر: الحساب يُنشأ عند أول اتصال، والغرف برمز من السيرفر بلا قائمة عامة
+export async function connectServer() {
+    try {
+        saveName();
+        const recovery = await ensureAccount(net.name);
+        await connect();
+        setSelfId(account.id);
+        flush();
+        if (recovery) showRecovery(recovery);
+    } catch (e) {
+        net.api = null;
+        return netMsg(e.message || 'الأونلاين غير متاح الآن');
+    }
+    net.server = true;
+    net.api = { peers: () => [], onPeers: () => {}, presence: () => Promise.resolve() };
+    netMsg('');
+    showNet();
+    showOpenRooms();
 }
 export function showOpenRooms() {
     if (!net.api) return;
@@ -97,6 +122,15 @@ export function mmTick() {
 export function mmStart(mode) {
     saveName();
     netMsg('');
+    if (net.server) {
+        mm.mode = mode;
+        mm.active = false;
+        $('net-code-area').classList.add('hidden');
+        $('net-mm-area').classList.remove('hidden');
+        $('net-mm-count').textContent = `1/${capOf(mode)}`;
+        sendServer('queue.join', { mode });
+        return;
+    }
     mm.mode = mode;
     mm.active = true;
     mm.peers = new Map();
@@ -115,6 +149,11 @@ export function mmStart(mode) {
     }, 500);
 }
 export function mmStop() {
+    if (net.server) {
+        sendServer('queue.leave');
+        $('net-mm-area').classList.add('hidden');
+        return;
+    }
     mm.active = false;
     clearInterval(mm.timer);
     mm.timer = 0;
@@ -134,8 +173,11 @@ export async function enterRoom(code, create, opts) {
     saveName();
     netMsg(create ? 'جارٍ إنشاء الغرفة...' : 'جارٍ الدخول...');
     try {
-        const room = await netTransport.join('arena-' + code);
         const o = opts || {};
+        const room = net.server
+            ? await new ServerRoom(account.id).enter(create && !o.random, o.mode || net.homeMode, code)
+            : await netTransport.join('arena-' + code);
+        if (net.server) code = room.code;
         Object.assign(net, {
             room,
             code,
@@ -203,6 +245,18 @@ export function leaveRoom(keepMsg, keepRecord) {
 }
 
 export function setup1() {
+    // أحداث المطابقة من السيرفر
+    on('queue', d => {
+        $('net-mm-count').textContent = `${Math.min(d.have, d.cap)}/${d.cap}`;
+    });
+    on('match.found', d => {
+        $('net-mm-area').classList.add('hidden');
+        if (net.room) leaveRoom(true);
+        $('start-overlay').classList.add('hidden');
+        $('online').classList.remove('hidden');
+        net.homeMode = d.mode;
+        enterRoom(d.code, d.host === account.id, { mode: d.mode, order: d.order, random: true });
+    });
     // ---------- مطابقة اللاعبين العشوائيين (بنقرة واحدة بدون رمز) ----------
     mm = { mode: 0, active: false, peers: new Map(), startT: 0, room: null, timer: 0 };
 

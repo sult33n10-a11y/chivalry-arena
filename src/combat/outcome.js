@@ -1,3 +1,4 @@
+import { countOutcome } from '../match/record.js';
 import { registerHit } from './rules.js';
 import { sfx } from '../audio/sfx.js';
 import { G } from '../core/shared.js';
@@ -52,8 +53,8 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             if (from.charged) trainingEvent('heavy');
             if (from.fromRiposte) trainingEvent('riposte');
         }
-        if (byMe && kind === 'counter') trainingEvent('counter');
     }
+    countOutcome(v, from, kind, dmg);
     if (kind === 'dodge') {
         if (us) popup('تفادي!', '#a7f3d0', v);
         return;
