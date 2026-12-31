@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-31
+- Bandaging no longer slows the knight: you heal while walking at normal speed.
+
 ## Phases 3-5 (branch phase-5-maps, published 2026-12-31)
 - Server for accounts, friends, challenges, parties, matchmaking, results and TURN (off until `SERVER_URL` is set), with its screens.
 - Mic button with five states, team-only voice in 2v2, per-player mute and volume; connection indicator and FPS option.

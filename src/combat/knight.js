@@ -633,7 +633,6 @@ export function setup1() {
             else if (st === 'active') sp = 0.35;
             else if (st === 'recover') sp = 0.55;
             else if (st === 'parry') sp = 0.5;
-            else if (st === 'heal') sp = 0.45;
             else if (st === 'stun' || st === 'hit' || st === 'dead') sp = 0;
             const slow = G.effects !== false && inStream(current, this.pos.z) ? MAPS[current].special.speed : 1;
             const fx = Math.sin(this.yaw),
