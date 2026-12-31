@@ -1968,7 +1968,7 @@ video {
         #settings button, #edit-bar button { border-radius: 12px; border: 1px solid rgba(212,175,55,.45); background: rgba(0,0,0,.4); color: #f0dcae; font-weight: 800; font-size: 15px; padding: 0 14px; cursor: pointer; }
         #settings button.gold, #edit-bar button.gold { background: #d9a53a; color: #1c1206; }
         #settings label, #edit-bar label { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; font-size: 15px; font-weight: 700; }
-        input[type=range] { width: 100%; height: 32px; accent-color: #d9a53a; }
+        input[type=range] { direction: rtl; width: 100%; height: 32px; accent-color: #d9a53a; }
         #settings .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         #edit-bar { position: fixed; z-index: 60; top: 10px; left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 20px)); border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; transition: opacity .15s; }
         #edit-bar p { margin: 0; text-align: center; font-weight: 800; color: #ffe08a; }
@@ -1977,8 +1977,17 @@ video {
         .editing #hud-top { visibility: hidden; }
         .editing #hud { background: rgba(8,6,4,.45); z-index: 58; }
         .editing #hud .combat-btn, .editing #joystick-zone { outline: 2px dashed rgba(255,224,138,.6); outline-offset: 3px; opacity: 1; cursor: grab; }
+        #edit-bar #edit-warn { color: #fca5a5; font-size: 13px; }
+        #edit-bar #edit-warn.hidden { display: none; }
+        #edit-bar button:disabled { opacity: .45; cursor: default; }
+        .editing .clash { outline: 3px solid #ff4d3d !important; box-shadow: 0 0 18px #ff4d3d; }
         .editing .picked { outline: 3px solid #ffe08a !important; }
+        #gl-error { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: rgba(8,6,4,.95); font-size: 17px; font-weight: 800; color: #ffe9b0; }
+        #gl-error.hidden { display: none; }
+        #gl-error p { margin: 0; max-width: 420px; }
+        #gl-reload { min-height: 46px; padding: 0 22px; border-radius: 12px; border: 0; background: #d9a53a; color: #1c1206; font-weight: 800; font-size: 15px; cursor: pointer; }
         /* أونلاين */
+        #start-overlay #menu-live-note { margin: 0 0 8px; font-weight: 800; color: #ffd27a; }
         #btn-online { min-height: 50px; font-size: 17px; color: #fff; background: #1c4fc4; border: 1px solid #8db4ff; }
         /* أزرار القائمة الجديدة + صوت + تأكيد المغادرة */
         #btn-fullscreen, #btn-quit-match { display: block; width: 100%; min-height: 46px; margin-bottom: 12px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; }
@@ -2008,6 +2017,8 @@ video {
         #online h3 { font-size: 15px; font-weight: 800; color: #ffe08a; margin: 0; }
         #online p { margin: 0; font-size: 14px; color: #e8d7b0; text-align: center; }
         #online p:empty { display: none; }
+        #online #net-mm-count { font-size: 44px; font-weight: 900; color: #ffe08a; line-height: 1.1; }
+        #net-none button { margin-inline-start: 8px; }
         #net-msg { font-weight: 700; color: #ffd27a !important; }
         #online label { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; font-weight: 700; }
         #online input { min-height: 46px; width: 100%; border-radius: 12px; border: 1px solid rgba(212,175,55,.5); background: #14100b; color: #fff3d6; padding: 0 14px; font: 700 16px Tajawal, sans-serif; user-select: text; -webkit-user-select: text; }
@@ -2106,6 +2117,10 @@ video {
     </style>
 </head>
 <body>
+    <div id="gl-error" class="hidden" role="alert">
+        <p id="gl-error-text"></p>
+        <button id="gl-reload" onclick="location.reload()">إعادة تحميل الصفحة</button>
+    </div>
     <!-- 3D Game Canvas -->
     <canvas id="game-canvas"></canvas>
 
@@ -2132,7 +2147,7 @@ video {
         <div class="relative w-11 h-11 flex items-center justify-center">
             <div class="absolute inset-0 rounded-full border-2 border-amber-400/90 shadow-[0_0_12px_rgba(251,191,36,0.8)] animate-pulse"></div>
             <div class="w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_6px_#fde047]"></div>
-            <div class="absolute -top-5 whitespace-nowrap text-[10px] font-bold text-amber-200 bg-black/70 px-1.5 py-0.5 rounded border border-amber-500/40" id="lock-enemy-label">فارس أحمر</div>
+            <div class="absolute -top-5 whitespace-nowrap text-[10px] font-bold text-amber-200 bg-black/70 px-1.5 py-0.5 rounded border border-amber-500/40" id="lock-enemy-label">فارس آلي</div>
         </div>
     </div>
 
@@ -2206,7 +2221,7 @@ video {
                     </div>
                     <div class="flex-1 min-w-0 text-right">
                         <div class="flex justify-between items-center text-[10px] sm:text-xs font-bold mb-0.5 flex-row-reverse">
-                            <span id="n-e1" class="text-red-200 truncate">فارس أحمر 1</span>
+                            <span id="n-e1" class="text-red-200 truncate">فارس آلي</span>
                             <span id="e1-hp-text" class="text-amber-200 tabular-nums">100</span>
                         </div>
                         <div class="bar-bg h-2.5 sm:h-3 mb-1">
@@ -2224,7 +2239,7 @@ video {
                     </div>
                     <div class="flex-1 min-w-0 text-right">
                         <div class="flex justify-between items-center text-[10px] font-bold mb-0.5 flex-row-reverse">
-                            <span id="n-e2" class="text-red-300 truncate">فارس أحمر 2</span>
+                            <span id="n-e2" class="text-red-300 truncate">فارس آلي</span>
                             <span id="e2-hp-text" class="text-amber-100/80 tabular-nums">100</span>
                         </div>
                         <div class="bar-bg h-2">
@@ -2265,7 +2280,7 @@ video {
             <!-- RIGHT SIDE: Tactical Combat Buttons Cluster -->
             <div class="grid grid-cols-2 gap-2 sm:gap-2.5 items-center justify-items-center" style="width: auto;">
                 <button id="btn-overhead" class="combat-btn w-[58px] h-[58px] sm:w-[68px] sm:h-[68px]">
-                    <span class="key-hint">Q/1</span>
+                    <span class="key-hint">Q</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-200">
                         <path d="M12 3v14"/><path d="M7 12l5 5 5-5"/><path d="M5 20h14"/>
                     </svg>
@@ -2278,14 +2293,14 @@ video {
                 </button>
 
                 <button id="btn-side-slash" class="combat-btn w-[62px] h-[62px] sm:w-[72px] sm:h-[72px]" style="border-color: rgba(254, 215, 170, 0.9);">
-                    <span class="key-hint">E/R</span>
+                    <span class="key-hint">E</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-100">
                         <path d="M3 12h18"/><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>
                     </svg>
                     <span class="text-[8px] sm:text-[9px] font-extrabold leading-none mt-0.5">ضربة جانبية</span>
                 </button>
                 <button id="btn-thrust" class="combat-btn w-[62px] h-[62px] sm:w-[72px] sm:h-[72px]" style="border-color: rgba(253, 224, 71, 0.9);">
-                    <span class="key-hint">F/4</span>
+                    <span class="key-hint">F</span>
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-300">
                         <path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>
                     </svg>
@@ -2293,7 +2308,7 @@ video {
                 </button>
 
                 <button id="btn-parry" class="combat-btn parry-btn w-[60px] h-[60px] sm:w-[70px] sm:h-[70px]">
-                    <span class="key-hint">C / كليك يمين</span>
+                    <span class="key-hint">C</span>
                     <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200">
                         <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
                     </svg>
@@ -2326,16 +2341,10 @@ video {
             </p>
 
             <button id="btn-resume" class="hidden w-full mb-3 py-3 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 cursor-pointer">متابعة المباراة</button>
+            <p id="menu-live-note" class="hidden">المباراة مستمرة أثناء فتح القائمة</p>
             <button id="btn-quit-match" class="hidden">مغادرة المباراة والعودة للقائمة الرئيسية</button>
-            <button id="btn-menu-settings" class="w-full mb-3 rounded-xl font-bold text-amber-200 border border-amber-400/50 bg-stone-900/80 cursor-pointer">الإعدادات وأماكن الأزرار</button>
-            <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
-            <button id="btn-fullscreen">ملء الشاشة ⛶</button>
-            <!-- Difficulty -->
-            <div class="diff-row" role="group" aria-label="الصعوبة">
-                <button data-diff="easy">سهل</button><button data-diff="normal">متوسط</button><button data-diff="hard">صعب</button>
-            </div>
             <!-- Mode Selector: ضد الفارس الآلي (1 ضد 1 فقط) -->
-            <div class="grid grid-cols-1 gap-2 sm:gap-3 mb-4">
+            <div class="grid grid-cols-1 gap-2 sm:gap-3 mb-3">
                 <button id="select-1v1" class="group rounded-2xl p-4 border-2 border-amber-400/80 bg-gradient-to-b from-amber-900/50 to-stone-950/80 hover:from-amber-800/60 transition cursor-pointer shadow-lg">
                     <div class="text-2xl mb-1">🛡️⚔️</div>
                     <div class="text-lg font-black text-amber-200 group-hover:text-white">1 ضد 1 ضد الفارس الآلي</div>
@@ -2343,13 +2352,22 @@ video {
                 </button>
             </div>
 
+            <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
+            <!-- Difficulty -->
+            <div class="diff-row" role="group" aria-label="الصعوبة">
+                <button data-diff="easy">سهل</button><button data-diff="normal">متوسط</button><button data-diff="hard">صعب</button>
+            </div>
+            <button id="btn-menu-settings" class="w-full mb-3 rounded-xl font-bold text-amber-200 border border-amber-400/50 bg-stone-900/80 cursor-pointer">الإعدادات وأماكن الأزرار</button>
+            <button id="btn-fullscreen">ملء الشاشة ⛶</button>
             <div class="text-[11px] sm:text-xs text-amber-100/65 bg-black/40 rounded-xl p-3 border border-amber-500/20 leading-relaxed">
                 <strong class="text-amber-300">التحكم:</strong> اللمس على الشاشة أو الكيبورد:
                 <span class="mx-1">WASD</span> حركة •
                 <span class="mx-1">Tab</span> تبديل التركيز •
                 <span class="mx-1">Shift</span> تفادي •
                 <span class="mx-1">H</span> ضمادة •
-                <span class="mx-1">Q/E/R/F</span> هجمات •
+                <span class="mx-1">Q</span> ضربة فوق •
+                <span class="mx-1">E</span> ضربة جانبية •
+                <span class="mx-1">F</span> طعن •
                 <span class="mx-1">C</span> صد
                 <div class="mt-1.5"><strong class="text-amber-300">أسرار الحلبة:</strong> الصد قبل الإصابة مباشرة يفتح ضربة مرتدة سريعة. زر الصد أثناء تجهيز ضربتك يلغيها خداعاً. أبقِ زر الضربة مضغوطاً لضربة ثقيلة. ومن وضع الصد، اضرب بنفس نوع ضربة خصمك لهجوم مضاد.</div>
             </div>
@@ -2361,7 +2379,7 @@ video {
         <div class="medieval-panel">
             <h2 class="gold-text">الإعدادات</h2>
             <button id="btn-edit" class="gold">تغيير أماكن الأزرار وأحجامها</button>
-            <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="40"></label>
+            <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="70"></label>
             <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="100"></label>
             <div class="two"><button id="btn-mute">الصوت: يعمل</button><button id="btn-quality">الجودة: فائقة</button></div>
             <button id="settings-close">رجوع</button>
@@ -2374,18 +2392,18 @@ video {
             <p id="net-msg" role="status"></p>
             <div id="net-home">
                 <label>اسمك<input id="net-name" maxlength="14" autocomplete="off" placeholder="فارس"></label>
-                <div class="diff-row"><button data-homemode="1" aria-pressed="true">1 ضد 1</button><button data-homemode="2" aria-pressed="false">2 ضد 2</button><button data-homemode="3" aria-pressed="false">حر للجميع</button></div>
+                <div class="diff-row"><button data-homemode="1" aria-pressed="true">1 ضد 1</button><button data-homemode="2" aria-pressed="false">2 ضد 2</button><button data-homemode="3" aria-pressed="false">حر للجميع (حتى 6 فرسان)<small style="display:block">آخر فارس واقف يفوز</small></button></div>
                 <div class="two"><button id="net-code-btn" class="gold">غرفة برمز</button><button id="net-random-btn" class="gold">لاعبين عشوائيين</button></div>
                 <div id="net-code-area" class="hidden">
                     <button id="net-create" class="gold">إنشاء غرفة</button>
                     <div class="join"><input id="net-code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button id="net-join">دخول</button></div>
                     <h3>غرف مفتوحة الآن</h3>
                     <div id="net-rooms"></div>
-                    <p id="net-none">لا توجد غرف بعد. أنشئ غرفة وستظهر لأصدقائك هنا.</p>
+                    <p id="net-none">لا توجد غرف الآن. <button id="net-none-create" class="gold">أنشئ غرفة</button></p>
                 </div>
                 <div id="net-mm-area" class="hidden">
                     <p id="net-mm-msg">جارٍ البحث عن لاعبين...</p>
-                    <p id="net-mm-count">اللاعبون: 1/2</p>
+                    <p id="net-mm-count" dir="ltr">1/2</p>
                     <button id="net-mm-cancel">إلغاء</button>
                 </div>
             </div>
@@ -2402,6 +2420,7 @@ video {
     <!-- LAYOUT EDITOR -->
     <div id="edit-bar" class="hidden medieval-panel">
         <p>اسحب أي زر إلى المكان الذي يريحك</p>
+        <p id="edit-warn" class="hidden" role="alert">الأزرار متداخلة أو فوق منطقة ممنوعة. حرّك المحدد بالأحمر قبل الحفظ.</p>
         <label>حجم الزر المحدد<input id="edit-size" type="range" min="60" max="170" value="100" disabled></label>
         <div><button id="edit-save" class="gold">حفظ</button><button id="edit-cancel">إلغاء</button><button id="edit-reset">الافتراضي</button></div>
     </div>
@@ -2443,7 +2462,10 @@ video {
         // 2. THREE.JS SCENE, LIGHTING & MEDIEVAL ARENA (27 FEATURES)
         // ============================================================
         const canvas = document.getElementById('game-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        const glMessage = text => { document.getElementById('gl-error-text').textContent = text; document.getElementById('gl-error').classList.remove('hidden'); };
+        let renderer;
+        try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+        catch (e) { glMessage('تعذر تشغيل الرسومات ثلاثية الأبعاد (WebGL). حدّث المتصفح أو فعّل تسريع الرسومات أو جرّب متصفحاً آخر.'); return; }
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         // 17. Soft Shadows (PCFSoftShadowMap)
         renderer.shadowMap.enabled = true;
@@ -3860,17 +3882,17 @@ video {
         // خانات المباراة: 0 و2 فريق، 1 و3 الفريق الآخر؛ فريقك يظهر عندك أزرق دائماً
         function spawnTeams(n) {
             fighters.splice(0).forEach(f => f.dispose());
-            const count = n === 3 ? (net.live && net.roster ? Math.max(2, net.roster.slots.filter(s => s).length) : FFA_N) : n * 2;
+            const count = n === 3 ? (net.live && net.roster ? Math.max(2, net.roster.slots.reduce((top, s, i) => s ? i + 1 : top, 0)) : FFA_N) : n * 2;
             const side = net.live ? net.side : 0, me = Math.min(net.live ? net.slot : 0, count - 1);
             for (let i = 0; i < count; i++) {
                 let team, name;
                 if (n === 3) {
                     team = i === me ? 'blue' : 'p' + (i + 1);
-                    name = i === me ? 'أنت' : 'فارس ' + (i + 1);
+                    name = i === me ? 'أنت' : net.live ? 'فارس' : 'فارس آلي';
                 } else {
                     const blue = i % 2 === side, second = blue ? i !== me : i > 1;
                     team = blue ? 'blue' : 'red';
-                    name = blue ? (second ? 'الحليف الأزرق' : 'أنت') : second ? 'فارس أحمر 2' : 'فارس أحمر 1';
+                    name = i === me ? 'أنت' : net.live ? 'فارس' : 'فارس آلي';
                 }
                 const f = new Knight(team, i === me ? 0 : 1, name);
                 f.id = i; f.bot = demo || i !== me; fighters.push(f);
@@ -3923,7 +3945,7 @@ video {
             if (editing || !$('settings').classList.contains('hidden')) return;
             const running = !demo && phase !== 'over'; paused = running && !net.live; clearInput(); if (!net.live) sfx.setLive(false);
             $('btn-resume').classList.toggle('hidden', !running); $('btn-resume').textContent = net.live ? 'العودة للمباراة الجارية' : 'متابعة المباراة';
-            $('btn-quit-match').classList.toggle('hidden', !running); $('start-overlay').classList.remove('hidden');
+            $('btn-quit-match').classList.toggle('hidden', !running); $('menu-live-note').classList.toggle('hidden', !(running && net.live)); $('start-overlay').classList.remove('hidden');
         }
 
         function startFight() { phase = 'fight'; banner('قاتل!'); sfx.playParryClang(true); sfx.cheer(); }
@@ -3957,14 +3979,20 @@ video {
                 const fw = net.win;
                 const draw = isFFA() ? (fw == null || fw < 0) : (fw === 'draw');
                 const meWon = isFFA() ? (fw === net.slot) : (fw === 'blue');
+                const champ = isFFA() && !draw ? fighters[fw] : null;
                 $('result-icon').textContent = draw ? '⚔️' : meWon ? '🏆' : '💀';
-                $('result-title').textContent = draw ? 'انتهت المباراة' : meWon ? 'انتصار!' : 'انسحاب الخصم';
-                $('result-subtitle').textContent = draw ? 'غادر اللاعبون المباراة.' : meWon ? 'انسحب خصمك — حُسمت المباراة لصالحك.' : 'انسحب خصمك وانتهت المباراة.';
+                $('result-title').textContent = draw ? 'تعادل' : meWon ? 'انتصار!' : 'هزيمة';
+                $('result-subtitle').textContent = draw ? 'غادر اللاعبون المباراة.' : meWon ? 'انسحب خصمك — حُسمت المباراة لصالحك.' : champ ? 'غادر المنافسون وفاز ' + champ.name + '.' : 'انتهت المباراة وفاز الفريق الآخر.';
                 $('btn-rematch').textContent = 'العودة للقائمة الرئيسية'; $('btn-back-menu').textContent = 'العودة للقائمة الرئيسية';
                 $('start-overlay').classList.add('hidden'); $('result-overlay').classList.remove('hidden'); $('result-overlay').classList.add('flex');
                 return;
             }
-            if (mode === 1) {
+            // تعادل: حالة ثالثة بأيقونة محايدة
+            const tied = mode !== 1 && (isFFA() ? !(net.win >= 0) && (!net.tie || !!(net.tie & 1 << net.slot)) : net.win === 'draw');
+            if (tied) {
+                $('result-icon').textContent = '⚔️'; $('result-title').textContent = 'تعادل';
+                $('result-subtitle').textContent = isFFA() ? (net.tie ? 'انتهى الوقت وتساوت أعلى الصحة.' : 'سقط الجميع.') : 'تعادل الفريقان.';
+            } else if (mode === 1) {
                 const w = scoreBlue > scoreRed;
                 $('result-icon').textContent = w ? '🏆' : '💀'; $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
                 $('result-subtitle').textContent = w ? `حسمت المباراة ${scoreBlue} - ${scoreRed}.` : `النتيجة ${scoreBlue} - ${scoreRed}. راقب احمرار سيف الخصم واصدد قبل نزوله مباشرة.`;
@@ -3972,11 +4000,11 @@ video {
                 const winner = (typeof net.win === 'number' && net.win >= 0) ? fighters[net.win] : null;
                 const meWon = winner === player;
                 $('result-icon').textContent = meWon ? '🏆' : '💀'; $('result-title').textContent = meWon ? 'انتصار!' : 'هزيمة';
-                $('result-subtitle').textContent = winner ? (meWon ? 'أنت آخر من بقي حياً!' : 'فاز ' + winner.name + ' — آخر من بقي حياً.') : 'تعادل — سقط الجميع.';
+                $('result-subtitle').textContent = winner ? (meWon ? 'أنت آخر من بقي حياً!' : 'فاز ' + winner.name + ' — آخر من بقي حياً.') : 'تعادل في أعلى الصحة بين منافسيك.';
             } else {
                 const w = net.win === 'blue';
                 $('result-icon').textContent = w ? '🏆' : '💀'; $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
-                $('result-subtitle').textContent = net.win === 'draw' ? 'تعادل — سقط الفريقان.' : (w ? 'فريقك آخر من بقي!' : 'فاز الفريق الأحمر.');
+                $('result-subtitle').textContent = w ? 'فريقك آخر من بقي!' : 'فاز الفريق الأحمر.';
             }
             $('btn-rematch').textContent = net.live ? 'العودة إلى الغرفة' : 'جولة جديدة ⚔️'; $('btn-back-menu').textContent = net.live ? 'مغادرة الغرفة' : 'القائمة الرئيسية';
             $('start-overlay').classList.add('hidden'); $('result-overlay').classList.remove('hidden'); $('result-overlay').classList.add('flex');
@@ -3989,8 +4017,12 @@ video {
                     const alive = fighters.filter(f => f.alive);
                     if (demo) { if (alive.length <= 1) { phase = 'end'; phaseT = 2.5; } return; }
                     timer -= dt;
-                    if (alive.length <= 1) { net.win = alive.length === 1 ? alive[0].id : -1; endElim(); return; }
-                    if (timer <= 0) { const b = alive.reduce((a, c) => c.hp > a.hp ? c : a); net.win = b.id; endElim(); return; }
+                    if (alive.length <= 1) { net.win = alive.length === 1 ? alive[0].id : -1; net.tie = 0; endElim(); return; }
+                    if (timer <= 0) {
+                        const top = Math.max(...alive.map(f => Math.round(f.hp))), best = alive.filter(f => Math.round(f.hp) === top);
+                        net.win = best.length === 1 ? best[0].id : -1; net.tie = best.length === 1 ? 0 : best.reduce((m, f) => m | 1 << f.id, 0);
+                        endElim(); return;
+                    }
                     return;
                 }
                 const alive = t => fighters.filter(f => f.team === t && f.alive), b = alive('blue'), r = alive('red');
@@ -4049,7 +4081,12 @@ video {
             player.target = list[(list.indexOf(player.target) + 1) % list.length];
         }
         const swing = t => { player.holding = t; player.strike(t); };
-        const release = a => { if (!player) return; if (a === 'parry') ACTIONS.parryUp(); else if (player.holding === a) player.holding = null; };
+        const release = a => {
+            if (!player) return; if (a === 'parry') return ACTIONS.parryUp();
+            // زر «side» يخزن اتجاه الضربة (يمين/يسار) في holding وليس اسم الزر
+            const h = player.holding;
+            if (a === 'side' ? h === 'right' || h === 'left' : h === a) player.holding = null;
+        };
         let lastSlash = 'right';
         const chooseSlash = () => {
             const k = input.keys;
@@ -4163,7 +4200,9 @@ video {
             if ($('hud').classList.contains('hidden')) return;
             CONTROLS.forEach(el => { el.style.translate = 'none'; el.style.scale = 'none'; });
             const base = CONTROLS.map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; });
-            const belowTop = Math.max(0, $('hud-top').getBoundingClientRect().bottom);
+            // أسفل عمود الخصوم بأكبر حالاته (خصمان) حتى لا تغطي الضمادة أشرطتهم في 2 ضد 2
+            const second = $('enemy2-hud'), was = second.classList.contains('hidden'); second.classList.remove('hidden');
+            const belowTop = Math.max(0, second.parentElement.getBoundingClientRect().bottom); second.classList.toggle('hidden', was);
             const heightScale = clamp(innerHeight / 440, 0.7, 1);
             CONTROLS.forEach((el, i) => {
                 const q = layout[el.id]; if (!q) return;
@@ -4172,6 +4211,32 @@ video {
                 if (el.id === 'btn-bandage') { const minY = (belowTop + 8 + h) / innerHeight; if (y < minY) y = minY; }
                 el.style.translate = `${clamp(x * innerWidth, h, innerWidth - h) - bx}px ${clamp(y * innerHeight, h, innerHeight - h) - by}px`; el.style.scale = s;
             });
+            if (editing) checkLayout();
+        }
+        // مناطق لا يُحفظ فوقها زر: أشرطة الصحة واللياقة (كل الأنماط)، المايك، ووسط الشاشة حيث يظهر سهم الخطر
+        const DANGER = { x0: 0.30, x1: 0.70, y0: 0.25, y1: 0.66 };
+        function forbiddenRects() {
+            const hidden = ['ally-hud', 'enemy2-hud', 'voice-bar'].map($).filter(el => el.classList.contains('hidden'));
+            hidden.forEach(el => el.classList.remove('hidden'));
+            const rects = [...document.querySelectorAll('#hud-top .bar-bg'), $('voice-toggle')].map(el => [el.id === 'voice-toggle' ? 'mic' : 'bars', el.closest('.medieval-panel.flex') || el]).map(([n, el]) => [n, el.getBoundingClientRect()]);
+            hidden.forEach(el => el.classList.add('hidden'));
+            rects.push(['danger', { left: DANGER.x0 * innerWidth, right: DANGER.x1 * innerWidth, top: DANGER.y0 * innerHeight, bottom: DANGER.y1 * innerHeight }]);
+            return rects;
+        }
+        const circleOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
+        function layoutProblems() {
+            const list = CONTROLS.map(el => [el.id, circleOf(el)]), rects = forbiddenRects(), out = [];
+            list.forEach(([id, c], i) => {
+                for (const [other, d] of list.slice(i + 1)) if (Math.hypot(c.x - d.x, c.y - d.y) < c.r + d.r - 1) out.push([id, other]);
+                const hit = rects.find(([, q]) => Math.hypot(c.x - clamp(c.x, q.left, q.right), c.y - clamp(c.y, q.top, q.bottom)) < c.r - 1);
+                if (hit) out.push([id, hit[0]]);
+            });
+            return out;
+        }
+        function checkLayout() {
+            const bad = editing ? layoutProblems() : [], ids = new Set(bad.flat());
+            CONTROLS.forEach(el => el.classList.toggle('clash', ids.has(el.id)));
+            $('edit-save').disabled = bad.length > 0; $('edit-warn').classList.toggle('hidden', !bad.length);
         }
         function currentSpot(el) {
             const r = el.getBoundingClientRect(), q = layout[el.id];
@@ -4188,8 +4253,9 @@ video {
             loadLayout(); applyLayout(); backup = JSON.stringify(layout); pick(null);
         }
         function endEdit(save) {
+            if (save && layoutProblems().length) return;
             if (!save) layout = JSON.parse(backup); else store.set(layoutKey(), JSON.stringify(layout));
-            applyLayout(); pick(null); drag = null; editing = false; document.body.classList.remove('editing', 'dragging'); $('edit-bar').classList.add('hidden');
+            applyLayout(); pick(null); drag = null; editing = false; checkLayout(); document.body.classList.remove('editing', 'dragging'); $('edit-bar').classList.add('hidden');
             if (demo) $('hud').classList.add('hidden');
             openSettings(reopen);
         }
@@ -4218,7 +4284,7 @@ video {
         $('settings-close').addEventListener('click', closeSettings);
         $('btn-edit').addEventListener('click', startEdit);
         const setOpacity = v => { document.documentElement.style.setProperty('--ctl', v / 100); };
-        $('opacity').value = store.get('opacity2', '40'); setOpacity($('opacity').value);
+        $('opacity').value = store.get('opacity2', '70'); setOpacity($('opacity').value);
         $('opacity').addEventListener('input', e => { setOpacity(e.target.value); store.set('opacity2', e.target.value); });
         loadLayout();
 
@@ -4254,6 +4320,14 @@ video {
             if (editing && drag) drag = null; loadLayout(); applyLayout(); if (editing) { backup = JSON.stringify(layout); pick(null); }
         }
         addEventListener('resize', resize);
+        // فقدان سياق الرسومات: نطلب استعادته، وإن لم يعد خلال ثوانٍ نطلب إعادة التحميل
+        let glTimer = 0;
+        canvas.addEventListener('webglcontextlost', e => {
+            e.preventDefault(); if (!demo && !paused && phase !== 'over') openMenu();
+            glMessage('انقطع عرض الرسومات. جارٍ استعادته...');
+            clearTimeout(glTimer); glTimer = setTimeout(() => glMessage('تعذرت استعادة الرسومات. أعد تحميل الصفحة.'), 5000);
+        });
+        canvas.addEventListener('webglcontextrestored', () => { clearTimeout(glTimer); $('gl-error').classList.add('hidden'); });
 
         // ============================================================
         // 10. الكاميرا والمؤشرات
@@ -4289,7 +4363,7 @@ video {
                 ret.style.left = (tmpV.x * 0.5 + 0.5) * innerWidth + 'px'; ret.style.top = (-tmpV.y * 0.5 + 0.5) * innerHeight + 'px';
                 put('lock-enemy-label', T.name); ret.classList.toggle('danger', T.st === 'windup');
             }
-            const foe = fight && fighters.find(f => f.team === 'red' && f !== T && f.target === player && (f.st === 'windup' || f.st === 'active') && f.pos.distanceTo(player.pos) < 3.8);
+            const foe = fight && fighters.find(f => f.team !== player.team && f !== T && f.target === player && (f.st === 'windup' || f.st === 'active') && f.pos.distanceTo(player.pos) < 3.8);
             th.classList.toggle('hidden', !foe);
             if (foe) {
                 const rel = angDiff(camYaw, Math.atan2(foe.pos.x - player.pos.x, foe.pos.z - player.pos.z));
@@ -4358,11 +4432,13 @@ video {
         const cleanName = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14);
         const net = {
             api: null, room: null, code: '', me: '', name: cleanName(store.get('name', '')), roster: null, live: false, side: 0, slot: -1, joinedAt: 0,
-            seen: {}, evOut: [], evId: 0, evIn: {}, haOut: [], haId: 0, haIn: {}, haOff: {}, dcEv: 0, dcHa: 0, kSig: '', tick: 0, sendT: 0, rs: 0, match: 0, unsub: [], want: null, win: null, forfeit: false,
+            seen: {}, evOut: [], evId: 0, evIn: {}, haOut: [], haId: 0, haIn: {}, haOff: {}, dcEv: 0, dcHa: 0, kSig: '', tick: 0, sendT: 0, rs: 0, match: 0, unsub: [], want: null, win: null, tie: 0, forfeit: false,
             random: false, homeMode: 1, preOrder: [], ffaCd: 0, ffaCdT: 0, ffaN: 0, creating: false,
             get host() { return !!this.roster && this.roster.h === this.me; }
         };
         const netPeers = () => net.room ? net.room.peers().filter(p => p.kind === 'viewer') : [];
+        const otherPeers = () => netPeers().filter(p => p.peer !== net.me); // بدون اللاعب نفسه: لا قناة له
+        const allOpen = () => otherPeers().every(p => dc.open(p.peer));
         const peerById = id => netPeers().find(p => p.peer === id);
         const peerName = id => { const p = peerById(id); return (p && cleanName(p.presence.name)) || 'فارس'; };
         const send = o => { if (net.room) net.room.presence(o).catch(() => {}); };
@@ -4525,7 +4601,7 @@ video {
                     let changed = false;
                     for (const [id, p] of [...this.peerMap]) if (now - p.seen > 3500) { this.peerMap.delete(id); changed = true; }
                     if (changed) this.emit([], [], [...this.peerMap.keys()]);
-                    if (this.dirty || now - this.last > 700) { this.dirty = false; this.publish(); }
+                    if (this.dirty || now - this.last > (net.live && allOpen() ? 1500 : 700)) { this.dirty = false; this.publish(); }
                 }, 50));
             }
             onPeerMessage(id, payload) {
@@ -4588,6 +4664,7 @@ video {
                 if (m.p !== undefined) { dc.sendEv(id, { o: m.p }); return; }
                 if (m.o !== undefined) { ping.onPong(id, m.o); return; }
                 if (Array.isArray(m.k)) for (const a of m.k.slice(0, 1)) latency.push(id, applyKnight, [id, a]);
+                if (m.g && net.roster) readRound({ peer: id, presence: { g: m.g } });
                 if (Array.isArray(m.e)) readEventsList(id, m.e, net.rs);
                 if (Array.isArray(m.h)) readAttemptsList(id, m.h, net.rs);
             }
@@ -4777,7 +4854,7 @@ video {
             const now = performance.now();
             const list = net.api.peers().map(p => p.presence.open).filter(o => o && /^\d{4}$/.test(o.code) && o.code !== net.code && o.mode === net.homeMode && now - (o.t || now) < 6000);
             box.replaceChildren(...list.slice(0, 8).map(o => {
-                const cap = o.mode === 3 ? 5 : o.mode === 1 ? 2 : 4, n = Math.round(num(o.n, 1, cap, 1));
+                const cap = capOf(o.mode), n = Math.round(num(o.n, 1, cap, 1));
                 const b = document.createElement('button');
                 b.textContent = `غرفة ${cleanName(o.name) || 'فارس'} · ${n}/${cap}${o.live ? ' · تلعب الآن' : ''}`;
                 b.disabled = n >= cap || o.live;
@@ -4801,7 +4878,7 @@ video {
         function mmDraw() {
             if (!mm.active) return;
             const cap = capOf(mm.mode), n = Math.min(mm.peers.size + 1, cap);
-            $('net-mm-count').textContent = `اللاعبون: ${n}/${cap}`;
+            $('net-mm-count').textContent = `${n}/${cap}`;
             $('net-mm-msg').textContent = mm.mode === 3 && n >= 2 ? 'اكتمل حد البدء. تبدأ قريباً...' : 'جارٍ البحث عن لاعبين...';
         }
         function mmTick() {
@@ -4816,7 +4893,7 @@ video {
             if (!settled) return;
             const need = mm.mode === 3 ? 2 : cap;
             if (group.length < need) return;
-            mm.active = false; clearInterval(mm.timer); mm.timer = 0; mm.room = String(1000 + Math.floor(Math.random() * 9000));
+            mm.active = false; clearInterval(mm.timer); mm.timer = 0; mm.room = newCode();
             $('net-mm-area').classList.add('hidden');
             enterRoom(mm.room, true, { mode: mm.mode, order: group.map(g => g.peer), random: true });
         }
@@ -4835,6 +4912,12 @@ video {
         }
 
         let entering = false;
+        // رمز غير مستخدم في قائمة الغرف المعلنة؛ الغرف غير المعلنة تُكتشف بعد الدخول (retryCode)
+        const newCode = () => { let c; do c = String(1000 + Math.floor(Math.random() * 9000)); while (netTransport.openRooms.has(c)); return c; };
+        function retryCode() {
+            const opts = { mode: net.homeMode, random: net.random, order: net.preOrder };
+            leaveRoom(true, true); enterRoom(newCode(), true, opts);
+        }
         async function enterRoom(code, create, opts) {
             if (entering || !net.api) return; entering = true; saveName(); netMsg(create ? 'جارٍ إنشاء الغرفة...' : 'جارٍ الدخول...');
             try {
@@ -4847,7 +4930,7 @@ video {
             } catch (e) { netFail(e); }
             entering = false;
         }
-        function leaveRoom(keepMsg) {
+        function leaveRoom(keepMsg, keepRecord) {
             const room = net.room; if (!room) return;
             net.unsub.forEach(f => f());
             const was = net.live;
@@ -4855,7 +4938,7 @@ video {
             ping.stop();
             const lc = net.code;
             if (net.random && netTransport.client && netTransport.client.ok) netTransport.client.publish('cva1/mm/' + (net.roster ? net.roster.mode : net.homeMode) + '/room/' + SELF_ID, new Uint8Array(0));
-            net.room = null; net.roster = null; room.leave().catch(() => {}); if (!net.random) netTransport.clearOpen(lc);
+            net.room = null; net.roster = null; room.leave().catch(() => {}); if (!net.random && !keepRecord) netTransport.clearOpen(lc); // عند تصادم الرمز لا نمسح إعلان غرفة غيرنا
             net.random = false; net.ffaCd = 0;
             net.live = false; if (!keepMsg) netMsg('');
             if (was) { hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden'); }
@@ -4868,7 +4951,7 @@ video {
             for (const p of [...ch.joined, ...ch.updated]) if (p.kind === 'viewer') {
                 net.seen[p.peer] = now; if (p.presence && p.presence.bye) net.seen[p.peer] = -1e12;
                 if (p.sameTab) continue;
-                readRoster(p); if (net.live) { readRound(p); readKnights(p); readEvents(p); readAttempts(p); }
+                readRoster(p); if (net.live) { if (!dc.open(p.peer)) readRound(p); readKnights(p); readEvents(p); readAttempts(p); }
             }
             showNet();
         }
@@ -4878,6 +4961,7 @@ video {
             if (!r || r.h !== p.peer || !Array.isArray(r.slots) || !Array.isArray(r.order)) return;
             const cur = net.roster; if (!cur) netMsg('');
             if (cur && cur.h !== r.h && (r.t < cur.t || r.t === cur.t && r.h > cur.h)) return;
+            if (net.creating && r.h !== net.me) return retryCode(); // الرمز مستخدم
             net.creating = false;
             net.roster = { t: num(r.t, 0, 1e6), h: r.h, order: r.order.slice(0, 6).map(String), mode: r.mode === 1 ? 1 : r.mode === 3 ? 3 : 2, diff: DIFF[r.diff] ? r.diff : 'normal', slots: [0, 1, 2, 3, 4, 5].map(i => typeof r.slots[i] === 'string' ? r.slots[i] : null), m: num(r.m, 0, 1e15), live: !!r.live };
             syncMatch();
@@ -4900,7 +4984,7 @@ video {
         }
         function claimHost(gone) {
             const r = net.roster || { t: 0, order: [net.me], mode: net.homeMode, diff: difficulty, slots: [net.me, null, null, null, null, null], m: 0, live: false };
-            net.roster = { ...r, t: r.t + 1, h: net.me, order: r.order.filter(p => p !== gone).slice(0, capOf(r.mode)), slots: r.slots.map(p => p === gone ? null : p) };
+            net.roster = { ...r, t: r.t + 1, h: net.me, live: !!(net.live && phase !== 'over'), order: r.order.filter(p => p !== gone).slice(0, capOf(r.mode)), slots: r.slots.map(p => p === gone ? null : p) };
             if (net.live) sendRound(); pushRoster();
         }
         function claimHostRandom(mode, order) {
@@ -4918,7 +5002,7 @@ video {
             if (document.hidden) return;
             const r = net.roster;
             if (!r) {
-                if (net.creating) { if (now - net.joinedAt > 1200) { net.creating = false; if (net.random && net.preOrder.length) claimHostRandom(net.homeMode, net.preOrder); else claimHost(); netMsg(''); } }
+                if (net.creating) { if (now - net.joinedAt > 1800) { if (peers.some(p => p.peer !== net.me)) return retryCode(); net.creating = false; if (net.random && net.preOrder.length) claimHostRandom(net.homeMode, net.preOrder); else claimHost(); netMsg(''); } }
                 else if (now - net.joinedAt > 6000) { leaveRoom(true); netMsg('لم أجد غرفة بهذا الرمز.'); }
                 return;
             }
@@ -4989,21 +5073,26 @@ video {
             launch(r.mode); syncMatch(); voice.start(); ping.start();
             if (net.host) sendRound();
         }
-        function hostStart() { const r = net.roster; if (!net.host || r.live) return; const foe = r.mode === 3 ? r.order.length >= 2 : [0, 2].some(i => r.slots[i]) && [1, 3].some(i => r.slots[i]); if (!foe) { netMsg('بانتظار لاعب خصم للبدء...'); return; } r.m = Date.now(); r.live = true; net.ffaCd = 0; sfx.init(); pushRoster(); }
+        // يزيل الفراغات حتى يطابق رقم كل لاعب ترتيبه (حر للجميع فقط؛ في الفرق الخانة تحدد الفريق)
+        const compactSlots = slots => { const full = slots.filter(Boolean); return [...full, ...Array(slots.length - full.length).fill(null)]; };
+        function hostStart() { const r = net.roster; if (!net.host || r.live) return; const foe = r.mode === 3 ? r.order.length >= 2 : [0, 2].some(i => r.slots[i]) && [1, 3].some(i => r.slots[i]); if (!foe) { netMsg('بانتظار لاعب خصم للبدء...'); return; } if (r.mode === 3) r.slots = compactSlots(r.slots); r.m = Date.now(); r.live = true; net.ffaCd = 0; sfx.init(); pushRoster(); }
         const relTeam = side => side === net.side ? 'blue' : 'red';
         function sendRound(win) {
             if (!net.live || !net.host) return; if (win !== undefined) net.win = win;
             const f = net.side;
             const g = isFFA()
-                ? { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: scores.slice(0, 6), w: net.win == null || typeof net.win !== 'number' ? -1 : net.win }
+                ? { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: scores.slice(0, 6), t: net.tie, w: net.win == null || typeof net.win !== 'number' ? -1 : net.win }
                 : { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: f ? [scoreRed, scoreBlue] : [scoreBlue, scoreRed], w: net.win == null || net.win === 'draw' ? -1 : net.win === 'blue' ? f : 1 - f };
-            send({ g });
+            const others = otherPeers();
+            for (const p of others) if (dc.open(p.peer)) dc.sendEv(p.peer, { g });
+            if (others.some(p => !dc.open(p.peer))) send({ g });
         }
         function readRound(p) {
             const g = p.presence.g; if (!g || p.peer !== net.roster.h || g.m !== net.match || !Array.isArray(g.s)) return;
             const ph = PHASES[g.p]; if (!ph) return;
             net.forfeit = !!g.fo;
             if (g.fo) net.win = isFFA() ? (g.w == null || g.w < 0 ? -1 : Math.round(num(g.w, 0, 5))) : (g.w === -1 ? 'draw' : relTeam(g.w));
+            if (isFFA()) net.tie = num(g.t, 0, 63, 0);
             if (isFFA()) scores = g.s.slice(0, 6).map(v => Math.round(num(v, 0, 9)));
             else { const s = g.s.map(v => Math.round(num(v, 0, 9))); scoreBlue = s[net.side]; scoreRed = s[1 - net.side]; }
             timer = num(g.tm, -5, 120, timer);
@@ -5069,7 +5158,7 @@ video {
         function sendKnights(dt) {
             if ((net.sendT -= dt) > 0) return; net.sendT = 0.04; net.tick++;
             const knights = buildKnights();
-            const peers = netPeers();
+            const peers = otherPeers();
             if (peers.some(p => !dc.open(p.peer))) send({ rs: net.rs, n: net.tick, ev: net.evOut, ha: net.haOut, k: knights });
             // الحالة تُرسل فور تغيرها (بداية ضربة/صد) وليس كل 200ms فقط
             const sig = knights.map(k => [k[8], k[11], k[12], k[13], k[14]].join()).join(';');
@@ -5124,10 +5213,15 @@ video {
             voice.stop(); ping.stop(); net.live = false; hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden');
             if (net.host) { net.roster.live = false; pushRoster(); } showNet();
         }
+        function clearLeftovers() {
+            ['btn-resume', 'btn-quit-match', 'menu-live-note', 'lock-reticle', 'threat-indicator'].forEach(id => $(id).classList.add('hidden'));
+            $('banner').classList.remove('show'); document.querySelectorAll('.combat-popup').forEach(el => el.remove());
+            heartT = 0; paused = false;
+        }
         function leaveToMain() {
             if (net.room) leaveRoom(true);
             voice.stop(); ping.stop(); net.forfeit = false; net.win = null;
-            hideResult(); startDemo();
+            hideResult(); startDemo(); clearLeftovers();
             $('online').classList.add('hidden'); $('settings').classList.add('hidden'); $('edit-bar').classList.add('hidden');
             $('start-overlay').classList.remove('hidden');
         }
@@ -5158,7 +5252,7 @@ video {
             else $('net-wait').textContent = net.host ? 'اضغط ابدأ المباراة. بانتظار اللاعبين.' : `بانتظار ${peerName(r.h)} ليبدأ المباراة.`;
         }
         $('btn-online').addEventListener('click', openOnline);
-        $('net-create').addEventListener('click', () => enterRoom(String(1000 + Math.floor(Math.random() * 9000)), true, { mode: net.homeMode }));
+        $('net-create').addEventListener('click', () => enterRoom(newCode(), true, { mode: net.homeMode }));
         $('net-join').addEventListener('click', () => {
             const c = $('net-code').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (c.length !== 4) return netMsg('اكتب رمز الغرفة من 4 أرقام.'); enterRoom(c, false);
         });
@@ -5170,6 +5264,7 @@ video {
             document.querySelectorAll('[data-homemode]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.homemode === net.homeMode));
             showOpenRooms();
         }));
+        $('net-none-create').addEventListener('click', () => $('net-create').click());
         $('net-code-btn').addEventListener('click', () => { saveName(); $('net-code-area').classList.remove('hidden'); $('net-mm-area').classList.add('hidden'); showOpenRooms(); });
         $('net-random-btn').addEventListener('click', () => mmStart(net.homeMode));
         $('net-mm-cancel').addEventListener('click', () => { mmStop(); showNet(); });

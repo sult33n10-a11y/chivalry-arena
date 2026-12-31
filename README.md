@@ -32,3 +32,7 @@
 
 ## حدود iOS 🍎
 على iPhone لا يدعم Safari واجهة Fullscreen API ولا قفل الاتجاه (`screen.orientation.lock`)؛ ملء الشاشة يعمل عند الإضافة للشاشة الرئيسية (وضع التطبيق)، والاتجاه يبقى يدوياً.
+
+## التراجع عن إصدار
+
+`git revert -m 1 <merge-commit>` ثم `git push origin main`.
