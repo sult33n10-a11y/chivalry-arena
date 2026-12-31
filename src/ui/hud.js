@@ -1,6 +1,7 @@
+import { angDiff, clamp } from '../core/math.js';
+import { ATTACK_DATA } from '../data/combat.js';
 import { fighters } from '../combat/knight.js';
 import { tmpV2 } from '../combat/outcome.js';
-import { clamp } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 import { isFFA } from '../match/state.js';
@@ -35,8 +36,35 @@ export function popup(text, color, who, big = false) {
         el.style.left = clamp((tmpV2.x * 0.5 + 0.5) * 100, 12, 88) + '%';
         el.style.top = clamp((-tmpV2.y * 0.5 + 0.5) * 100, 22, 62) + '%';
     }
-    $('popup-container').appendChild(el);
+    const box = $('popup-container');
+    while (box.children.length >= 3) box.firstElementChild.remove(); // لا أكثر من ثلاث كلمات معاً
+    box.appendChild(el);
     setTimeout(() => el.remove(), 950);
+}
+// قوس أحمر على حافة الشاشة من جهة الضربة
+export function hitArc(from) {
+    const rel = angDiff(G.camYaw, Math.atan2(from.pos.x - G.player.pos.x, from.pos.z - G.player.pos.z));
+    const el = $('hit-arc');
+    el.style.setProperty('--x', 50 + Math.sin(rel) * 50 + '%');
+    el.style.setProperty('--y', 50 - Math.cos(rel) * 50 + '%');
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+}
+export function staminaShake() {
+    const bar = $('p-stam-bar').parentElement;
+    bar.classList.remove('shake');
+    void bar.offsetWidth;
+    bar.classList.add('shake');
+}
+// أزرار الهجوم تبهت حين لا تكفي اللياقة
+export function dimAttacks() {
+    for (const [id, cost] of [
+        ['btn-overhead', ATTACK_DATA.overhead.stam],
+        ['btn-side-slash', ATTACK_DATA.right.stam],
+        ['btn-thrust', ATTACK_DATA.thrust.stam]
+    ])
+        $(id).classList.toggle('spent', G.player.stam < cost * 0.6);
 }
 export function banner(text, sub) {
     const el = $('banner');
@@ -94,6 +122,7 @@ export function updateFFAScoreboard() {
     }
 }
 export function updateHud() {
+    dimAttacks();
     if (isFFA()) {
         hud('p-hp', G.player.hp, true);
         hud('p-stam', G.player.stam);

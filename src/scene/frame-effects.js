@@ -12,6 +12,9 @@ export function updateEffects(dt) {
         G.heartT = 0.6 + G.player.hp / 80;
         sfx.playHeart();
     }
+    // احمرار تدريجي لأطراف الشاشة تحت 30 صحة
+    const hurt = !G.demo && G.player.alive && G.player.hp < 30 ? 0.25 + ((30 - G.player.hp) / 30) * 0.65 : 0;
+    $('low-hp').style.opacity = hurt.toFixed(2);
     for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= dt;

@@ -5,7 +5,7 @@ import { ATTACK_DATA, HEAVY, PARRY } from '../data/combat.js';
 import { shake } from '../match/state.js';
 import { TEAM } from '../scene/knight-assets.js';
 import { spawnEffekseerRing, spawnSparks } from '../scene/particles.js';
-import { flash, popup } from '../ui/hud.js';
+import { flash, hitArc, popup } from '../ui/hud.js';
 
 export let tmpQ, tmpV, tmpV2, ikHand, ikHip, ikTmp2, KNEE;
 
@@ -122,6 +122,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             sfx.playGuardBreak(point);
             popup('انهار الدفاع!', '#fca5a5', v);
         } else if (mine) popup('صد', '#cbd5e1', v);
+        else if (byMe) popup('صُدّت', '#cbd5e1', v);
         return;
     }
     shove(v, heavy ? 4.6 : 3);
@@ -132,7 +133,10 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     else sfx.playKick(point);
     if (v.hp > 0 && dmg > 5) sfx.playPain(v);
     stop(heavy ? 0.1 : 0.06, mine ? 0.42 : 0.22);
-    if (mine) flash('rgba(200,20,20,0.42)');
+    if (mine) {
+        flash('rgba(200,20,20,0.42)');
+        hitArc(from);
+    }
     if (us) popup('-' + dmg, mine ? '#f87171' : '#fde68a', v, heavy);
     if (!V) return;
     if (v.hp <= 0) return v.die(from);

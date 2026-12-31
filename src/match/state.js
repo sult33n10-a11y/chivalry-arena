@@ -32,8 +32,10 @@ export function setup2() {
     G.blurKick = 0;
     G.fxScale = 1;
     WINS = 2;
+    // يتبع إعداد «اهتزاز الشاشة»، وأصله يحترم تقليل الحركة في النظام
+    G.shakeOn = store.get('shake', matchMedia('(prefers-reduced-motion: reduce)').matches ? '0' : '1') === '1';
     shake = n => {
-        G.shakeAmt = Math.max(G.shakeAmt, n);
+        if (G.shakeOn) G.shakeAmt = Math.max(G.shakeAmt, n);
     };
 
     G.flashTimer = 0;

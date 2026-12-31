@@ -40,4 +40,13 @@ export function setup1() {
         store.set('opacity2', e.target.value);
     });
     loadLayout();
+    const showShake = () => {
+        $('btn-shake').textContent = G.shakeOn ? 'اهتزاز الشاشة: يعمل' : 'اهتزاز الشاشة: مغلق';
+    };
+    showShake();
+    $('btn-shake').addEventListener('click', () => {
+        G.shakeOn = !G.shakeOn;
+        store.set('shake', G.shakeOn ? '1' : '0');
+        showShake();
+    });
 }

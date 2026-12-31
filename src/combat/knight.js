@@ -13,7 +13,7 @@ import { GEO, TEAM, blobMat, brass, capeMat, darkSteel, leather, mail, slit, ste
 import { spawnEffekseerRing, spawnSandRipple } from '../scene/particles.js';
 import { scene } from '../scene/renderer.js';
 import { hash2 } from '../scene/textures.js';
-import { popup } from '../ui/hud.js';
+import { popup, staminaShake } from '../ui/hud.js';
 
 export let TRAIL_N, fighters, Knight;
 
@@ -314,7 +314,10 @@ export function setup1() {
             if (this.st !== 'idle' && this.st !== 'parry' && !late && !counter) return false;
             const a = ATTACK_DATA[type];
             if (this.stam < a.stam * 0.6) {
-                if (this === G.player && !G.demo) popup('لا طاقة!', '#7dd3fc', this);
+                if (this === G.player && !G.demo) {
+                    staminaShake();
+                    popup('لا طاقة!', '#7dd3fc', this);
+                }
                 return false;
             }
             const combo = late && this.landed;
@@ -381,6 +384,7 @@ export function setup1() {
             }
         }
         dash(x, z) {
+            if (this.alive && this.stam < 16 && this === G.player && !G.demo) staminaShake();
             if (!this.alive || this.stam < 16) return;
             const early = this.st === 'windup' && this.t < this.dur * 0.5;
             if (this.st !== 'idle' && this.st !== 'parry' && this.st !== 'parryEnd' && this.st !== 'heal' && !early) return;
@@ -488,7 +492,13 @@ export function setup1() {
                     break;
                 case 'active':
                     this.sweep(a);
-                    if (this.st === 'active' && this.t >= this.dur) this.set('recover', a.rec * (this.landed ? 0.85 : 1.1));
+                    if (this.st === 'active' && this.t >= this.dur) {
+                        if (this === G.player && !G.demo && !this.hitSet.size) {
+                            const near = Math.min(...fighters.filter(e => e.team !== this.team && e.alive).map(e => e.pos.distanceTo(this.pos)));
+                            popup(near > a.range ? 'خارج المدى' : 'أخطأت', '#cbd5e1', this);
+                        }
+                        this.set('recover', a.rec * (this.landed ? 0.85 : 1.1));
+                    }
                     break;
                 case 'recover':
                     if (this.queued && this.t > this.dur * 0.36) {
@@ -605,7 +615,8 @@ export function setup1() {
                 k = this.dur ? clamp(this.t / this.dur, 0, 1) : 1,
                 set = POSES[this.attack];
             const settle = (to, time) => blendPose(P, this.from, to, easeOut(clamp(this.t / time, 0, 1)));
-            if (this.attack && this.st === 'windup') blendPose(P, this.from, set.wind, easeOut(clamp((this.t - this.windStart) / (this.windT - this.windStart), 0, 1)));
+            if (this.attack && this.st === 'windup')
+                blendPose(P, this.from, set.wind, easeOut(clamp((this.t - this.windStart) / (this.windT - this.windStart), 0, 1)));
             else if (this.attack && this.st === 'active') {
                 if (k < 0.5) blendPose(P, set.wind, set.mid, k * 2);
                 else blendPose(P, set.mid, set.end, easeOut(k * 2 - 1));

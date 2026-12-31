@@ -8,7 +8,15 @@ export const BOT_OPENING = 1.5; // seconds of fighting before a bot may start a 
 
 // A windup can turn into a strike of another family, early enough and only once.
 export function canMorph(k, type) {
-    return k.st === 'windup' && !k.morphed && !k.armor && k.counter <= 0 && k.t <= MORPH.window * k.dur && family(type) !== family(k.attack) && k.stam >= MORPH.cost;
+    return (
+        k.st === 'windup' &&
+        !k.morphed &&
+        !k.armor &&
+        k.counter <= 0 &&
+        k.t <= MORPH.window * k.dur &&
+        family(type) !== family(k.attack) &&
+        k.stam >= MORPH.cost
+    );
 }
 
 // The new windup keeps the progress of the old one but always leaves a minimum to react to.

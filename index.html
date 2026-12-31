@@ -36,6 +36,9 @@
     <!-- Damage / Parry Flash Vignette -->
     <div id="screen-flash" class="fixed inset-0 pointer-events-none opacity-0 transition-opacity duration-150 z-10"></div>
 
+    <div id="low-hp" aria-hidden="true"></div>
+    <div id="hit-arc" aria-hidden="true"></div>
+
     <!-- Off-Screen Threat Indicator (2v2 unlocked enemy attack warning) -->
     <div id="threat-indicator" class="fixed inset-0 pointer-events-none z-20 hidden">
         <div id="threat-arrow" class="threat-indicator absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -288,6 +291,7 @@
             <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="70"></label>
             <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="100"></label>
             <div class="two"><button id="btn-mute">الصوت: يعمل</button><button id="btn-quality">الجودة: فائقة</button></div>
+            <button id="btn-shake">اهتزاز الشاشة: يعمل</button>
             <button id="settings-close">رجوع</button>
         </div>
     </div>

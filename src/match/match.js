@@ -111,7 +111,8 @@ export function countdown() {
     const n = Math.min(COUNTDOWN, Math.ceil(G.phaseT));
     if (n < 1 || n === G.count) return;
     G.count = n;
-    const title = G.mode === 1 ? 'الجولة ' + G.round + ' — أول من يفوز بجولتين' : G.mode === 3 ? 'آخر فارس يبقى يفوز بالمباراة' : 'آخر فريق يبقى يفوز بالمباراة';
+    const title =
+        G.mode === 1 ? 'الجولة ' + G.round + ' — أول من يفوز بجولتين' : G.mode === 3 ? 'آخر فارس يبقى يفوز بالمباراة' : 'آخر فريق يبقى يفوز بالمباراة';
     banner(String(n), title);
 }
 export function startDemo() {
