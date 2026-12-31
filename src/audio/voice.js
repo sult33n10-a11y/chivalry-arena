@@ -298,6 +298,11 @@ export function setup1() {
                 .catch(() => {});
         },
         start() {
+            // with a server the connections already exist from the room: keep them
+            if (net.server && this.up) {
+                if (net.live && this.wanted && !this.on) this.turnOn();
+                return updateVoiceUI();
+            }
             this.stop();
             this.up = true;
             const others = () => ((net.roster && net.roster.slots) || []).filter(id => id && id !== net.me);
@@ -312,9 +317,9 @@ export function setup1() {
                     .join(' ');
                 listVoices();
             }, 200);
-            if (this.wanted) this.turnOn();
+            if (this.wanted && net.live) this.turnOn();
             this.meshTimer = setInterval(() => {
-                if (this.up && net.live)
+                if (this.up && (net.live || net.server))
                     others().forEach(id => {
                         if (!dc.open(id)) this.ensure(id);
                     });
@@ -351,5 +356,9 @@ export function setup1() {
     } catch {
         /* keep the defaults */
     }
+    // with a server, the devices connect to each other in the room, before the match can start
+    setInterval(() => {
+        if (net.server && net.room && !voice.up) voice.start();
+    }, 500);
     $('mic').addEventListener('click', () => voice.toggleMic());
 }

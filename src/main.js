@@ -45,6 +45,7 @@ import * as uiConnection from './ui/connection.js';
 import * as uiLoadout from './ui/loadout.js';
 import * as uiProfile from './ui/profile.js';
 import * as uiMaps from './ui/map-pick.js';
+import * as uiApp from './ui/app.js';
 
 export let last, frames, fpsT, slowFor;
 
@@ -127,6 +128,7 @@ const STEPS = [
     uiConnection.setup1,
     uiLoadout.setup1,
     uiProfile.setup1,
-    uiMaps.setup1
+    uiMaps.setup1,
+    uiApp.setup1
 ];
 if (STEPS.every(step_ => step_() !== false)) start();

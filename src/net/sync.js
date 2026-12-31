@@ -8,6 +8,7 @@ import { clamp, lerp } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 import { HEAVY } from '../data/combat.js';
+import { LIMITS, rejectAttempt } from '../combat/validate.js';
 import { beginIntro, endRound, finishMatch, hideResult, launch, resetRound, startDemo, startFight } from '../match/match.js';
 import { isFFA } from '../match/state.js';
 import { AT, KINDS, PHASES, ST, allOpen, net, netMsg, netPeers, num, otherPeers, peerName, send } from './common.js';
@@ -19,6 +20,7 @@ import { getTerrainHeight, voxelBlocks } from '../scene/arena.js';
 import { scene } from '../scene/renderer.js';
 import { showNet } from '../ui/online.js';
 
+const lastHit = new Map();
 export let compactSlots, relTeam, r2;
 
 // ---------- المباراة ----------
@@ -213,7 +215,27 @@ export function readAttemptsList(peer, list, rs) {
             base = net.haOff[peer];
         if (base === undefined || gap < base) net.haOff[peer] = gap;
         else if (gap - base > 450) continue; // محاولة قديمة: ارفض
-        v.receive(from, type, num(a[4], 10, 300, 100) / 100, num(a[5], -1400, 1400) / 100, num(a[6], -1400, 1400) / 100, num(a[7], -31416, 31416) / 1000);
+        const seen = performance.now(),
+            key = from.id + ':' + v.id;
+        const refused = rejectAttempt({
+            distance: Math.hypot(v.pos.x - from.pos.x, v.pos.z - from.pos.z),
+            range: from.stats(type).range,
+            now: seen,
+            last: lastHit.get(key)
+        });
+        if (refused) {
+            net.rejected = (net.rejected || 0) + 1;
+            continue;
+        }
+        lastHit.set(key, seen);
+        v.receive(
+            from,
+            type,
+            num(a[4], 10, LIMITS.maxPower * 100, 100) / 100,
+            num(a[5], -1400, 1400) / 100,
+            num(a[6], -1400, 1400) / 100,
+            num(a[7], -31416, 31416) / 1000
+        );
     }
 }
 export function buildKnights() {

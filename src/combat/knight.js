@@ -24,6 +24,12 @@ import { popup, staminaShake } from '../ui/hud.js';
 
 export let TRAIL_N, fighters, Knight;
 
+// sword raised high, held out to the side, or planted in front
+let cheers;
+function cheerPose(i) {
+    cheers ||= [pose([0.1, 0.75, 0.25], [0, 1, 0.1]), pose([-0.55, 0.45, 0.2], [-0.8, 0.6, 0]), pose([0, 0.1, 0.45], [0, -1, 0.15])];
+    return cheers[i];
+}
 export function setup1() {
     TRAIL_N = 14;
     G.swingCounter = 0;
@@ -104,6 +110,11 @@ export function setup1() {
             this.torso.add(emblemCore);
             this.emblems = [emblem, emblemCore];
             add(this.torso, GEO.gorget, brass, 0, 0.56, 0, false);
+            const sides = this.team === 'blue' ? 4 : this.team === 'red' ? 24 : 2 + +this.team.slice(1); // square, circle, or one shape each
+            const mark = new THREE.Mesh(new THREE.CircleGeometry(0.11, sides, Math.PI / 4), brass);
+            mark.position.set(0, 0.3, -0.33);
+            mark.rotation.y = Math.PI;
+            this.torso.add(mark);
             this.head = new THREE.Group();
             this.head.position.set(0, 0.59, 0.01);
             this.torso.add(this.head);
@@ -672,6 +683,7 @@ export function setup1() {
             else if (this.st === 'heal') settle(POSES.heal, 0.25);
             else if (this.st === 'hit') settle(POSES.hit, 0.1);
             else if (this.st === 'stun' || this.st === 'dead') settle(POSES.stun, 0.2);
+            else if (this.alive && !G.demo && (G.phase === 'end' || G.phase === 'over')) settle(cheerPose((this.id + G.round) % 3), 0.5);
             else settle(POSES.guard, 0.22);
 
             this.root.position.copy(this.pos);
@@ -764,7 +776,9 @@ export function setup1() {
             if (this.dead) {
                 this.dead = Math.min(1, this.dead + dt * 1.7);
                 const q = this.dead * this.dead;
-                this.fall.rotation.x = -1.5 * q;
+                const way = (this.id + G.round) % 3; // backwards, forwards or sideways
+                this.fall.rotation.x = way === 0 ? -1.5 * q : way === 1 ? 1.5 * q : -0.2 * q;
+                this.fall.rotation.z = way === 2 ? 1.5 * q : 0;
                 this.fall.position.y = 0.2 * q;
             }
             // 8. توهج النصل: يحمرّ عند تجهيز الخصم ليكون إنذاراً مقروءاً

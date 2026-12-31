@@ -17,7 +17,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 const modules = () => fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => f.endsWith('.js') && f !== 'main.js' && f !== 'core/shared.js');
 const exportedNames = src => [...src.matchAll(/^export (?:async )?(?:let |const |function |class )([^=;({\n]+)/gm)].flatMap(m => m[1].split(',').map(x => x.trim()));
 
-function testBuild(file, src, port) {
+function testBuild(file, src, port, api) {
+    if (api && file === '/src/net/server/config.js') src = src.replace("SERVER_URL = ''", `SERVER_URL = 'http://127.0.0.1:${port}'`);
     if (file === '/src/net/mqtt.js' || file === '/src/net/transport.js') src = src.replace(/MQTT_BROKERS = \[[^\]]*\]/, `MQTT_BROKERS = ['ws://127.0.0.1:${port}/mqtt']`);
     if (file === '/src/core/shared.js') return src;
     if (file !== '/src/main.js') {
@@ -33,11 +34,11 @@ function testBuild(file, src, port) {
     return imports + src.replace('/*TEST*/', () => hook);
 }
 
-function frame(data) {
+function frame(data, first = 0x82) {
     const n = data.length;
-    const head = n < 126 ? Buffer.from([0x82, n]) : n < 65536 ? Buffer.from([0x82, 126, n >> 8, n & 255]) : null;
+    const head = n < 126 ? Buffer.from([first, n]) : n < 65536 ? Buffer.from([first, 126, n >> 8, n & 255]) : null;
     if (head) return Buffer.concat([head, data]);
-    const h = Buffer.alloc(10); h[0] = 0x82; h[1] = 127; h.writeBigUInt64BE(BigInt(n), 2); return Buffer.concat([h, data]);
+    const h = Buffer.alloc(10); h[0] = first; h[1] = 127; h.writeBigUInt64BE(BigInt(n), 2); return Buffer.concat([h, data]);
 }
 const matches = (filter, topic) => {
     const f = filter.split('/'), t = topic.split('/');
@@ -45,20 +46,26 @@ const matches = (filter, topic) => {
     return f.length === t.length;
 };
 
-export async function startServer() {
+// `api` (optional) runs the real server code over the in-memory runtime (tests/server/fake.mjs).
+export async function startServer({ api } = {}) {
     const clients = new Set(), published = [];
     const server = http.createServer((req, res) => {
+        if (api && req.url.startsWith('/v1/')) return api.http(req, res);
         let file = decodeURIComponent(req.url.split('?')[0]); if (file === '/') file = '/index.html';
         const full = path.join(ROOT, path.normalize(file));
         if (!full.startsWith(ROOT) || !fs.existsSync(full)) { res.writeHead(404); return res.end(); }
         let body = fs.readFileSync(full);
-        if (file.startsWith('/src/') && file.endsWith('.js')) body = testBuild(file, body.toString('utf8'), server.address().port);
+        // the test build uses eval and a local broker, which the page's security policy forbids
+        if (file === '/index.html') body = body.toString('utf8').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
+        if (file.startsWith('/src/') && file.endsWith('.js')) body = testBuild(file, body.toString('utf8'), server.address().port, api);
         res.writeHead(200, { 'content-type': TYPES[path.extname(full)] || 'application/octet-stream' }); res.end(body);
     });
     server.on('upgrade', (req, socket) => {
         const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
-        socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\nSec-WebSocket-Protocol: mqtt\r\n\r\n`);
+        const mine = api && req.url.startsWith('/v1/socket');
+        socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n${mine ? '' : 'Sec-WebSocket-Protocol: mqtt\r\n'}\r\n`);
         const c = { socket, filters: [] }; clients.add(c);
+        if (mine) c.text = api.socket(req.url, text => socket.writable && socket.write(frame(Buffer.from(text), 0x81)), () => socket.end());
         let buf = Buffer.alloc(0);
         const gone = () => clients.delete(c);
         socket.on('error', gone); socket.on('close', gone);
@@ -75,6 +82,7 @@ export async function startServer() {
                 const opcode = buf[0] & 15; buf = buf.subarray(off + 4 + len);
                 if (opcode === 8) { socket.end(); return gone(); }
                 if (opcode === 2) mqtt(c, data);
+                if (opcode === 1 && mine) c.text(data.toString('utf8'));
             }
         });
     });
