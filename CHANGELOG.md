@@ -13,6 +13,7 @@
 - `node tools/stamp.mjs` writes hashed file names into `dist/` so a new version is not mixed with an old cache.
 - Map costumes, rank reward pieces, weapon stances, mastery colour, a farther camera with the large shield, a map loading bar, and brighter lighting.
 - Online loadout packets carry the skin and the rank, so other players see map costumes and high-rank reward pieces. Unknown or rank-locked looks are refused.
+- The graphics-error reload button no longer uses an inline click handler, which the page security policy was blocking.
 
 ## Phases 3-5 (branch phase-5-maps, published 2026-12-31)
 - Server for accounts, friends, challenges, parties, matchmaking, results and TURN (off until `SERVER_URL` is set), with its screens.
