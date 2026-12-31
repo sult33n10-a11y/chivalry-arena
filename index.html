@@ -4368,6 +4368,8 @@ video {
             get host() { return !!this.roster && this.roster.h === this.me; }
         };
         const netPeers = () => net.room ? net.room.peers().filter(p => p.kind === 'viewer') : [];
+        const otherPeers = () => netPeers().filter(p => p.peer !== net.me); // بدون اللاعب نفسه: لا قناة له
+        const allOpen = () => otherPeers().every(p => dc.open(p.peer));
         const peerById = id => netPeers().find(p => p.peer === id);
         const peerName = id => { const p = peerById(id); return (p && cleanName(p.presence.name)) || 'فارس'; };
         const send = o => { if (net.room) net.room.presence(o).catch(() => {}); };
@@ -4530,7 +4532,7 @@ video {
                     let changed = false;
                     for (const [id, p] of [...this.peerMap]) if (now - p.seen > 3500) { this.peerMap.delete(id); changed = true; }
                     if (changed) this.emit([], [], [...this.peerMap.keys()]);
-                    if (this.dirty || now - this.last > 700) { this.dirty = false; this.publish(); }
+                    if (this.dirty || now - this.last > (net.live && allOpen() ? 1500 : 700)) { this.dirty = false; this.publish(); }
                 }, 50));
             }
             onPeerMessage(id, payload) {
@@ -4593,6 +4595,7 @@ video {
                 if (m.p !== undefined) { dc.sendEv(id, { o: m.p }); return; }
                 if (m.o !== undefined) { ping.onPong(id, m.o); return; }
                 if (Array.isArray(m.k)) for (const a of m.k.slice(0, 1)) latency.push(id, applyKnight, [id, a]);
+                if (m.g && net.roster) readRound({ peer: id, presence: { g: m.g } });
                 if (Array.isArray(m.e)) readEventsList(id, m.e, net.rs);
                 if (Array.isArray(m.h)) readAttemptsList(id, m.h, net.rs);
             }
@@ -4873,7 +4876,7 @@ video {
             for (const p of [...ch.joined, ...ch.updated]) if (p.kind === 'viewer') {
                 net.seen[p.peer] = now; if (p.presence && p.presence.bye) net.seen[p.peer] = -1e12;
                 if (p.sameTab) continue;
-                readRoster(p); if (net.live) { readRound(p); readKnights(p); readEvents(p); readAttempts(p); }
+                readRoster(p); if (net.live) { if (!dc.open(p.peer)) readRound(p); readKnights(p); readEvents(p); readAttempts(p); }
             }
             showNet();
         }
@@ -5004,7 +5007,9 @@ video {
             const g = isFFA()
                 ? { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: scores.slice(0, 6), w: net.win == null || typeof net.win !== 'number' ? -1 : net.win }
                 : { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: f ? [scoreRed, scoreBlue] : [scoreBlue, scoreRed], w: net.win == null || net.win === 'draw' ? -1 : net.win === 'blue' ? f : 1 - f };
-            send({ g });
+            const others = otherPeers();
+            for (const p of others) if (dc.open(p.peer)) dc.sendEv(p.peer, { g });
+            if (others.some(p => !dc.open(p.peer))) send({ g });
         }
         function readRound(p) {
             const g = p.presence.g; if (!g || p.peer !== net.roster.h || g.m !== net.match || !Array.isArray(g.s)) return;
@@ -5076,7 +5081,7 @@ video {
         function sendKnights(dt) {
             if ((net.sendT -= dt) > 0) return; net.sendT = 0.04; net.tick++;
             const knights = buildKnights();
-            const peers = netPeers();
+            const peers = otherPeers();
             if (peers.some(p => !dc.open(p.peer))) send({ rs: net.rs, n: net.tick, ev: net.evOut, ha: net.haOut, k: knights });
             // الحالة تُرسل فور تغيرها (بداية ضربة/صد) وليس كل 200ms فقط
             const sig = knights.map(k => [k[8], k[11], k[12], k[13], k[14]].join()).join(';');
