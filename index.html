@@ -4303,7 +4303,7 @@ video {
                 ret.style.left = (tmpV.x * 0.5 + 0.5) * innerWidth + 'px'; ret.style.top = (-tmpV.y * 0.5 + 0.5) * innerHeight + 'px';
                 put('lock-enemy-label', T.name); ret.classList.toggle('danger', T.st === 'windup');
             }
-            const foe = fight && fighters.find(f => f.team === 'red' && f !== T && f.target === player && (f.st === 'windup' || f.st === 'active') && f.pos.distanceTo(player.pos) < 3.8);
+            const foe = fight && fighters.find(f => f.team !== player.team && f !== T && f.target === player && (f.st === 'windup' || f.st === 'active') && f.pos.distanceTo(player.pos) < 3.8);
             th.classList.toggle('hidden', !foe);
             if (foe) {
                 const rel = angDiff(camYaw, Math.atan2(foe.pos.x - player.pos.x, foe.pos.z - player.pos.z));
