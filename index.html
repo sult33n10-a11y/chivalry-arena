@@ -2134,7 +2134,7 @@ video {
         <div class="relative w-11 h-11 flex items-center justify-center">
             <div class="absolute inset-0 rounded-full border-2 border-amber-400/90 shadow-[0_0_12px_rgba(251,191,36,0.8)] animate-pulse"></div>
             <div class="w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_6px_#fde047]"></div>
-            <div class="absolute -top-5 whitespace-nowrap text-[10px] font-bold text-amber-200 bg-black/70 px-1.5 py-0.5 rounded border border-amber-500/40" id="lock-enemy-label">فارس أحمر</div>
+            <div class="absolute -top-5 whitespace-nowrap text-[10px] font-bold text-amber-200 bg-black/70 px-1.5 py-0.5 rounded border border-amber-500/40" id="lock-enemy-label">فارس آلي</div>
         </div>
     </div>
 
@@ -2208,7 +2208,7 @@ video {
                     </div>
                     <div class="flex-1 min-w-0 text-right">
                         <div class="flex justify-between items-center text-[10px] sm:text-xs font-bold mb-0.5 flex-row-reverse">
-                            <span id="n-e1" class="text-red-200 truncate">فارس أحمر 1</span>
+                            <span id="n-e1" class="text-red-200 truncate">فارس آلي</span>
                             <span id="e1-hp-text" class="text-amber-200 tabular-nums">100</span>
                         </div>
                         <div class="bar-bg h-2.5 sm:h-3 mb-1">
@@ -2226,7 +2226,7 @@ video {
                     </div>
                     <div class="flex-1 min-w-0 text-right">
                         <div class="flex justify-between items-center text-[10px] font-bold mb-0.5 flex-row-reverse">
-                            <span id="n-e2" class="text-red-300 truncate">فارس أحمر 2</span>
+                            <span id="n-e2" class="text-red-300 truncate">فارس آلي</span>
                             <span id="e2-hp-text" class="text-amber-100/80 tabular-nums">100</span>
                         </div>
                         <div class="bar-bg h-2">
@@ -3870,11 +3870,11 @@ video {
                 let team, name;
                 if (n === 3) {
                     team = i === me ? 'blue' : 'p' + (i + 1);
-                    name = i === me ? 'أنت' : 'فارس ' + (i + 1);
+                    name = i === me ? 'أنت' : net.live ? 'فارس' : 'فارس آلي';
                 } else {
                     const blue = i % 2 === side, second = blue ? i !== me : i > 1;
                     team = blue ? 'blue' : 'red';
-                    name = blue ? (second ? 'الحليف الأزرق' : 'أنت') : second ? 'فارس أحمر 2' : 'فارس أحمر 1';
+                    name = i === me ? 'أنت' : net.live ? 'فارس' : 'فارس آلي';
                 }
                 const f = new Knight(team, i === me ? 0 : 1, name);
                 f.id = i; f.bot = demo || i !== me; fighters.push(f);
