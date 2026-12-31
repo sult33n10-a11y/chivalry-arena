@@ -8,11 +8,12 @@ import { localProfile } from '../net/profile.js';
 import { applyLook, applyRankPieces } from '../scene/looks.js';
 import { mastery } from '../data/progression.js';
 import { MAP_IDS, mapId } from '../data/maps.js';
+import { cleanLookPacket } from '../data/cosmetics.js';
 import { loadMap } from '../scene/arena.js';
 
 export function mine() {
     const p = localProfile();
-    return { ...p.loadout, ...p.look };
+    return { ...p.loadout, ...p.look, rank: p.rank };
 }
 // random matchmaking: a random map, never the same twice in a row
 let randomMap = '';
@@ -40,8 +41,8 @@ export function chooseMap() {
     G.effects = effects;
     loadMap(G.map);
 }
-const pack = l => [l.weapon, l.shield, l.skin, l.cloth, l.cloth2, l.metal];
-const unpack = a => (Array.isArray(a) ? { weapon: a[0], shield: a[1], skin: a[2], cloth: a[3], cloth2: a[4], metal: a[5] } : null);
+const pack = l => [l.weapon, l.shield, l.skin, l.cloth, l.cloth2, l.metal, l.rank || 1];
+const unpack = a => cleanLookPacket(a);
 
 export function announce() {
     if (net.room)
@@ -69,6 +70,8 @@ export function syncLoadouts() {
         else if (net.live) chosen = unpack(peerById(net.roster?.slots[f.id])?.presence.lo);
         if (!G.training) f.setLoadout(equal ? DEFAULT_LOADOUT : chosen || DEFAULT_LOADOUT);
         applyLook(f, chosen, { ffa: G.mode === 3, clearTeams, opponent: f.team !== G.player.team });
+        const hide = clearTeams && f.team !== G.player.team;
+        applyRankPieces(f, hide ? 0 : chosen?.rank || 0);
         if (f === G.player) {
             const p = localProfile();
             f.mastery = mastery(p, f.loadout.weapon);

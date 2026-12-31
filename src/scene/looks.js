@@ -109,45 +109,21 @@ export function applyLook(k, look, { ffa = false, clearTeams = false, opponent =
     for (const a of k.arms) a.hand.children[0].material = pieces.gloves === 'long' ? leather : metal;
     k.visorSlitMesh.material =
         pieces.armor === 'cracked' ? extra.get('glow') || extra.set('glow', new THREE.MeshBasicMaterial({ color: 0x7a2a08 })).get('glow') : slit;
-    if (k.checkPlate) k.torso.remove(k.checkPlate);
-    k.checkPlate = null;
-    if (pieces.armor === 'checks') {
-        k.checkPlate = new THREE.Mesh(
-            shape('checks', () => new THREE.BoxGeometry(0.42, 0.28, 0.04)),
-            secondary
-        );
-        k.checkPlate.position.set(0, 0.18, 0.2);
-        k.torso.add(k.checkPlate);
-    }
+    // City checks reuse the tabard colour already applied above, so no extra mesh is added.
+    if (pieces.armor === 'checks') for (const m of k.tabards) m.material = secondary;
 }
-// High-rank reward pieces, drawn on top of the chosen skin.
+// High-rank reward pieces reuse parts the knight already draws, so the draw budget stays put.
 export function applyRankPieces(k, rank = 0) {
-    if (k.rankBits) k.torso.remove(k.rankBits);
-    k.rankBits = new THREE.Group();
-    k.torso.add(k.rankBits);
-    if (rank >= 11) k.cape.scale.y = Math.max(k.cape.scale.y, 1.15);
+    k.rank = rank;
+    if (rank >= 11) {
+        k.cape.visible = true;
+        k.cape.scale.y = Math.max(k.cape.scale.y, 1.15);
+    }
     if (rank >= 12) {
-        const crest = new THREE.Mesh(
-            shape('colonel', () => new THREE.BoxGeometry(0.04, 0.16, 0.12)),
-            brass
-        );
-        crest.position.set(0, 0.42, 0);
-        k.rankBits.add(crest);
+        k.plume.visible = true;
+        k.plume.scale.setScalar(Math.max(k.plume.scale.x, 1.45));
     }
-    if (rank >= 13) {
-        const flag = new THREE.Mesh(
-            shape('banner', () => new THREE.PlaneGeometry(0.28, 0.18)),
-            k.bands[0].material
-        );
-        flag.position.set(-0.28, 0.35, -0.18);
-        k.rankBits.add(flag);
-    }
-    if (rank >= 14 && k.shield) {
-        const rim = new THREE.Mesh(
-            shape('brig', () => new THREE.TorusGeometry(0.28, 0.018, 6, 16)),
-            brass
-        );
-        rim.position.copy(k.shield.position);
-        k.rankBits.add(rim);
-    }
+    if (rank >= 13) k.cape.scale.x = 1.2;
+    else k.cape.scale.x = 1;
+    if (rank >= 14 && k.shield) k.shield.traverse(m => m.isMesh && (m.material = brass));
 }

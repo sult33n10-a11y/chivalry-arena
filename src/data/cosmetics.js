@@ -62,5 +62,20 @@ export function owns(profile, kind, id) {
     if (item.price === null) return profile.rank >= 15;
     return !item.price || profile.bought.includes(kind + ':' + id);
 }
+// Incoming online look. Unknown ids and rank-locked items the claimed rank cannot hold are dropped.
+export function cleanLookPacket(a) {
+    if (!Array.isArray(a)) return null;
+    const weapon = typeof a[0] === 'string' ? a[0] : 'longsword';
+    const shield = typeof a[1] === 'string' ? a[1] : 'none';
+    const rank = Number.isInteger(a[6]) ? Math.min(15, Math.max(1, a[6])) : 1;
+    let skin = SKINS.some(s => s.id === a[2]) ? a[2] : 'guard';
+    const need = SKINS.find(s => s.id === skin)?.unlock.rank;
+    if (need && rank < need) skin = 'guard';
+    const cloth = CLOTHS.some(c => c.id === a[3]) ? a[3] : null;
+    const cloth2 = CLOTHS.some(c => c.id === a[4]) ? a[4] : null;
+    let metal = METALS.some(m => m.id === a[5]) ? a[5] : null;
+    if (metal === 'goldm' && rank < 15) metal = null;
+    return { weapon, shield, skin, cloth, cloth2, metal, rank };
+}
 export const priceOf = (kind, id) =>
     (kind === 'skin' ? SKINS.find(s => s.id === id)?.unlock.price : (kind === 'cloth' ? CLOTHS : METALS).find(x => x.id === id)?.price) || 0;

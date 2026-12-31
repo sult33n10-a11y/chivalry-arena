@@ -27,7 +27,7 @@ Server: `ready`, `error {code,text}`, `friends`, `friend.request`, `presence`, `
 | `pos` | unreliable, unordered | 14-byte position packet with a sequence number |
 | `ev` | reliable, ordered | `k` knight states, `g` round state, `e` outcomes, `h` hit attempts, `p`/`o` ping, `b` broken barrel id. Knight flag bit 32 marks the one stronger low-health strike. |
 
-Room state carried as presence: `lo` = `[weapon, shield, skin, cloth, cloth2, metal]`, `eq` equal gear, `mp` map, `fx` map effects.
+Room state carried as presence: `lo` = `[weapon, shield, skin, cloth, cloth2, metal, rank]`, `eq` equal gear, `mp` map, `fx` map effects. A receiver keeps only known skin, cloth and metal ids. Rank is clamped to 1–15. The general skin and gold metal need rank 15. Rank reward pieces show only when that rank is high enough. An older six-item `lo` is read as rank 1.
 
 ## What a cheater can still do
 Fighting is device to device. A victim's device refuses strikes from beyond the weapon's range plus 0.6 m, strikes closer than 300 ms apart and excess power, but a modified client can still ignore hits against itself, move too fast, or claim gear it has not unlocked. Single-player results come from the browser and can be forged within the plausibility limits.
