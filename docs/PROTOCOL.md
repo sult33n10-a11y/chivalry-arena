@@ -1,0 +1,33 @@
+# Protocol (version 1)
+
+## HTTP
+| Route | Purpose |
+|---|---|
+| `POST /v1/account` | new account `{name}` -> `{id, key, recovery}` |
+| `POST /v1/account/recover` | `{id, recovery}` -> new key and recovery code |
+| `GET/PATCH/DELETE /v1/me` | profile; name, strangers' challenges, loadout; delete needs `{confirm:"delete"}` |
+| `POST /v1/me/recovery` | new recovery code, cancels the old one |
+| `GET /v1/matches?cursor=` | history, 10 per page |
+| `POST /v1/solo-result` | a single-player result |
+| `POST /v1/ice` | ICE servers, only while in a room |
+| `GET /v1/socket?id=` | WebSocket; the first message is `auth {key}` |
+
+Authorization header: `Bearer <id>.<key>`. Only listed origins are accepted.
+
+## Channel
+Messages are `{v, t, id, d}`, at most 4 KB.
+
+Client: `friend.list|add|accept|reject|remove`, `block`, `unblock`, `report`, `challenge.send|accept|decline`, `party.invite|join|ready|leave`, `queue.join|leave`, `room.create|join|leave|slot|config|start|end`, `signal`, `result`.
+
+Server: `ready`, `error {code,text}`, `friends`, `friend.request`, `presence`, `challenge`, `challenge.closed`, `party`, `queue`, `match.found`, `room`, `signal`, `result.final`, `rank.up`.
+
+## Between devices (WebRTC)
+| Channel | Delivery | Content |
+|---|---|---|
+| `pos` | unreliable, unordered | 14-byte position packet with a sequence number |
+| `ev` | reliable, ordered | `k` knight states, `g` round state, `e` outcomes, `h` hit attempts, `p`/`o` ping, `b` broken barrel id |
+
+Room state carried as presence: `lo` = `[weapon, shield, skin, cloth, cloth2, metal]`, `eq` equal gear, `mp` map, `fx` map effects.
+
+## What a cheater can still do
+Fighting is device to device. A victim's device refuses strikes from beyond the weapon's range plus 0.6 m, strikes closer than 300 ms apart and excess power, but a modified client can still ignore hits against itself, move too fast, or claim gear it has not unlocked. Single-player results come from the browser and can be forged within the plausibility limits.

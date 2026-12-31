@@ -1,5 +1,13 @@
 # Changelog
 
+## Phases 3-5 (branch phase-5-maps, not published)
+- Server for accounts, friends, challenges, parties, matchmaking, results and TURN (off until `SERVER_URL` is set), with its screens.
+- Mic button with five states, team-only voice in 2v2, per-player mute and volume; connection indicator and FPS option.
+- Ten weapons and three carried shields with their own numbers, models and sounds; a normal block now lets some damage through.
+- Skins and colours with a rotating preview, saved sets; ranks, statistics and match history.
+- Five maps with obstacles, special elements and ambient sound; map selection.
+- Offline copy with update button, back button, security policy, stricter checks on received strikes, three falls and victory poses, team symbols.
+
 ## Phase 2: combat (branch phase-2-combat, not published)
 - The game is split into ES modules under `src/` (run it through a local server, not by opening the file).
 - Strike switching during the windup, stun-lock protection, 3-2-1 start, bot opening delay.
