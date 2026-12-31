@@ -4834,7 +4834,7 @@ video {
             if (!settled) return;
             const need = mm.mode === 3 ? 2 : cap;
             if (group.length < need) return;
-            mm.active = false; clearInterval(mm.timer); mm.timer = 0; mm.room = String(1000 + Math.floor(Math.random() * 9000));
+            mm.active = false; clearInterval(mm.timer); mm.timer = 0; mm.room = newCode();
             $('net-mm-area').classList.add('hidden');
             enterRoom(mm.room, true, { mode: mm.mode, order: group.map(g => g.peer), random: true });
         }
@@ -4853,6 +4853,12 @@ video {
         }
 
         let entering = false;
+        // رمز غير مستخدم في قائمة الغرف المعلنة؛ الغرف غير المعلنة تُكتشف بعد الدخول (retryCode)
+        const newCode = () => { let c; do c = String(1000 + Math.floor(Math.random() * 9000)); while (netTransport.openRooms.has(c)); return c; };
+        function retryCode() {
+            const opts = { mode: net.homeMode, random: net.random, order: net.preOrder };
+            leaveRoom(true, true); enterRoom(newCode(), true, opts);
+        }
         async function enterRoom(code, create, opts) {
             if (entering || !net.api) return; entering = true; saveName(); netMsg(create ? 'جارٍ إنشاء الغرفة...' : 'جارٍ الدخول...');
             try {
@@ -4865,7 +4871,7 @@ video {
             } catch (e) { netFail(e); }
             entering = false;
         }
-        function leaveRoom(keepMsg) {
+        function leaveRoom(keepMsg, keepRecord) {
             const room = net.room; if (!room) return;
             net.unsub.forEach(f => f());
             const was = net.live;
@@ -4873,7 +4879,7 @@ video {
             ping.stop();
             const lc = net.code;
             if (net.random && netTransport.client && netTransport.client.ok) netTransport.client.publish('cva1/mm/' + (net.roster ? net.roster.mode : net.homeMode) + '/room/' + SELF_ID, new Uint8Array(0));
-            net.room = null; net.roster = null; room.leave().catch(() => {}); if (!net.random) netTransport.clearOpen(lc);
+            net.room = null; net.roster = null; room.leave().catch(() => {}); if (!net.random && !keepRecord) netTransport.clearOpen(lc); // عند تصادم الرمز لا نمسح إعلان غرفة غيرنا
             net.random = false; net.ffaCd = 0;
             net.live = false; if (!keepMsg) netMsg('');
             if (was) { hideResult(); startDemo(); $('start-overlay').classList.add('hidden'); $('online').classList.remove('hidden'); }
@@ -4896,6 +4902,7 @@ video {
             if (!r || r.h !== p.peer || !Array.isArray(r.slots) || !Array.isArray(r.order)) return;
             const cur = net.roster; if (!cur) netMsg('');
             if (cur && cur.h !== r.h && (r.t < cur.t || r.t === cur.t && r.h > cur.h)) return;
+            if (net.creating && r.h !== net.me) return retryCode(); // الرمز مستخدم
             net.creating = false;
             net.roster = { t: num(r.t, 0, 1e6), h: r.h, order: r.order.slice(0, 6).map(String), mode: r.mode === 1 ? 1 : r.mode === 3 ? 3 : 2, diff: DIFF[r.diff] ? r.diff : 'normal', slots: [0, 1, 2, 3, 4, 5].map(i => typeof r.slots[i] === 'string' ? r.slots[i] : null), m: num(r.m, 0, 1e15), live: !!r.live };
             syncMatch();
@@ -4936,7 +4943,7 @@ video {
             if (document.hidden) return;
             const r = net.roster;
             if (!r) {
-                if (net.creating) { if (now - net.joinedAt > 1200) { net.creating = false; if (net.random && net.preOrder.length) claimHostRandom(net.homeMode, net.preOrder); else claimHost(); netMsg(''); } }
+                if (net.creating) { if (now - net.joinedAt > 1800) { if (peers.some(p => p.peer !== net.me)) return retryCode(); net.creating = false; if (net.random && net.preOrder.length) claimHostRandom(net.homeMode, net.preOrder); else claimHost(); netMsg(''); } }
                 else if (now - net.joinedAt > 6000) { leaveRoom(true); netMsg('لم أجد غرفة بهذا الرمز.'); }
                 return;
             }
@@ -5186,7 +5193,7 @@ video {
             else $('net-wait').textContent = net.host ? 'اضغط ابدأ المباراة. بانتظار اللاعبين.' : `بانتظار ${peerName(r.h)} ليبدأ المباراة.`;
         }
         $('btn-online').addEventListener('click', openOnline);
-        $('net-create').addEventListener('click', () => enterRoom(String(1000 + Math.floor(Math.random() * 9000)), true, { mode: net.homeMode }));
+        $('net-create').addEventListener('click', () => enterRoom(newCode(), true, { mode: net.homeMode }));
         $('net-join').addEventListener('click', () => {
             const c = $('net-code').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (c.length !== 4) return netMsg('اكتب رمز الغرفة من 4 أرقام.'); enterRoom(c, false);
         });
