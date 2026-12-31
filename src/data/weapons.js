@@ -14,17 +14,18 @@ const W = (name, hands, type, damage, range, windup, side, thrust, overhead) => 
     windup,
     factor: { side, thrust, overhead }
 });
+// damage was retuned from the specification's starting values by simulation (docs/BALANCE.md)
 export const WEAPONS = {
     longsword: W('السيف الطويل', 2, 'cut', 1, 1, 1, 1, 1, 1),
-    sword: W('السيف القصير', 1, 'cut', 0.93, 0.97, 0.85, 1.07, 0.88, 1.07),
-    falchion: W('السيف العربي', 1, 'cut', 1, 0.9, 0.92, 1.25, 0.73, 1.1),
-    axe: W('الفأس', 2, 'chop', 1, 0.99, 1.29, 1.25, 0.64, 1.2),
+    sword: W('السيف القصير', 1, 'cut', 1.0, 0.97, 0.85, 1.07, 0.88, 1.07),
+    falchion: W('السيف العربي', 1, 'cut', 1.07, 0.9, 0.92, 1.25, 0.73, 1.1),
+    axe: W('الفأس', 2, 'chop', 0.84, 0.99, 1.29, 1.25, 0.64, 1.2),
     spear: { ...W('الرمح', 2, 'cut', 0.83, 1.39, 1.25, 1.21, 1.1, 0.73), closePenalty: true },
-    mace: W('الصولجان', 1, 'blunt', 0.79, 0.89, 0.8, 1.26, 0.8, 1.01),
-    dagger: { ...W('الخنجر', 1, 'cut', 0.83, 0.76, 0.7, 0.95, 1.1, 0.95), noCleave: true },
-    maul: { ...W('مطرقة الحرب', 2, 'blunt', 0.97, 0.92, 1.51, 1.29, 0.56, 1.24), knockback: 1.4 },
-    greatsword: { ...W('السيف العظيم', 2, 'cut', 1.17, 1.11, 1.29, 1.07, 0.78, 1.19), sideArc: 1.45 },
-    halberd: { ...W('المطرد', 2, 'chop', 1.07, 1.27, 1.39, 1.05, 0.94, 1.03), closePenalty: true }
+    mace: W('الصولجان', 1, 'blunt', 0.8, 0.89, 0.8, 1.26, 0.8, 1.01),
+    dagger: { ...W('الخنجر', 1, 'cut', 1.41, 0.76, 0.7, 0.95, 1.1, 0.95), noCleave: true },
+    maul: { ...W('مطرقة الحرب', 2, 'blunt', 0.87, 0.92, 1.51, 1.29, 0.56, 1.24), knockback: 1.4 },
+    greatsword: { ...W('السيف العظيم', 2, 'cut', 0.97, 1.11, 1.29, 1.07, 0.78, 1.19), sideArc: 1.45 },
+    halberd: { ...W('المطرد', 2, 'chop', 0.79, 1.27, 1.39, 1.05, 0.94, 1.03), closePenalty: true }
 };
 export const TYPES = {
     cut: { bonus: 0, drain: 0 },
