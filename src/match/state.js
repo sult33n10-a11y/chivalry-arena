@@ -21,6 +21,7 @@ export function setup2() {
     G.difficulty = DIFF[store.get('difficulty', '')] ? store.get('difficulty', '') : 'normal';
     G.round = 1;
     G.count = 0;
+    G.training = null;
     G.scoreBlue = 0;
     G.scoreRed = 0;
     G.scores = [0, 0, 0, 0, 0];

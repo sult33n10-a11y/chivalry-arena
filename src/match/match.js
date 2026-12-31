@@ -1,3 +1,4 @@
+import { stopTraining } from './training.js';
 import { COUNTDOWN } from '../combat/rules.js';
 import { sfx } from '../audio/sfx.js';
 import { Knight, fighters } from '../combat/knight.js';
@@ -71,6 +72,7 @@ export function startMatch(n) {
     launch(n);
 }
 export function launch(n) {
+    stopTraining();
     sfx.init();
     G.demo = false;
     sfx.setLive(true);
@@ -116,6 +118,7 @@ export function countdown() {
     banner(String(n), title);
 }
 export function startDemo() {
+    stopTraining();
     net.live = false;
     G.demo = true;
     G.mode = 2;
@@ -244,6 +247,7 @@ export function finishMatch() {
     $('result-overlay').classList.add('flex');
 }
 export function checkRound(dt) {
+    if (G.training && G.phase === 'fight') return; // التدريب بلا وقت ولا نهاية جولة
     if (net.live && !net.host) {
         G.timer -= G.phase === 'fight' ? dt : 0;
         G.phaseT -= dt;

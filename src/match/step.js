@@ -1,3 +1,4 @@
+import { trainerThink } from './training.js';
 import { pickTarget, think } from '../ai/ai.js';
 import { fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
@@ -33,7 +34,8 @@ export function step(dt) {
             if (!f.target || !f.target.alive) f.target = pickTarget(f);
             [f.moveX, f.moveZ] = moveVector();
             if (f.wantParry && f.st === 'recover') f.parry();
-        } else think(f, dt);
+        } else if (G.training) trainerThink(f, dt);
+        else think(f, dt);
     }
     fighters.forEach(f => f.update(dt));
     checkRound(dt);

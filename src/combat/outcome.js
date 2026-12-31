@@ -1,7 +1,8 @@
 import { registerHit } from './rules.js';
 import { sfx } from '../audio/sfx.js';
 import { G } from '../core/shared.js';
-import { ATTACK_DATA, HEAVY, PARRY } from '../data/combat.js';
+import { ATTACK_DATA, HEAVY, PARRY, family } from '../data/combat.js';
+import { trainingEvent } from '../match/training.js';
 import { shake } from '../match/state.js';
 import { TEAM } from '../scene/knight-assets.js';
 import { spawnEffekseerRing, spawnSparks } from '../scene/particles.js';
@@ -44,6 +45,15 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             shake(s);
         }
     };
+    if (G.training && kind !== 'clash') {
+        if (mine) trainingEvent(kind === 'crush' ? 'guard' : kind);
+        if (byMe && kind === 'hit') {
+            trainingEvent(family(type));
+            if (from.charged) trainingEvent('heavy');
+            if (from.fromRiposte) trainingEvent('riposte');
+        }
+        if (byMe && kind === 'counter') trainingEvent('counter');
+    }
     if (kind === 'dodge') {
         if (us) popup('تفادي!', '#a7f3d0', v);
         return;
@@ -127,7 +137,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     }
     shove(v, heavy ? 4.6 : 3);
     if (A) from.landed = true;
-    if (V) v.hp = Math.max(0, v.hp - dmg);
+    if (V) v.hp = Math.max(G.training ? 1 : 0, v.hp - dmg);
     spawnSparks(point, TEAM[v.team].spark, (heavy ? 16 : 10) * G.fxScale, 6);
     if (dmg > 9) sfx.playHitThud(heavy, point);
     else sfx.playKick(point);

@@ -1,3 +1,4 @@
+import { pollGamepad } from './ui/gamepad.js';
 // Startup order and the game loop.
 import { G } from './core/shared.js';
 import { startDemo } from './match/match.js';
@@ -36,11 +37,14 @@ import * as netLobby from './net/lobby.js';
 import * as netRoom from './net/room.js';
 import * as netSync from './net/sync.js';
 import * as uiOnline from './ui/online.js';
+import * as uiGamepad from './ui/gamepad.js';
+import * as uiTraining from './ui/training-menu.js';
 
 export let last, frames, fpsT, slowFor;
 
 export function loop(now) {
     requestAnimationFrame(loop);
+    pollGamepad();
     const real = (now - last) / 1000;
     last = now;
     if (!G.paused) {
@@ -108,6 +112,8 @@ const STEPS = [
     netLobby.setup1,
     netRoom.setup1,
     netSync.setup1,
-    uiOnline.setup1
+    uiOnline.setup1,
+    uiGamepad.setup1,
+    uiTraining.setup1
 ];
 if (STEPS.every(step_ => step_() !== false)) start();

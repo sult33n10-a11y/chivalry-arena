@@ -38,8 +38,8 @@ export function joyMove(e) {
 
 export function moveVector() {
     const k = input.keys;
-    let x = input.jx + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0),
-        y = input.jy + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
+    let x = input.jx + (input.gx || 0) + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0),
+        y = input.jy + (input.gy || 0) + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
     const l = Math.hypot(x, y);
     if (l < 0.12) return [0, 0];
     if (l > 1) {

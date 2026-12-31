@@ -2122,3 +2122,24 @@ video {
     20%, 60% { transform: translateX(-4px); }
     40%, 80% { transform: translateX(4px); }
 }
+
+/* التدريب ويد التحكم */
+#btn-training { min-height: 46px; color: #f0dcae; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(212, 175, 55, 0.45); }
+#train-bar { position: fixed; z-index: 34; left: 50%; top: 32%; transform: translateX(-50%); width: min(420px, 92vw); display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 14px; background: rgba(8, 6, 4, 0.78); border: 1px solid rgba(212, 175, 55, 0.45); direction: rtl; pointer-events: none; }
+#train-bar p { margin: 0; flex: 1; font-size: 13px; font-weight: 800; color: #ffe9b0; }
+#train-bar button { pointer-events: auto; min-height: 44px; min-width: 56px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(0, 0, 0, 0.5); color: #f0dcae; font-weight: 800; }
+#train-bar.hidden, .ask.hidden { display: none; }
+.editing #train-bar { display: none; }
+.ask { position: fixed; inset: 0; z-index: 75; display: flex; padding: 16px; background: rgba(8, 6, 4, 0.75); direction: rtl; text-align: center; }
+.ask > div { margin: auto; width: min(360px, 100%); padding: 22px; border-radius: 20px; }
+.ask h2 { font-size: 24px; font-weight: 900; margin: 0 0 8px; }
+.ask p { margin: 0 0 16px; }
+.ask div div { display: flex; gap: 10px; }
+.ask button { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(0, 0, 0, 0.4); color: #f0dcae; font-weight: 800; cursor: pointer; }
+.ask button.gold { background: #d9a53a; color: #1c1206; }
+#pad-section summary { min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 800; cursor: pointer; }
+#pad-map { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body.pad .combat-btn .key-hint { display: block !important; }
+button:focus { outline: 3px solid #ffe08a; outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+body.pad button:focus { outline: 3px solid #ffe08a; }

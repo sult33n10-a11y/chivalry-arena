@@ -1,3 +1,4 @@
+import { trainingEvent } from '../match/training.js';
 import { MORPH, canMorph, morphTiming } from './rules.js';
 import { DIFF } from '../ai/ai.js';
 import { sfx } from '../audio/sfx.js';
@@ -328,6 +329,7 @@ export function setup1() {
             this.hitSet.clear();
             this.swing = ++G.swingCounter;
             this.power = this.riposte > 0 ? 1.25 : 1;
+            this.fromRiposte = this.riposte > 0;
             this.charged = false;
             this.armor = this.riposte > 0;
             this.counter = counter ? 0.5 : 0;
@@ -352,6 +354,7 @@ export function setup1() {
             this.t = this.windStart = next.t;
             this.windT = Math.max(next.t + 0.1, next.dur * 0.8);
             this.morphFx();
+            if (this === G.player) trainingEvent('morph');
             if (this === G.player && !G.demo) popup('تبديل', '#fde68a', this);
             return true;
         }
@@ -399,6 +402,7 @@ export function setup1() {
             this.spend(24);
             this.attack = null;
             this.set('dash', 0.3);
+            if (this === G.player && G.training && fighters.some(f => f !== this && (f.st === 'windup' || f.st === 'active'))) trainingEvent('dodge');
             this.invuln = 0.22;
             this.dashX = x;
             this.dashZ = z;
@@ -411,6 +415,7 @@ export function setup1() {
             if (!this.alive || this.st !== 'idle' || !this.bandages || this.hp > 94) return false;
             this.bandages--;
             this.set('heal', BANDAGE.time);
+            if (this === G.player) trainingEvent('bandage');
             sfx.playBandage(this.pos);
             return true;
         }

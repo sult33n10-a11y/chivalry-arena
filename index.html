@@ -263,6 +263,7 @@
 
             <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
             <!-- Difficulty -->
+            <button id="btn-training" class="w-full mb-3 rounded-xl font-bold cursor-pointer">جولة التدريب</button>
             <div class="diff-row" role="group" aria-label="الصعوبة">
                 <button data-diff="easy">سهل</button><button data-diff="normal">متوسط</button><button data-diff="hard">صعب</button>
             </div>
@@ -292,6 +293,10 @@
             <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="100"></label>
             <div class="two"><button id="btn-mute">الصوت: يعمل</button><button id="btn-quality">الجودة: فائقة</button></div>
             <button id="btn-shake">اهتزاز الشاشة: يعمل</button>
+            <details id="pad-section">
+                <summary>يد التحكم</summary>
+                <div id="pad-map"></div>
+            </details>
             <button id="settings-close">رجوع</button>
         </div>
     </div>
@@ -333,6 +338,26 @@
         <p id="edit-warn" class="hidden" role="alert">الأزرار متداخلة أو فوق منطقة ممنوعة. حرّك المحدد بالأحمر قبل الحفظ.</p>
         <label>حجم الزر المحدد<input id="edit-size" type="range" min="60" max="170" value="100" disabled></label>
         <div><button id="edit-save" class="gold">حفظ</button><button id="edit-cancel">إلغاء</button><button id="edit-reset">الافتراضي</button></div>
+    </div>
+
+    <!-- TRAINING -->
+    <div id="train-bar" class="hidden">
+        <p><b id="train-mark"></b> <span id="train-text"></span></p>
+        <button id="train-exit">إنهاء</button>
+    </div>
+    <div id="train-offer" class="ask hidden" role="dialog" aria-label="التدريب">
+        <div class="medieval-panel">
+            <h2 class="gold-text">أول مرة في الساحة؟</h2>
+            <p>جولة تدريب قصيرة تعلمك الضرب والصد.</p>
+            <div><button id="train-yes" class="gold">ابدأ التدريب</button><button id="train-skip">تخطّي</button></div>
+        </div>
+    </div>
+    <div id="train-done" class="ask hidden" role="dialog" aria-label="انتهى التدريب">
+        <div class="medieval-panel">
+            <h2 class="gold-text">أتممت التدريب</h2>
+            <p>صرت جاهزاً للحلبة.</p>
+            <div><button id="train-ok" class="gold">حسناً</button></div>
+        </div>
     </div>
 
     <!-- QUIT MATCH CONFIRM -->
