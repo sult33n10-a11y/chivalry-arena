@@ -2327,15 +2327,8 @@ video {
 
             <button id="btn-resume" class="hidden w-full mb-3 py-3 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 cursor-pointer">متابعة المباراة</button>
             <button id="btn-quit-match" class="hidden">مغادرة المباراة والعودة للقائمة الرئيسية</button>
-            <button id="btn-menu-settings" class="w-full mb-3 rounded-xl font-bold text-amber-200 border border-amber-400/50 bg-stone-900/80 cursor-pointer">الإعدادات وأماكن الأزرار</button>
-            <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
-            <button id="btn-fullscreen">ملء الشاشة ⛶</button>
-            <!-- Difficulty -->
-            <div class="diff-row" role="group" aria-label="الصعوبة">
-                <button data-diff="easy">سهل</button><button data-diff="normal">متوسط</button><button data-diff="hard">صعب</button>
-            </div>
             <!-- Mode Selector: ضد الفارس الآلي (1 ضد 1 فقط) -->
-            <div class="grid grid-cols-1 gap-2 sm:gap-3 mb-4">
+            <div class="grid grid-cols-1 gap-2 sm:gap-3 mb-3">
                 <button id="select-1v1" class="group rounded-2xl p-4 border-2 border-amber-400/80 bg-gradient-to-b from-amber-900/50 to-stone-950/80 hover:from-amber-800/60 transition cursor-pointer shadow-lg">
                     <div class="text-2xl mb-1">🛡️⚔️</div>
                     <div class="text-lg font-black text-amber-200 group-hover:text-white">1 ضد 1 ضد الفارس الآلي</div>
@@ -2343,6 +2336,13 @@ video {
                 </button>
             </div>
 
+            <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
+            <!-- Difficulty -->
+            <div class="diff-row" role="group" aria-label="الصعوبة">
+                <button data-diff="easy">سهل</button><button data-diff="normal">متوسط</button><button data-diff="hard">صعب</button>
+            </div>
+            <button id="btn-menu-settings" class="w-full mb-3 rounded-xl font-bold text-amber-200 border border-amber-400/50 bg-stone-900/80 cursor-pointer">الإعدادات وأماكن الأزرار</button>
+            <button id="btn-fullscreen">ملء الشاشة ⛶</button>
             <div class="text-[11px] sm:text-xs text-amber-100/65 bg-black/40 rounded-xl p-3 border border-amber-500/20 leading-relaxed">
                 <strong class="text-amber-300">التحكم:</strong> اللمس على الشاشة أو الكيبورد:
                 <span class="mx-1">WASD</span> حركة •
