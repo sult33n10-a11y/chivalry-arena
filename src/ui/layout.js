@@ -57,10 +57,10 @@ export function applyLayout() {
     if (editing) checkLayout();
 }
 export function forbiddenRects() {
-    const hidden = ['ally-hud', 'enemy2-hud', 'voice-bar'].map($).filter(el => el.classList.contains('hidden'));
+    const hidden = ['ally-hud', 'enemy2-hud', 'mic'].map($).filter(el => el.classList.contains('hidden'));
     hidden.forEach(el => el.classList.remove('hidden'));
-    const rects = [...document.querySelectorAll('#hud-top .bar-bg'), $('voice-toggle')]
-        .map(el => [el.id === 'voice-toggle' ? 'mic' : 'bars', el.closest('.medieval-panel.flex') || el])
+    const rects = [...document.querySelectorAll('#hud-top .bar-bg'), $('mic')]
+        .map(el => [el.id === 'mic' ? 'mic' : 'bars', el.closest('.medieval-panel.flex') || el])
         .map(([n, el]) => [n, el.getBoundingClientRect()]);
     hidden.forEach(el => el.classList.add('hidden'));
     rects.push(['danger', { left: DANGER.x0 * innerWidth, right: DANGER.x1 * innerWidth, top: DANGER.y0 * innerHeight, bottom: DANGER.y1 * innerHeight }]);

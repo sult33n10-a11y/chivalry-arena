@@ -87,6 +87,16 @@
                         </div>
                     </div>
                 </div>
+                <button id="mic" class="hidden pointer-events-auto" data-state="off" dir="rtl">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                        <path class="slash" d="M4 4l16 16" />
+                    </svg>
+                    <span class="warn">!</span>
+                </button>
+                <span id="speakers" class="text-[10px] font-bold text-emerald-300" dir="rtl"></span>
+                <span id="net-quality" class="text-[10px] font-bold" dir="rtl"></span>
                 <!-- Blue Ally (2v2 only) -->
                 <div id="ally-hud" class="medieval-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 hidden">
                     <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-blue-600 to-slate-900 border border-blue-300/70 flex items-center justify-center shrink-0">
@@ -115,10 +125,6 @@
                     <span id="score-red" class="text-red-400 text-base sm:text-lg tabular-nums">0</span>
                 </div>
                 <button id="menu-btn" class="pointer-events-auto mt-1 text-[10px] text-amber-200/80 hover:text-amber-100 underline underline-offset-2 cursor-pointer">القائمة</button>
-                <div id="voice-bar" class="hidden">
-                    <button id="voice-toggle">🎤 ميكروفون: مغلق</button>
-                    <input id="voice-volume" type="range" min="0" max="100" value="100">
-                </div>
             </div>
 
             <!-- Right: Red Team (Enemies) -->
@@ -251,6 +257,7 @@
 
             <button id="btn-resume" class="hidden w-full mb-3 py-3 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 cursor-pointer">متابعة المباراة</button>
             <p id="menu-live-note" class="hidden">المباراة مستمرة أثناء فتح القائمة</p>
+            <div id="voice-people" class="hidden"></div>
             <button id="btn-quit-match" class="hidden">مغادرة المباراة والعودة للقائمة الرئيسية</button>
             <!-- Mode Selector: ضد الفارس الآلي (1 ضد 1 فقط) -->
             <div class="grid grid-cols-1 gap-2 sm:gap-3 mb-3">
@@ -261,6 +268,7 @@
                 </button>
             </div>
 
+                        <button id="btn-social" class="hidden w-full mb-3 rounded-xl font-bold cursor-pointer">حسابي وأصدقائي</button>
             <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
             <!-- Difficulty -->
             <button id="btn-training" class="w-full mb-3 rounded-xl font-bold cursor-pointer">جولة التدريب</button>
@@ -292,6 +300,7 @@
             <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="70"></label>
             <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="100"></label>
             <div class="two"><button id="btn-mute">الصوت: يعمل</button><button id="btn-quality">الجودة: فائقة</button></div>
+            <button id="btn-fps">عرض FPS: مغلق</button>
             <button id="btn-shake">اهتزاز الشاشة: يعمل</button>
             <details id="pad-section">
                 <summary>يد التحكم</summary>
@@ -375,6 +384,43 @@
             <p id="promo-reward"></p>
             <div><button id="promo-equip" class="gold">جهّزه الآن</button><button id="promo-close">لاحقاً</button></div>
         </div>
+    </div>
+
+    <div id="social" class="sheet hidden" role="dialog" aria-label="حسابي وأصدقائي">
+        <div class="medieval-panel">
+            <h2 class="gold-text">حسابي وأصدقائي</h2>
+            <p id="social-msg" role="status"></p>
+            <section>
+                <h3>الحساب</h3>
+                <p>رقمك: <b id="acc-id" class="code" dir="ltr"></b> <button id="acc-copy">نسخ</button></p>
+                <div class="row"><input id="acc-name" maxlength="14" aria-label="الاسم" placeholder="الاسم"><button id="acc-save">حفظ الاسم</button></div>
+                <label><input id="acc-strangers" type="checkbox"> استقبال التحديات من غير الأصدقاء</label>
+                <button id="acc-reissue">رمز استرداد جديد (يلغي القديم)</button>
+                <details>
+                    <summary>استرداد حساب آخر</summary>
+                    <input id="rec-id" dir="ltr" placeholder="FRS-XXXX-XXXX" aria-label="رقم الحساب">
+                    <input id="rec-code" dir="ltr" placeholder="رمز الاسترداد" aria-label="رمز الاسترداد">
+                    <button id="rec-go">استرداد</button>
+                </details>
+                <button id="acc-delete">حذف الحساب</button>
+            </section>
+            <section>
+                <h3>الفريق (لاعبان)</h3>
+                <div id="party-list"></div>
+                <div class="row"><button id="party-ready">جاهز</button><button id="party-search" class="gold">ابحث 2 ضد 2</button><button id="party-leave">غادر الفريق</button></div>
+            </section>
+            <section>
+                <h3>الأصدقاء</h3>
+                <div class="row"><input id="friend-id" dir="ltr" placeholder="FRS-XXXX-XXXX" aria-label="رقم لاعب"><button id="friend-add">إضافة</button><button id="friend-challenge">تحدَّه</button></div>
+                <div id="friend-list"></div>
+                <p class="hint">من أغلق اللعبة لا يصله إشعار.</p>
+            </section>
+            <button id="social-close">رجوع</button>
+        </div>
+    </div>
+    <div id="invite" class="hidden" role="alertdialog" aria-label="دعوة">
+        <span id="invite-text"></span>
+        <button id="invite-yes" class="gold">قبول</button><button id="invite-no">رفض</button>
     </div>
 
     <!-- QUIT MATCH CONFIRM -->

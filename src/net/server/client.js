@@ -74,6 +74,9 @@ export async function recover(id, recovery) {
     disconnect();
     return made.recovery;
 }
+export async function reissue() {
+    return (await api('POST', '/v1/me/recovery')).recovery;
+}
 export async function remove() {
     await api('DELETE', '/v1/me', { confirm: 'delete' });
     disconnect();

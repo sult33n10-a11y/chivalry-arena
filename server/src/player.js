@@ -43,6 +43,11 @@ export class Player {
         for (const ws of this.ctx.getWebSockets()) ws.close(4001, 'moved');
         return true;
     }
+    async reissue(recoveryHash) {
+        const d = await this.load();
+        d.recoveryHash = recoveryHash;
+        await this.save();
+    }
     async me() {
         const d = await this.load();
         return { id: d.id, name: d.name, acceptStrangers: d.acceptStrangers, ...publicProfile(d.profile), loadout: d.profile.loadout };

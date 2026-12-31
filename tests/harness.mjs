@@ -21,7 +21,7 @@ function testBuild(file, src, port) {
     if (file === '/src/net/mqtt.js' || file === '/src/net/transport.js') src = src.replace(/MQTT_BROKERS = \[[^\]]*\]/, `MQTT_BROKERS = ['ws://127.0.0.1:${port}/mqtt']`);
     if (file === '/src/core/shared.js') return src;
     if (file !== '/src/main.js') {
-        const names = [...src.matchAll(/^export let ([^;]+);/gm)].flatMap(m => m[1].split(',').map(x => x.trim()));
+        const names = [...src.matchAll(/^export let ([^;]+);/gm)].flatMap(m => m[1].split(',').map(x => x.split('=')[0].trim()));
         return src + `\nexport function __set(n, v) { ${names.map(n => `if (n === '${n}') ${n} = v;`).join(' ')} }\n`;
     }
     if (!src.includes('/*TEST*/')) throw new Error('missing /*TEST*/ marker');

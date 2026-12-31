@@ -1,6 +1,7 @@
 import { iceServers } from '../net/server/room.js';
-import { $ } from '../core/storage.js';
-import { net } from '../net/common.js';
+import { $, store } from '../core/storage.js';
+import { sfx } from './sfx.js';
+import { net, peerName } from '../net/common.js';
 import { dec8, utf8 } from '../net/mqtt.js';
 import { dc } from '../net/rtc.js';
 import { SELF_ID } from '../net/transport.js';
@@ -8,12 +9,74 @@ import { popup } from '../ui/hud.js';
 
 export let STUN, voice, voiceRoute;
 
+const LABEL = {
+    off: 'الميكروفون مغلق',
+    asking: 'بانتظار إذن الميكروفون',
+    on: 'الميكروفون يعمل',
+    denied: 'الميكروفون مرفوض'
+};
+let prefs = { vol: {}, muted: [], all: false },
+    listed = '';
+const savePrefs = () => store.set('voice', JSON.stringify(prefs));
+const levelOf = id => (prefs.all || prefs.muted.includes(id) ? 0 : (prefs.vol[id] ?? 1));
+
 export function updateVoiceUI() {
-    const bar = $('voice-bar');
-    if (!bar) return;
-    bar.classList.toggle('hidden', !(net.live && voice.up));
-    $('voice-toggle').textContent = voice.on ? '🎤 ميكروفون: مفتوح' : '🎤 ميكروفون: مغلق';
-    $('voice-toggle').classList.toggle('voice-on', voice.on);
+    const mic = $('mic');
+    if (!mic) return;
+    mic.classList.toggle('hidden', !(net.live && voice.up));
+    mic.dataset.state = voice.state;
+    mic.setAttribute('aria-label', LABEL[voice.state]);
+    mic.setAttribute('aria-pressed', voice.on);
+    listVoices();
+}
+// mute and volume for each player, in the match menu
+function listVoices() {
+    const ids = voice.up ? [...voice.pcs.keys()] : [];
+    const key = JSON.stringify([ids, prefs]);
+    if (key === listed) return;
+    listed = key;
+    $('voice-people').classList.toggle('hidden', !ids.length);
+    const row = (id, text) => {
+        const d = document.createElement('div'),
+            name = document.createElement('span'),
+            mute = document.createElement('button'),
+            vol = document.createElement('input');
+        d.className = 'row';
+        name.textContent = text;
+        mute.textContent = prefs.muted.includes(id) ? 'مكتوم' : 'كتم';
+        mute.addEventListener('click', () => {
+            prefs.muted = prefs.muted.includes(id) ? prefs.muted.filter(x => x !== id) : [...prefs.muted, id].slice(-200);
+            applyLevels();
+        });
+        vol.type = 'range';
+        vol.max = 100;
+        vol.value = Math.round((prefs.vol[id] ?? 1) * 100);
+        vol.setAttribute('aria-label', 'مستوى صوت ' + text);
+        vol.addEventListener('change', () => {
+            prefs.vol[id] = vol.value / 100;
+            applyLevels();
+        });
+        d.append(name, mute, vol);
+        return d;
+    };
+    const all = document.createElement('button');
+    all.textContent = prefs.all ? 'الجميع مكتوم' : 'كتم الجميع';
+    all.addEventListener('click', () => {
+        prefs.all = !prefs.all;
+        applyLevels();
+    });
+    $('voice-people').replaceChildren(all, ...ids.map(id => row(id, peerName(id))));
+}
+function applyLevels() {
+    savePrefs();
+    for (const [id, el] of voice.els) el.volume = levelOf(id);
+    listVoices();
+}
+// in 2v2 the voice never goes to the other team
+function teammate(id) {
+    const r = net.roster;
+    if (!r || r.mode !== 2) return true;
+    return r.slots.indexOf(id) % 2 === r.slots.indexOf(net.me) % 2;
 }
 
 export function setup1() {
@@ -24,13 +87,12 @@ export function setup1() {
         els: new Map(),
         chain: new Map(),
         mic: null,
+        meters: new Map(),
         on: false,
         up: false,
-        vol: 1,
-        setVol(v) {
-            this.vol = v;
-            for (const el of this.els.values()) el.volume = v;
-        },
+        state: 'off',
+        wanted: false, // the choice is kept between matches, never between visits
+        ready: false,
         sig(id, msg) {
             if (net.room) {
                 msg = Object.assign({ to: id }, msg);
@@ -56,7 +118,9 @@ export function setup1() {
         },
         sendMic(pc) {
             const tr = this.audioOf(pc);
-            if (tr) tr.sender.replaceTrack(this.on && this.mic ? this.mic.getAudioTracks()[0] : null).catch(() => {});
+            const id = [...this.pcs].find(([, p]) => p === pc)?.[0];
+            const track = this.on && this.mic && teammate(id) ? this.mic.getAudioTracks()[0] : null;
+            if (tr) tr.sender.replaceTrack(track).catch(() => {});
         },
         makePc(id, sid) {
             const pc = new RTCPeerConnection({ iceServers: iceServers || [{ urls: STUN }] });
@@ -83,7 +147,8 @@ export function setup1() {
                 this.els.set(id, el);
             }
             el.srcObject = st;
-            el.volume = this.vol;
+            el.volume = levelOf(id);
+            this.meter(id, st);
             el.play().catch(() => addEventListener('pointerdown', () => el.play().catch(() => {}), { once: true }));
         },
         drop(id) {
@@ -100,7 +165,38 @@ export function setup1() {
                 el.srcObject = null;
                 this.els.delete(id);
             }
+            this.meters.delete(id);
             dc.drop(id);
+        },
+        // who is talking, from the sound that actually arrives
+        meter(id, stream) {
+            if (!sfx.ctx) return;
+            try {
+                const an = sfx.ctx.createAnalyser();
+                an.fftSize = 256;
+                sfx.ctx.createMediaStreamSource(stream).connect(an);
+                this.meters.set(id, an);
+            } catch {
+                /* no meter for this stream */
+            }
+        },
+        talking() {
+            const buf = new Uint8Array(256);
+            return [...this.meters]
+                .filter(([, an]) => {
+                    an.getByteTimeDomainData(buf);
+                    return buf.some(v => Math.abs(v - 128) > 8);
+                })
+                .map(([id]) => id);
+        },
+        release() {
+            this.on = false;
+            this.meters.delete('me');
+            if (this.mic) {
+                this.mic.getTracks().forEach(t => t.stop());
+                this.mic = null;
+            }
+            for (const pc of this.pcs.values()) this.sendMic(pc);
         },
         handle(id, msg) {
             const next = (this.chain.get(id) || Promise.resolve()).then(() => this.signal(id, msg)).catch(() => {});
@@ -142,29 +238,45 @@ export function setup1() {
                 pc._ice = [];
             }
         },
-        async toggleMic() {
-            if (!this.up) return;
-            if (this.on) {
-                this.on = false;
-                for (const pc of this.pcs.values()) this.sendMic(pc);
-                if (this.mic) {
-                    this.mic.getTracks().forEach(t => t.stop());
-                    this.mic = null;
-                }
-            } else {
-                const ok = await this.micUp();
-                if (!ok) {
-                    popup('تعذر فتح الميكروفون', '#fca5a5');
-                    return;
-                }
-                if (!this.up) {
-                    this.mic.getTracks().forEach(t => t.stop());
-                    this.mic = null;
-                    return;
-                }
-                this.on = true;
-                for (const pc of this.pcs.values()) this.sendMic(pc);
+        async turnOn() {
+            this.state = 'asking';
+            updateVoiceUI();
+            let before = 'prompt';
+            try {
+                before = (await navigator.permissions.query({ name: 'microphone' })).state;
+            } catch {
+                /* not supported: treated as asking for the first time */
             }
+            if (!(await this.micUp())) {
+                this.state = 'denied';
+                popup('الميكروفون مرفوض: فعّله من إعدادات الموقع في المتصفح', '#fca5a5');
+                return updateVoiceUI();
+            }
+            if (!this.up) {
+                this.release();
+                this.state = 'off';
+                return updateVoiceUI();
+            }
+            // the first permission only prepares the mic: the next tap starts it
+            if (before === 'prompt' && !this.ready) {
+                this.ready = true;
+                this.release();
+                this.state = 'off';
+                popup('المايك جاهز، اضغط للتشغيل', '#86efac');
+                return updateVoiceUI();
+            }
+            this.ready = this.wanted = this.on = true;
+            this.state = 'on';
+            this.meter('me', this.mic);
+            for (const pc of this.pcs.values()) this.sendMic(pc);
+            updateVoiceUI();
+        },
+        toggleMic() {
+            if (!this.up || this.state === 'asking') return;
+            if (!this.on) return this.turnOn();
+            this.wanted = false;
+            this.release();
+            this.state = 'off';
             updateVoiceUI();
         },
         ensure(id) {
@@ -191,6 +303,16 @@ export function setup1() {
             const others = () => ((net.roster && net.roster.slots) || []).filter(id => id && id !== net.me);
             others().forEach(id => this.ensure(id));
             // إعادة إنشاء قنوات البيانات/الصوت لأي طرف انقطع اتصاله
+            this.talkTimer = setInterval(() => {
+                const who = this.talking();
+                $('mic').classList.toggle('speaking', who.includes('me'));
+                $('speakers').textContent = who
+                    .filter(id => id !== 'me' && levelOf(id))
+                    .map(id => '🔊 ' + peerName(id))
+                    .join(' ');
+                listVoices();
+            }, 200);
+            if (this.wanted) this.turnOn();
             this.meshTimer = setInterval(() => {
                 if (this.up && net.live)
                     others().forEach(id => {
@@ -205,13 +327,12 @@ export function setup1() {
                 clearInterval(this.meshTimer);
                 this.meshTimer = 0;
             }
+            clearInterval(this.talkTimer);
+            $('speakers').textContent = '';
             for (const id of [...this.pcs.keys()]) this.drop(id);
             this.chain.clear();
-            if (this.mic) {
-                this.mic.getTracks().forEach(t => t.stop());
-                this.mic = null;
-            }
-            this.on = false;
+            this.release();
+            if (this.state !== 'denied') this.state = 'off';
             updateVoiceUI();
         }
     };
@@ -225,6 +346,10 @@ export function setup1() {
         }
         if (m && m.to === net.me) voice.handle(id, m);
     };
-    $('voice-toggle').addEventListener('click', () => voice.toggleMic());
-    $('voice-volume').addEventListener('input', e => voice.setVol(e.target.value / 100));
+    try {
+        prefs = { ...prefs, ...JSON.parse(store.get('voice', '{}')) };
+    } catch {
+        /* keep the defaults */
+    }
+    $('mic').addEventListener('click', () => voice.toggleMic());
 }

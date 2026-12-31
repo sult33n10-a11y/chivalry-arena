@@ -125,6 +125,11 @@ export async function handle(request, env) {
             await player.remove();
             return json({ ok: true }, 200, origin);
         }
+        if (route === 'POST /v1/me/recovery') {
+            const recovery = newRecovery();
+            await player.reissue(await sha256(recovery));
+            return json({ recovery }, 200, origin);
+        }
         if (route === 'GET /v1/matches') return json(await player.history(Math.max(0, +url.searchParams.get('cursor') || 0)), 200, origin);
         if (route === 'POST /v1/solo-result') {
             await limit(env, request, 'solo', 30, 3600000);

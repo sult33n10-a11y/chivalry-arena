@@ -138,6 +138,7 @@ export function setup1() {
     ping = {
         rtt: new Map(),
         pend: new Map(),
+        seen: new Map(),
         seq: 0,
         timer: 0,
         req(peer) {
@@ -145,6 +146,12 @@ export function setup1() {
             const q = ++this.seq,
                 t = performance.now();
             this.pend.set(q, { peer, t });
+            // a probe with no answer in 3 s counts as lost
+            for (const [k, p] of this.pend)
+                if (t - p.t > 3000) {
+                    this.pend.delete(k);
+                    this.mark(p.peer, false);
+                }
             if (dc.open(peer)) dc.sendEv(peer, { p: q });
             else if (netTransport.client && netTransport.client.ok)
                 netTransport.client.publish(NS + '/' + net.code + '/s/' + SELF_ID, utf8(JSON.stringify({ q, to: peer, t })));
@@ -166,6 +173,15 @@ export function setup1() {
             if (!p || p.peer !== from) return;
             this.rtt.set(from, Math.max(1, Math.round(performance.now() - p.t)));
             this.pend.delete(q);
+            this.mark(from, true);
+        },
+        mark(peer, ok) {
+            const list = [...(this.seen.get(peer) || []), ok].slice(-15);
+            this.seen.set(peer, list);
+        },
+        loss(peer) {
+            const list = this.seen.get(peer) || [];
+            return list.length ? Math.round((list.filter(x => !x).length / list.length) * 100) : 0;
         },
         start() {
             this.stop();
@@ -179,6 +195,7 @@ export function setup1() {
             this.timer = 0;
             this.rtt.clear();
             this.pend.clear();
+            this.seen.clear();
         },
         get(id) {
             return this.rtt.get(id) || 0;

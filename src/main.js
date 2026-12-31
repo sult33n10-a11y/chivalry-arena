@@ -39,6 +39,9 @@ import * as netSync from './net/sync.js';
 import * as uiOnline from './ui/online.js';
 import * as uiGamepad from './ui/gamepad.js';
 import * as uiTraining from './ui/training-menu.js';
+import * as uiAccount from './ui/account.js';
+import * as uiSocial from './ui/social.js';
+import * as uiConnection from './ui/connection.js';
 
 export let last, frames, fpsT, slowFor;
 
@@ -114,6 +117,9 @@ const STEPS = [
     netSync.setup1,
     uiOnline.setup1,
     uiGamepad.setup1,
-    uiTraining.setup1
+    uiTraining.setup1,
+    uiAccount.setup1,
+    uiSocial.setup1,
+    uiConnection.setup1
 ];
 if (STEPS.every(step_ => step_() !== false)) start();
