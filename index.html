@@ -2361,7 +2361,7 @@ video {
         <div class="medieval-panel">
             <h2 class="gold-text">الإعدادات</h2>
             <button id="btn-edit" class="gold">تغيير أماكن الأزرار وأحجامها</button>
-            <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="40"></label>
+            <label>وضوح الأزرار<input id="opacity" type="range" min="30" max="100" value="70"></label>
             <label>مستوى الصوت<input id="volume" type="range" min="0" max="100" value="100"></label>
             <div class="two"><button id="btn-mute">الصوت: يعمل</button><button id="btn-quality">الجودة: فائقة</button></div>
             <button id="settings-close">رجوع</button>
@@ -4233,7 +4233,7 @@ video {
         $('settings-close').addEventListener('click', closeSettings);
         $('btn-edit').addEventListener('click', startEdit);
         const setOpacity = v => { document.documentElement.style.setProperty('--ctl', v / 100); };
-        $('opacity').value = store.get('opacity2', '40'); setOpacity($('opacity').value);
+        $('opacity').value = store.get('opacity2', '70'); setOpacity($('opacity').value);
         $('opacity').addEventListener('input', e => { setOpacity(e.target.value); store.set('opacity2', e.target.value); });
         loadLayout();
 
