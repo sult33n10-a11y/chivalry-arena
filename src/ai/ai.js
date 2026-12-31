@@ -150,8 +150,8 @@ export function setup1() {
     // ============================================================
     DIFF = {
         // tuned with tests/balance (docs/BALANCE.md)
-        easy: { parry: 0.28, perfect: 0.15, dodge: 0.06, gap: 2.9, dmg: 0.45, feint: 0, morph: 0, reread: 0, heavy: 0.08, solo: true },
-        normal: { parry: 0.5, perfect: 0.3, dodge: 0.12, gap: 1.9, dmg: 0.75, feint: 0.06, morph: 0.08, reread: 0.5, heavy: 0.18, solo: true },
-        hard: { parry: 0.55, perfect: 0.34, dodge: 0.16, gap: 1.18, dmg: 1, feint: 0.17, morph: 0.2, reread: 0.8, heavy: 0.28, solo: false }
+        easy: { parry: 0.66, perfect: 0.27, dodge: 0.11, gap: 3.15, dmg: 0.43, feint: 0, morph: 0, reread: 0, heavy: 0.08, solo: true },
+        normal: { parry: 0.57, perfect: 0.3, dodge: 0.12, gap: 2.5, dmg: 0.72, feint: 0.06, morph: 0.08, reread: 0.5, heavy: 0.18, solo: true },
+        hard: { parry: 0.55, perfect: 0.34, dodge: 0.16, gap: 1.18, dmg: 0.99, feint: 0.17, morph: 0.2, reread: 0.8, heavy: 0.28, solo: false }
     };
 }
