@@ -3957,9 +3957,10 @@ video {
                 const fw = net.win;
                 const draw = isFFA() ? (fw == null || fw < 0) : (fw === 'draw');
                 const meWon = isFFA() ? (fw === net.slot) : (fw === 'blue');
+                const champ = isFFA() && !draw ? fighters[fw] : null;
                 $('result-icon').textContent = draw ? '⚔️' : meWon ? '🏆' : '💀';
-                $('result-title').textContent = draw ? 'انتهت المباراة' : meWon ? 'انتصار!' : 'انسحاب الخصم';
-                $('result-subtitle').textContent = draw ? 'غادر اللاعبون المباراة.' : meWon ? 'انسحب خصمك — حُسمت المباراة لصالحك.' : 'انسحب خصمك وانتهت المباراة.';
+                $('result-title').textContent = draw ? 'تعادل' : meWon ? 'انتصار!' : 'هزيمة';
+                $('result-subtitle').textContent = draw ? 'غادر اللاعبون المباراة.' : meWon ? 'انسحب خصمك — حُسمت المباراة لصالحك.' : champ ? 'غادر المنافسون وفاز ' + champ.name + '.' : 'انتهت المباراة وفاز الفريق الآخر.';
                 $('btn-rematch').textContent = 'العودة للقائمة الرئيسية'; $('btn-back-menu').textContent = 'العودة للقائمة الرئيسية';
                 $('start-overlay').classList.add('hidden'); $('result-overlay').classList.remove('hidden'); $('result-overlay').classList.add('flex');
                 return;
