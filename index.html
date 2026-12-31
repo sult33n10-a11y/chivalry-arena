@@ -2008,6 +2008,8 @@ video {
         #online h3 { font-size: 15px; font-weight: 800; color: #ffe08a; margin: 0; }
         #online p { margin: 0; font-size: 14px; color: #e8d7b0; text-align: center; }
         #online p:empty { display: none; }
+        #online #net-mm-count { font-size: 44px; font-weight: 900; color: #ffe08a; line-height: 1.1; }
+        #net-none button { margin-inline-start: 8px; }
         #net-msg { font-weight: 700; color: #ffd27a !important; }
         #online label { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; font-weight: 700; }
         #online input { min-height: 46px; width: 100%; border-radius: 12px; border: 1px solid rgba(212,175,55,.5); background: #14100b; color: #fff3d6; padding: 0 14px; font: 700 16px Tajawal, sans-serif; user-select: text; -webkit-user-select: text; }
@@ -2383,11 +2385,11 @@ video {
                     <div class="join"><input id="net-code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button id="net-join">دخول</button></div>
                     <h3>غرف مفتوحة الآن</h3>
                     <div id="net-rooms"></div>
-                    <p id="net-none">لا توجد غرف بعد. أنشئ غرفة وستظهر لأصدقائك هنا.</p>
+                    <p id="net-none">لا توجد غرف الآن. <button id="net-none-create" class="gold">أنشئ غرفة</button></p>
                 </div>
                 <div id="net-mm-area" class="hidden">
                     <p id="net-mm-msg">جارٍ البحث عن لاعبين...</p>
-                    <p id="net-mm-count">اللاعبون: 1/2</p>
+                    <p id="net-mm-count" dir="ltr">1/2</p>
                     <button id="net-mm-cancel">إلغاء</button>
                 </div>
             </div>
@@ -4821,7 +4823,7 @@ video {
         function mmDraw() {
             if (!mm.active) return;
             const cap = capOf(mm.mode), n = Math.min(mm.peers.size + 1, cap);
-            $('net-mm-count').textContent = `اللاعبون: ${n}/${cap}`;
+            $('net-mm-count').textContent = `${n}/${cap}`;
             $('net-mm-msg').textContent = mm.mode === 3 && n >= 2 ? 'اكتمل حد البدء. تبدأ قريباً...' : 'جارٍ البحث عن لاعبين...';
         }
         function mmTick() {
@@ -5207,6 +5209,7 @@ video {
             document.querySelectorAll('[data-homemode]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.homemode === net.homeMode));
             showOpenRooms();
         }));
+        $('net-none-create').addEventListener('click', () => $('net-create').click());
         $('net-code-btn').addEventListener('click', () => { saveName(); $('net-code-area').classList.remove('hidden'); $('net-mm-area').classList.add('hidden'); showOpenRooms(); });
         $('net-random-btn').addEventListener('click', () => mmStart(net.homeMode));
         $('net-mm-cancel').addEventListener('click', () => { mmStop(); showNet(); });
