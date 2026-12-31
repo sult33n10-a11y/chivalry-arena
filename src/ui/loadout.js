@@ -182,8 +182,6 @@ function openPreview() {
     stage.background = new THREE.Color(0x14100b);
     stage.environment = scene.environment;
     stage.add(new THREE.HemisphereLight(0xffffff, 0x554433, 1.1), knight.root);
-    camera.position.set(0, 1.35, 4.2);
-    camera.lookAt(0, 0.95, 0);
     let angle = 0.3,
         last = null;
     area.onpointerdown = e => (last = e.clientX);
@@ -204,6 +202,11 @@ function openPreview() {
             // the knight stands in the middle of the free area beside (or above) the panel
             const r = area.getBoundingClientRect();
             camera.aspect = innerWidth / innerHeight;
+            // far enough for the whole knight (2.4 m tall, 1.6 m wide) to fit in the free area
+            const tan = Math.tan((camera.fov * Math.PI) / 360);
+            const distance = Math.max((2.4 * innerHeight) / r.height, (1.6 * innerHeight) / r.width) / (2 * tan);
+            camera.position.set(0, 1.1 + distance * 0.08, distance);
+            camera.lookAt(0, 1.1, 0);
             camera.setViewOffset(
                 innerWidth,
                 innerHeight,

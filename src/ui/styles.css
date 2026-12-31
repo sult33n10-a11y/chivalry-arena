@@ -2201,3 +2201,6 @@ body.pad button:focus { outline: 3px solid #ffe08a; }
 
 #btn-update { min-height: 44px; background: #d9a53a; color: #1c1206; }
 #btn-update.hidden { display: none; }
+
+#btn-gear, #btn-profile, #btn-social { min-height: 44px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(0, 0, 0, 0.35); color: #f0dcae; }
+#btn-social.hidden { display: none; }
