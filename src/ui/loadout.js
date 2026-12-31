@@ -204,7 +204,14 @@ function openPreview() {
             // the knight stands in the middle of the free area beside (or above) the panel
             const r = area.getBoundingClientRect();
             camera.aspect = innerWidth / innerHeight;
-            camera.setViewOffset(innerWidth, innerHeight, innerWidth / 2 - (r.left + r.width / 2), innerHeight / 2 - (r.top + r.height / 2), innerWidth, innerHeight);
+            camera.setViewOffset(
+                innerWidth,
+                innerHeight,
+                innerWidth / 2 - (r.left + r.width / 2),
+                innerHeight / 2 - (r.top + r.height / 2),
+                innerWidth,
+                innerHeight
+            );
         }
     };
     draw();
@@ -218,6 +225,7 @@ function closePreview() {
 export function openGear() {
     trial = null;
     $('gear').classList.remove('hidden');
+    $('start-overlay').style.visibility = 'hidden';
     draw();
     openPreview();
 }
@@ -253,6 +261,7 @@ export function setup1() {
     $('gear-close').addEventListener('click', () => {
         closePreview();
         $('gear').classList.add('hidden');
+        $('start-overlay').style.visibility = '';
     });
     $('gear-random').addEventListener('click', randomize);
     const toggle = (id, key) => {

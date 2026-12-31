@@ -43,6 +43,7 @@ import * as uiAccount from './ui/account.js';
 import * as uiSocial from './ui/social.js';
 import * as uiConnection from './ui/connection.js';
 import * as uiLoadout from './ui/loadout.js';
+import * as uiProfile from './ui/profile.js';
 
 export let last, frames, fpsT, slowFor;
 
@@ -123,6 +124,7 @@ const STEPS = [
     uiAccount.setup1,
     uiSocial.setup1,
     uiConnection.setup1,
-    uiLoadout.setup1
+    uiLoadout.setup1,
+    uiProfile.setup1
 ];
 if (STEPS.every(step_ => step_() !== false)) start();

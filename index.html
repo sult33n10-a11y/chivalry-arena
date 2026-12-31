@@ -268,7 +268,8 @@
                 </button>
             </div>
 
-                        <button id="btn-gear" class="w-full mb-3 rounded-xl font-bold cursor-pointer">العتاد والمظهر</button>
+                        <button id="btn-profile" class="w-full mb-3 rounded-xl font-bold cursor-pointer">الرتبة والسجل</button>
+            <button id="btn-gear" class="w-full mb-3 rounded-xl font-bold cursor-pointer">العتاد والمظهر</button>
             <button id="btn-social" class="hidden w-full mb-3 rounded-xl font-bold cursor-pointer">حسابي وأصدقائي</button>
             <button id="btn-online" class="w-full mb-3 rounded-xl font-black cursor-pointer">العب أونلاين مع أصدقائك</button>
             <!-- Difficulty -->
@@ -388,6 +389,19 @@
         </div>
     </div>
 
+    <div id="profile" class="sheet hidden" role="dialog" aria-label="الرتبة والسجل">
+        <div class="medieval-panel">
+            <h2 class="gold-text" id="rank-name"></h2>
+            <p id="rank-next"></p>
+            <section id="rank-stats"></section>
+            <section>
+                <h3>سجل المباريات</h3>
+                <div class="row"><button data-history="all">الكل</button><button data-history="single">ضد الآلي</button><button data-history="online">أونلاين</button></div>
+                <div id="history-list"></div>
+            </section>
+            <button id="profile-close" class="gold">رجوع</button>
+        </div>
+    </div>
     <div id="gear" class="sheet hidden" role="dialog" aria-label="العتاد والمظهر">
         <div id="gear-preview" aria-label="معاينة الفارس، اسحب لتدويره"></div>
         <div class="medieval-panel">
