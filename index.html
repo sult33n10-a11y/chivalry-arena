@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ساحة الفرسان | Chivalry Arena 3D</title>
+    <title>ساحة الفرسان | Fursan Arena 3D</title>
     <meta name="theme-color" content="#1c1206">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <meta name="claude:search" content="لعبة قتال سيوف ثلاثية الأبعاد بالعربية للجوال والمتصفح (3D sword fighting game). مبارزة 1 ضد 1 أو حلبة 2 ضد 2 ضد الكمبيوتر أو أونلاين مع الأصدقاء في غرف في ساحة من القرون الوسطى، بضربات من أربعة اتجاهات وصد وتفادٍ. Medieval knight duel arena with touch controls and online multiplayer rooms.">
+    <meta name="claude:search" content="لعبة قتال سيوف ثلاثية الأبعاد بالعربية للجوال والمتصفح (3D sword fighting game). مبارزة 1 ضد 1 ضد الكمبيوتر أو أونلاين مع أصدقائك (1 ضد 1، 2 ضد 2، حر للجميع) في ساحة من القرون الوسطى، بضربات من أربعة اتجاهات وصد وتفادٍ. Medieval knight duel arena with touch controls and online multiplayer rooms.">
     <!-- Tailwind (أنماط مبنية مسبقاً) -->
     <style>
 *, ::before, ::after {
@@ -1974,7 +1974,7 @@ video {
         #edit-bar p { margin: 0; text-align: center; font-weight: 800; color: #ffe08a; }
         #edit-bar div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .dragging #edit-bar { opacity: .15; pointer-events: none; }
-        .editing #hud-top, .editing #tools { visibility: hidden; }
+        .editing #hud-top { visibility: hidden; }
         .editing #hud { background: rgba(8,6,4,.45); z-index: 58; }
         .editing #hud .combat-btn, .editing #joystick-zone { outline: 2px dashed rgba(255,224,138,.6); outline-offset: 3px; opacity: 1; cursor: grab; }
         .editing .picked { outline: 3px solid #ffe08a !important; }
@@ -2238,12 +2238,6 @@ video {
         <!-- Free-For-All Scoreboard -->
         <div id="ffa-scoreboard" class="fixed left-1/2 -translate-x-1/2 z-20 pointer-events-none hidden" style="top: max(env(safe-area-inset-top, 0px), 10px);"></div>
 
-        <!-- Voxel tool toggle (building barricades) -->
-        <div id="tools" class="fixed top-20 right-2 sm:right-4 z-30 pointer-events-auto flex flex-col items-end gap-1.5">
-            <button id="btn-voxel-tool" class="medieval-panel rounded-lg px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:text-white cursor-pointer border border-amber-400/50">
-                🧱 متراس <span class="text-emerald-300">بناء/هدم</span>
-            </button>
-        </div>
 
         <!-- Bottom Controls Container (default layout: joystick + swap left, combat cluster right; positions from user screenshot) -->
         <div class="fixed bottom-3 sm:bottom-5 left-0 right-0 px-3 sm:px-6 flex items-end justify-between pointer-events-none" dir="ltr">
@@ -2328,7 +2322,7 @@ video {
             </div>
             <h1 class="text-3xl sm:text-5xl font-black gold-text mb-2">ساحة الفرسان</h1>
             <p class="text-sm sm:text-base text-amber-100/80 mb-6 leading-relaxed">
-                قاتل بأسلوب <span class="text-amber-300 font-bold">Chivalry 2</span>: اقرأ اتجاه ضربات الخصم، اصد في التوقيت المثالي لإطلاق الشرار، وافرض إيقاعك!
+                قتال فرسان تكتيكي: اقرأ اتجاه ضربات الخصم، اصد في التوقيت المثالي لإطلاق الشرار، وافرض إيقاعك!
             </p>
 
             <button id="btn-resume" class="hidden w-full mb-3 py-3 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 cursor-pointer">متابعة المباراة</button>
@@ -2356,8 +2350,7 @@ video {
                 <span class="mx-1">Shift</span> تفادي •
                 <span class="mx-1">H</span> ضمادة •
                 <span class="mx-1">Q/E/R/F</span> هجمات •
-                <span class="mx-1">C</span> صد •
-                <span class="mx-1">B</span> متراس
+                <span class="mx-1">C</span> صد
                 <div class="mt-1.5"><strong class="text-amber-300">أسرار الحلبة:</strong> الصد قبل الإصابة مباشرة يفتح ضربة مرتدة سريعة. زر الصد أثناء تجهيز ضربتك يلغيها خداعاً. أبقِ زر الضربة مضغوطاً لضربة ثقيلة. ومن وضع الصد، اضرب بنفس نوع ضربة خصمك لهجوم مضاد.</div>
             </div>
         </div>
@@ -2457,7 +2450,7 @@ video {
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         // 12. ACES Tone Mapping
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.94;
+        renderer.toneMappingExposure = 0.88;
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x1f1913);
@@ -2557,12 +2550,15 @@ video {
         function setupProceduralHDRI() {
             const pmrem = new THREE.PMREMGenerator(renderer);
             const envScene = new THREE.Scene();
-            envScene.background = new THREE.Color(0x2a221c);
-            const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffdf99 }));
+            envScene.background = new THREE.Color(0x332920);
+            const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffe6a8 }));
             sunSphere.position.set(20, 18, 12);
             envScene.add(sunSphere);
-            const skyDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 16), new THREE.MeshBasicMaterial({ color: 0x57452f, side: THREE.BackSide }));
+            const skyDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 16), new THREE.MeshBasicMaterial({ color: 0x6b4f33, side: THREE.BackSide }));
             envScene.add(skyDome);
+            const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(38, 16), new THREE.MeshBasicMaterial({ color: 0x241a10 }));
+            groundDisc.rotation.x = -Math.PI / 2; groundDisc.position.y = -12;
+            envScene.add(groundDisc);
             const envRT = pmrem.fromScene(envScene, 0.04);
             scene.environment = envRT.texture;
             pmrem.dispose();
@@ -2591,12 +2587,14 @@ video {
                 void main() {
                     vec3 dir = normalize(vWorldPos);
                     float y = max(dir.y, 0.0);
-                    vec3 zenith = vec3(0.08, 0.14, 0.28);
-                    vec3 horizon = vec3(0.68, 0.42, 0.22);
-                    vec3 rayleigh = mix(horizon, zenith, pow(y, 0.45));
+                    vec3 zenith = vec3(0.10, 0.16, 0.32);
+                    vec3 horizon = vec3(0.80, 0.52, 0.27);
+                    vec3 rayleigh = mix(horizon, zenith, pow(y, 0.50));
                     float mu = max(dot(dir, normalize(uSunDir)), 0.0);
-                    float mie = pow(mu, 48.0) * 1.4 + pow(mu, 6.0) * 0.28;
-                    vec3 col = rayleigh + vec3(1.0, 0.78, 0.45) * mie;
+                    float sunDisc = smoothstep(0.9993, 0.9999, mu);
+                    float mie = pow(mu, 42.0) * 1.25 + pow(mu, 6.0) * 0.24;
+                    vec3 col = rayleigh + vec3(1.0, 0.82, 0.50) * mie;
+                    col += vec3(1.0, 0.92, 0.72) * sunDisc * 1.7;
                     gl_FragColor = vec4(col, 1.0);
                 }
             `
@@ -2604,10 +2602,10 @@ video {
         scene.add(new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyMat));
 
         // Lighting
-        const hemiLight = new THREE.HemisphereLight(0xffdfb0, 0x3b2d22, 0.6);
+        const hemiLight = new THREE.HemisphereLight(0xffe2b6, 0x403124, 0.44);
         scene.add(hemiLight);
 
-        const sunLight = new THREE.DirectionalLight(0xffd9a0, 1.32);
+        const sunLight = new THREE.DirectionalLight(0xffe2b0, 1.12);
         sunLight.position.set(16, 26, 12);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.width = 2048;
@@ -2625,9 +2623,7 @@ video {
         const ARENA_RADIUS = 13.5;
         const torchLights = [];
         const torchFlames = [];
-        const fogLayers = [];
         const sandRipples = [];
-        const godRays = [];
         const voxelBlocks = [];
         const obstaclePillars = [
             new THREE.Vector3(-6.2, 0, 0),
@@ -2689,16 +2685,16 @@ video {
             floorGeo.computeVertexNormals();
             const tint = new Float32Array(posAttr.count * 3);
             for (let i = 0; i < posAttr.count; i++) {
-                const v = 0.6 + fbm(posAttr.getX(i) * 0.55 + 40, posAttr.getZ(i) * 0.55 + 40) * 0.45;
-                tint.set([Math.min(1.0, v * 1.06), Math.min(1.0, v * 0.97), Math.min(1.0, v * 0.9)], i * 3);
+                const v = 0.42 + fbm(posAttr.getX(i) * 0.55 + 40, posAttr.getZ(i) * 0.55 + 40) * 0.38;
+                tint.set([Math.min(1.0, v * 1.0), Math.min(1.0, v * 0.92), Math.min(1.0, v * 0.82)], i * 3);
             }
             floorGeo.setAttribute('color', new THREE.BufferAttribute(tint, 3));
             // 2. PBR Material + 14. Displacement + 15. Normal + 16. Roughness
             const floorMat = new THREE.MeshStandardMaterial({
-                color: 0x8f704e,
+                color: 0x9a7450,
                 vertexColors: true,
-                roughness: 0.92,
-                metalness: 0.05,
+                roughness: 0.94,
+                metalness: 0.04,
                 normalMap: sandTex.normalMap,
                 roughnessMap: sandTex.roughnessMap,
                 displacementMap: sandTex.dispMap,
@@ -2707,24 +2703,6 @@ video {
             const floor = new THREE.Mesh(floorGeo, floorMat);
             floor.receiveShadow = true;
             scene.add(floor);
-
-            // 3. Raymarched reflective rainwater puddle in arena center-side
-            const pool = new THREE.Mesh(new THREE.CircleGeometry(2.1, 32), rayPoolMat);
-            pool.rotation.x = -Math.PI / 2;
-            pool.position.set(-2.5, getTerrainHeight(-2.5, -2.5) + 0.04, -2.5);
-            scene.add(pool);
-
-            // Inner stone ring
-            const ringGeo = new THREE.RingGeometry(4.2, 4.7, 64, 2);
-            ringGeo.rotateX(-Math.PI / 2);
-            for (let i = 0; i < ringGeo.attributes.position.count; i++) {
-                const q = ringGeo.attributes.position; q.setY(i, getTerrainHeight(q.getX(i), q.getZ(i)));
-            }
-            const ringMat = new THREE.MeshStandardMaterial({ color: 0x8b765f, roughness: 0.88, normalMap: stoneTex.normalMap, side: THREE.DoubleSide });
-            const ring = new THREE.Mesh(ringGeo, ringMat);
-            ring.position.y = 0.045;
-            ring.receiveShadow = true;
-            scene.add(ring);
 
             // 23. Recast Navigation Obstacles (Arena stone pillars to navigate around)
             const stonePillarMat = new THREE.MeshStandardMaterial({
@@ -2826,42 +2804,13 @@ video {
                 scene.add(tLight);
                 torchLights.push({ light: tLight, phase: Math.random() * Math.PI * 2 });
 
-                const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.3), (i < 16) ? blueBannerMat : redBannerMat);
-                banner.position.set(Math.cos(angle) * (ARENA_RADIUS - 0.05), 1.95, Math.sin(angle) * (ARENA_RADIUS - 0.05));
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.4, 8), woodMat);
+                pole.position.set(Math.cos(angle) * (ARENA_RADIUS - 0.05), 1.9, Math.sin(angle) * (ARENA_RADIUS - 0.05));
+                scene.add(pole);
+                const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.7), (i < 16) ? blueBannerMat : redBannerMat);
+                banner.position.set(Math.cos(angle) * (ARENA_RADIUS - 0.32), 1.95, Math.sin(angle) * (ARENA_RADIUS - 0.32));
                 banner.rotation.y = -angle + Math.PI / 2;
                 scene.add(banner);
-            }
-
-            // 9. Volumetric Light God-Rays descending onto the arena
-            const godRayMat = new THREE.MeshBasicMaterial({
-                color: 0xffdfa0,
-                transparent: true,
-                opacity: 0.07,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-                side: THREE.DoubleSide
-            });
-            for (let i = 0; i < 3; i++) {
-                const cone = new THREE.Mesh(new THREE.ConeGeometry(4.5, 24, 16, 1, true), godRayMat);
-                cone.position.set(-4 + i * 4.2, 10, -2 + (i % 2) * 3);
-                cone.rotation.z = 0.28;
-                scene.add(cone);
-                godRays.push(cone);
-            }
-
-            // 21. Volumetric Ground Fog drifting planes
-            const fogPlaneMat = new THREE.MeshBasicMaterial({
-                color: 0x9b8670,
-                transparent: true,
-                opacity: 0.06,
-                depthWrite: false
-            });
-            for (let i = 0; i < 5; i++) {
-                const fp = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), fogPlaneMat);
-                fp.rotation.x = -Math.PI / 2;
-                fp.position.set((i - 2) * 2.5, 0.35 + i * 0.15, (i % 2 === 0 ? -1 : 1) * 2);
-                scene.add(fp);
-                fogLayers.push(fp);
             }
 
             // 24. Voxel Tools: Mini destructible/buildable wooden crate cluster
@@ -2869,10 +2818,20 @@ video {
             const startCoords = [[-8.5, 0, -5], [-7.9, 0, -5], [-8.2, 0.6, -5]];
             startCoords.forEach(c => spawnVoxelBlock(c[0], c[1] + 0.3, c[2], voxelMat));
 
-            // Distant castle battlement silhouette
-            const wallBack = new THREE.Mesh(new THREE.CylinderGeometry(28, 30, 14, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x26201a, side: THREE.BackSide, roughness: 1 }));
+            // Distant castle wall (stone) + battlements
+            const wallBack = new THREE.Mesh(new THREE.CylinderGeometry(28, 30, 14, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a332a, side: THREE.BackSide, roughness: 0.96, normalMap: stoneTex.normalMap, roughnessMap: stoneTex.roughnessMap }));
             wallBack.position.y = 5;
+            wallBack.receiveShadow = true;
             scene.add(wallBack);
+            const merlons = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 1.6, 1.6), stonePillarMat, 28);
+            for (let i = 0; i < 28; i++) {
+                const a = (i / 28) * Math.PI * 2;
+                dummy.position.set(Math.cos(a) * 29, 12.7, Math.sin(a) * 29);
+                dummy.rotation.set(0, -a, 0);
+                dummy.updateMatrix();
+                merlons.setMatrixAt(i, dummy.matrix);
+            }
+            scene.add(merlons);
         }
 
         function spawnVoxelBlock(x, y, z, mat) {
@@ -2941,10 +2900,10 @@ video {
         // ============================================================
         // 4. KNIGHT FACTORY (4. Subdivision Surface, 5. Feather Groom, 6. IK, 11. Quaternions)
         // ============================================================
-        // أصوات مولّدة بالكامل برمجياً (Web Audio) دون أي تسجيلات خارجية
+        // معظم الأصوات مولّدة برمجياً (Web Audio)؛ أصوات الجهد عند الضرب مسجّلة (CC0)
         const VOWELS = { a: [760, 1150, 2500], o: [520, 860, 2400], e: [560, 1750, 2550], u: [360, 720, 2250] };
         class SoundFX {
-            constructor() { this.ctx = null; this.muted = false; this.volume = 0.8; this.live = false; }
+            constructor() { this.ctx = null; this.muted = false; this.volume = 0.8; this.live = false; this.efforts = null; this.lastEffortAt = 0; }
             init() {
                 if (this.muted) return;
                 if (!this.ctx) {
@@ -2975,6 +2934,15 @@ video {
                     const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = lfo * 3; og.gain.value = 0.22 / (i + 1); o.connect(og); og.connect(g.gain); o.start();
                     s.connect(b); b.connect(g); g.connect(this.crowd); s.start();
                 });
+                this.loadEfforts();
+            }
+            // تحميل أصوات الجهد المسجّلة (CC0) من Internet Archive — بلا أي نطق مولّد
+            loadEfforts() {
+                const files = ['sounds/effort-1.mp3', 'sounds/effort-2.mp3', 'sounds/effort-3.mp3', 'sounds/effort-4.mp3'];
+                Promise.all(files.map(async f => {
+                    const r = await fetch(f); if (!r.ok) throw new Error(f + ' ' + r.status);
+                    return this.ctx.decodeAudioData(await r.arrayBuffer());
+                })).then(bufs => { this.efforts = bufs.filter(Boolean); }).catch(() => { this.efforts = null; });
             }
             setVolume(v) { this.volume = v; if (this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
             setLive(on) { this.live = on; if (this.ctx) this.crowd.gain.setTargetAtTime(on ? 0.05 : 0, this.ctx.currentTime, 0.5); }
@@ -3051,14 +3019,15 @@ video {
             playGuardBreak(pos) { if (!this.ok) return; this.metal(pos, false, 0.45); const o = this.out(pos, 0.7, 0.3); this.noise(o, { dur: 0.3, type: 'lowpass', f0: 2400, f1: 200, g: 0.7 }); this.tone(o, { f0: 90, f1: 34, dur: 0.4, g: 0.8 }); }
             playStep(pos, g = 1) { if (!this.ok) return; const o = this.out(pos, 0.3 * g, 0.03); this.noise(o, { dur: 0.09, type: 'lowpass', f0: 900, f1: 260, g: 0.9, a: 0.012 }); this.noise(o, { at: 0.02, dur: 0.05, f0: 5200, q: 3, g: 0.22 }); }
             playEffort(k, heavy) {
-                if (!this.ok) return;
-                const dur = heavy ? 0.34 : 0.2, out = this.out(k.pos, heavy ? 0.5 : 0.36, 0.12);
-                // زفير مجهد طبيعي: ضجيج عبر مرشح يهبط + جسم نغمي خفيف
-                this.noise(out, { dur, f0: 980, f1: 260, q: 1.1, g: heavy ? 0.8 : 0.62, a: 0.02 });
-                this.tone(out, { type: 'sine', f0: heavy ? 155 : 140, f1: heavy ? 95 : 105, dur, g: heavy ? 0.34 : 0.24, a: 0.015 });
-                this.noise(out, { at: dur * 0.35, dur: dur * 0.5, type: 'highpass', f0: 2400, g: 0.1 });
-                // وميض النصل المصاحب
-                this.noise(this.out(k.pos, 0.4, 0.08), { dur: heavy ? 0.3 : 0.2, f0: 500, f1: 1600, q: 1.3, g: 0.5, a: 0.05 });
+                if (!this.ok || !this.efforts || !this.efforts.length) return; // دون عيّنة: يبقى صوت النصل فقط
+                const now = performance.now();
+                if (now - this.lastEffortAt < 240) return; // لا تتراكب الأصوات فوق بعضها
+                this.lastEffortAt = now;
+                const buf = this.efforts[(Math.random() * this.efforts.length) | 0];
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf; src.playbackRate.value = 0.9 + Math.random() * 0.2;
+                const out = this.out(k.pos, heavy ? 0.62 : 0.46, 0.14);
+                src.connect(out); src.start();
             }
             playPain(k) { const hi = Math.random() < 0.5; this.voice(k.pos, { from: hi ? 250 : 205, to: 115, dur: 0.3, g: 0.34, v0: hi ? 'a' : 'o', v1: 'u', rough: 0.55, body: k.body }); }
             playDeath(k) { this.voice(k.pos, { from: 330, to: 85, dur: 1.25, g: 0.42, v0: 'a', v1: 'o', rough: 0.6, body: k.body }); if (this.ok) { const o = this.out(k.pos, 0.7, 0.2); this.noise(o, { at: 0.62, dur: 0.22, type: 'lowpass', f0: 900, f1: 180, g: 0.8 }); [900, 1530, 2380].forEach((f, i) => this.tone(o, { at: 0.63 + i * 0.05, f0: f, dur: 0.18, g: 0.1 })); } }
@@ -3175,41 +3144,70 @@ video {
         // ---------- هندسة مشتركة بين كل الفرسان ----------
         const hang = (geo, len) => geo.translate(0, -len / 2, 0);
         const GEO = {
-            upperArm: hang(new THREE.CylinderGeometry(0.085, 0.07, 0.36, 12), 0.36),
-            foreArm: hang(new THREE.CylinderGeometry(0.075, 0.055, 0.36, 12), 0.36),
-            thigh: hang(new THREE.CylinderGeometry(0.115, 0.085, 0.46, 12), 0.46),
-            shin: hang(new THREE.CylinderGeometry(0.088, 0.062, 0.46, 12), 0.46),
-            joint: new THREE.SphereGeometry(0.088, 14, 10),
-            hand: new THREE.SphereGeometry(0.068, 12, 10),
-            foot: new THREE.BoxGeometry(0.13, 0.1, 0.31).translate(0, 0.05, 0.06),
-            // 4. أسطح عالية التقسيم
-            pauldron: new THREE.SphereGeometry(0.165, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.6),
-            chest: new THREE.LatheGeometry([[0.001, 0], [0.2, 0], [0.215, 0.12], [0.25, 0.3], [0.262, 0.42], [0.22, 0.54], [0.11, 0.6], [0.001, 0.61]].map(p => new THREE.Vector2(p[0], p[1])), 28).scale(1, 1, 0.76),
-            skirt: new THREE.CylinderGeometry(0.215, 0.33, 0.42, 20, 1, true).scale(1, 1, 0.8),
-            belt: new THREE.TorusGeometry(0.212, 0.028, 8, 28).rotateX(Math.PI / 2).scale(1, 1, 0.8),
-            helmet: new THREE.LatheGeometry([[0.13, 0], [0.152, 0.04], [0.158, 0.16], [0.148, 0.25], [0.105, 0.33], [0.04, 0.375], [0.001, 0.385]].map(p => new THREE.Vector2(p[0], p[1])), 28).scale(1, 1, 1.1),
-            visor: new THREE.BoxGeometry(0.225, 0.022, 0.05),
-            nose: new THREE.BoxGeometry(0.026, 0.25, 0.03),
-            crest: new THREE.PlaneGeometry(0.2, 0.36),
+            upperArm: hang(new THREE.CylinderGeometry(0.078, 0.064, 0.36, 8), 0.36),
+            foreArm: hang(new THREE.CylinderGeometry(0.086, 0.052, 0.36, 8), 0.36),
+            thigh: hang(new THREE.CylinderGeometry(0.112, 0.078, 0.46, 8), 0.46),
+            shin: hang(new THREE.CylinderGeometry(0.094, 0.052, 0.46, 8), 0.46),
+            joint: new THREE.OctahedronGeometry(0.075, 1),
+            hand: new THREE.BoxGeometry(0.095, 0.11, 0.095),
+            foot: new THREE.BoxGeometry(0.15, 0.11, 0.36).translate(0, 0.055, 0.08),
+            // دروع متعددة الطبقات
+            pauldron: new THREE.SphereGeometry(0.135, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1.1, 0.72, 1.2),
+            pauldron2: new THREE.CylinderGeometry(0.142, 0.162, 0.055, 10, 1, true).scale(1.05, 1, 1.15),
+            pauldron3: new THREE.CylinderGeometry(0.152, 0.158, 0.05, 10, 1, true).scale(1, 1, 1.1),
+            rondel: new THREE.TorusGeometry(0.142, 0.014, 6, 16).rotateX(Math.PI / 2).scale(1.1, 1, 1.2),
+            elbow: new THREE.SphereGeometry(0.085, 14, 10).scale(1, 1, 0.62),
+            knee: new THREE.SphereGeometry(0.105, 14, 10).scale(1, 1, 0.64),
+            // صدر مدرّج بخصر مشدود
+            chest: new THREE.LatheGeometry([[0.001, 0], [0.185, 0], [0.215, 0.04], [0.245, 0.14], [0.26, 0.26], [0.268, 0.36], [0.25, 0.44], [0.195, 0.5], [0.175, 0.55], [0.19, 0.6], [0.125, 0.64], [0.001, 0.65]].map(p => new THREE.Vector2(p[0], p[1])), 32).scale(1, 1, 0.78),
+            skirt: new THREE.CylinderGeometry(0.22, 0.345, 0.44, 24, 1, true).scale(1, 1, 0.82),
+            belt: new THREE.TorusGeometry(0.205, 0.03, 8, 32).rotateX(Math.PI / 2).scale(1, 1, 0.82),
+            // خوذة باشنيت مدببة
+            helmet: new THREE.LatheGeometry([[0.128, 0], [0.142, 0.03], [0.148, 0.2], [0.14, 0.3], [0.112, 0.338], [0.001, 0.352]].map(p => new THREE.Vector2(p[0], p[1])), 10).scale(1, 1, 1.08),
+            helmBand: new THREE.CylinderGeometry(0.153, 0.153, 0.032, 10, 1, true).scale(1, 1, 1.08),
+            helmRidge: new THREE.BoxGeometry(0.026, 0.05, 0.3),
+            visor: new THREE.BoxGeometry(0.2, 0.045, 0.03),
+            visorSlit: new THREE.BoxGeometry(0.2, 0.026, 0.02),
+            nose: new THREE.BoxGeometry(0.03, 0.24, 0.022),
             blade: (() => {
                 const s = new THREE.Shape();
-                s.moveTo(-0.032, 0); s.lineTo(0.032, 0); s.lineTo(0.022, 0.92); s.lineTo(0, 1.04); s.lineTo(-0.022, 0.92); s.closePath();
-                return new THREE.ExtrudeGeometry(s, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 1 }).translate(0, 0.08, -0.004);
+                s.moveTo(-0.05, 0); s.lineTo(0.05, 0); s.lineTo(0.034, 1.0); s.lineTo(0, 1.13); s.lineTo(-0.034, 1.0); s.closePath();
+                return new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 1 }).translate(0, 0.08, -0.006);
             })(),
-            guard: new THREE.BoxGeometry(0.27, 0.036, 0.045).translate(0, 0.07, 0),
-            grip: new THREE.CylinderGeometry(0.018, 0.02, 0.26, 8).translate(0, -0.07, 0),
-            pommel: new THREE.SphereGeometry(0.036, 10, 8).translate(0, -0.21, 0),
-            gauntlet: new THREE.BoxGeometry(0.1, 0.06, 0.14).translate(0, 0, 0.03),
-            bootCuff: new THREE.CylinderGeometry(0.078, 0.085, 0.12, 10).translate(0, 0.06, -0.02),
-            fuller: new THREE.BoxGeometry(0.014, 0.8, 0.013).translate(0, 0.58, 0.005),
-            quillon: new THREE.SphereGeometry(0.032, 10, 8),
-            pauldron2: new THREE.SphereGeometry(0.13, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
-            gorget: new THREE.CylinderGeometry(0.085, 0.1, 0.075, 12),
+            guard: new THREE.BoxGeometry(0.34, 0.04, 0.05).translate(0, 0.075, 0),
+            grip: new THREE.CylinderGeometry(0.022, 0.024, 0.28, 8).translate(0, -0.07, 0),
+            pommel: new THREE.SphereGeometry(0.046, 12, 8).translate(0, -0.23, 0),
+            gauntlet: new THREE.BoxGeometry(0.105, 0.07, 0.15).translate(0, 0, 0.03),
+            bootCuff: new THREE.CylinderGeometry(0.08, 0.09, 0.14, 12).translate(0, 0.06, -0.02),
+            fuller: new THREE.BoxGeometry(0.02, 0.92, 0.016).translate(0, 0.6, 0.006),
+            quillon: new THREE.SphereGeometry(0.035, 12, 8),
+            gorget: new THREE.CylinderGeometry(0.09, 0.108, 0.08, 14),
             feather: new THREE.ConeGeometry(0.018, 0.34, 5).translate(0, 0.17, 0),
             blob: new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2)
         };
-        const steel = new THREE.MeshStandardMaterial({ color: 0xcfd5dc, metalness: 0.95, roughness: 0.36, roughnessMap: metalTex.roughnessMap, normalMap: metalTex.normalMap, normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 2.2 });
-        const darkSteel = new THREE.MeshStandardMaterial({ color: 0x7e848f, metalness: 0.88, roughness: 0.42, envMapIntensity: 1.9 });
+        const steel = new THREE.MeshStandardMaterial({ color: 0xa9b4c4, metalness: 0.9, roughness: 0.4, roughnessMap: metalTex.roughnessMap, normalMap: metalTex.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), envMapIntensity: 1.5, flatShading: true });
+        const darkSteel = new THREE.MeshStandardMaterial({ color: 0x4d5562, metalness: 0.85, roughness: 0.45, envMapIntensity: 1.3, flatShading: true });
+        const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = renderer.outputEncoding; return t; };
+        const mailTex = canvasTex(64, 64, g => {
+            g.fillStyle = '#2a2d33'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#8d949f'; g.lineWidth = 2;
+            for (let y = 0; y <= 64; y += 8) for (let x = 0; x <= 64; x += 10) { g.beginPath(); g.arc(x + (y % 16 ? 5 : 0), y, 4.2, 0, Math.PI * 2); g.stroke(); }
+        });
+        mailTex.wrapS = mailTex.wrapT = THREE.RepeatWrapping; mailTex.repeat.set(3, 2);
+        const mail = new THREE.MeshStandardMaterial({ map: mailTex, metalness: 0.55, roughness: 0.62 });
+        // عباءة بحاشية ذهبية وشعار تظهر بوضوح من كاميرا اللعب
+        const capeMats = new Map();
+        const capeMat = col => {
+            let m = capeMats.get(col); if (m) return m;
+            const tex = canvasTex(256, 512, (g, w, h) => {
+                g.fillStyle = '#' + col.color.getHexString(); g.fillRect(0, 0, w, h);
+                for (let x = 0; x < w; x += 4) { const v = Math.sin(x / w * Math.PI * 7); g.fillStyle = v > 0 ? `rgba(255,255,255,${v * 0.09})` : `rgba(0,0,0,${-v * 0.28})`; g.fillRect(x, 0, 4, h); }
+                g.strokeStyle = '#d9a93f'; g.lineWidth = 16; g.strokeRect(10, 6, w - 20, h - 18);
+                g.fillStyle = '#e8c15a';
+                g.beginPath(); g.moveTo(64, 120); g.lineTo(192, 120); g.lineTo(192, 200); g.quadraticCurveTo(186, 280, 128, 318); g.quadraticCurveTo(70, 280, 64, 200); g.closePath(); g.fill();
+                g.fillStyle = '#' + col.color.getHexString(); g.fillRect(116, 136, 24, 156); g.fillRect(80, 176, 96, 24);
+            });
+            m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, side: THREE.DoubleSide }); capeMats.set(col, m); return m;
+        };
         const leather = new THREE.MeshStandardMaterial({ color: 0x3a2517, roughness: 0.85 });
         const brass = new THREE.MeshStandardMaterial({ color: 0xe3b14a, metalness: 0.92, roughness: 0.28, envMapIntensity: 1.8 });
         const slit = new THREE.MeshBasicMaterial({ color: 0x050505 });
@@ -3249,54 +3247,73 @@ video {
                 this.reset(0, 0, 0);
             }
             build() {
-                const col = this.slot === 0 ? TEAM[this.team].main : TEAM[this.team].alt;
+                const T = TEAM[this.team];
+                const col = this.slot === 0 ? T.main : T.alt;
+                const col2 = this.slot === 0 ? T.alt : T.main;
                 const add = (parent, geo, mat, x = 0, y = 0, z = 0, shadow = true) => {
                     const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; parent.add(m); return m;
                 };
                 this.root = new THREE.Group(); this.fall = new THREE.Group(); this.torso = new THREE.Group();
                 this.root.add(this.fall); this.fall.add(this.torso);
                 add(this.torso, GEO.chest, steel);
-                this.skirt = add(this.torso, GEO.skirt, col, 0, -0.16, 0);
-                add(this.torso, GEO.belt, leather, 0, 0.03, 0, false);
-                add(this.torso, GEO.crest, col, 0, 0.27, 0.212, false).rotation.x = 0.1;
-                add(this.torso, GEO.gorget, brass, 0, 0.555, 0, false);
-                this.head = new THREE.Group(); this.head.position.set(0, 0.585, 0.01); this.torso.add(this.head);
+                this.skirt = add(this.torso, GEO.skirt, col, 0, -0.17, 0);
+                add(this.torso, GEO.belt, leather, 0, 0.015, 0, false);
+                // رداء قتال (تبارد) بشعار الفريق، أمامي وخلفي
+                const tabardGeo = (() => { const sh = new THREE.Shape(); sh.moveTo(-0.17, 0); sh.lineTo(0.17, 0); sh.lineTo(0.265, -0.72); sh.lineTo(-0.265, -0.72); sh.closePath(); return new THREE.ShapeGeometry(sh, 8); })();
+                const tabF = new THREE.Mesh(tabardGeo, col); tabF.position.set(0, 0.56, 0.235); this.torso.add(tabF);
+                const tabB = new THREE.Mesh(tabardGeo, col); tabB.position.set(0, 0.56, -0.235); this.torso.add(tabB);
+                const emblem = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.125, 24), col2); emblem.position.set(0, 0.18, 0.25); this.torso.add(emblem);
+                const emblemCore = new THREE.Mesh(new THREE.CircleGeometry(0.048, 20), col2); emblemCore.position.set(0, 0.18, 0.258); this.torso.add(emblemCore);
+                add(this.torso, GEO.gorget, brass, 0, 0.56, 0, false);
+                this.head = new THREE.Group(); this.head.position.set(0, 0.59, 0.01); this.torso.add(this.head);
                 add(this.head, GEO.helmet, steel);
-                add(this.head, GEO.visor, slit, 0, 0.2, 0.146, false);
-                add(this.head, GEO.nose, brass, 0, 0.15, 0.166, false);
+                add(this.head, GEO.visor, brass, 0, 0.228, 0.148, false); add(this.head, GEO.helmBand, brass, 0, 0.035, 0, false); add(this.head, GEO.helmRidge, brass, 0, 0.342, 0, false);
+                add(this.head, GEO.visorSlit, slit, 0, 0.2, 0.158, false);
+                add(this.head, GEO.nose, brass, 0, 0.11, 0.162, false);
                 // 5. ريش الخوذة
-                this.plume = new THREE.Group(); this.plume.position.set(0, 0.35, -0.02); this.head.add(this.plume);
+                this.plume = new THREE.Group(); this.plume.position.set(0, 0.38, -0.02); this.head.add(this.plume);
                 const strands = new THREE.InstancedMesh(GEO.feather, col, 26), o = new THREE.Object3D();
                 for (let i = 0; i < 26; i++) {
                     const k = i / 25;
-                    o.position.set((hash2(i, 3) - 0.5) * 0.045, 0, 0.09 - k * 0.2);
+                    o.position.set((hash2(i, 3) - 0.5) * 0.05, 0, 0.09 - k * 0.2);
                     o.rotation.set(0.15 - k * 1.9, 0, (hash2(i, 9) - 0.5) * 0.4);
                     o.scale.setScalar(0.75 + hash2(i, 4) * 0.45); o.updateMatrix(); strands.setMatrixAt(i, o.matrix);
                 }
                 this.plume.add(strands);
-                // العباءة
-                this.cape = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.92, 4, 6).translate(0, -0.475, 0), col);
-                this.cape.position.set(0, 0.53, -0.2); this.cape.castShadow = true; this.cape.frustumCulled = false; this.torso.add(this.cape);
+                // العباءة المطوية
+                this.cape = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.02, 8, 10).translate(0, -0.51, 0), capeMat(col));
+                this.cape.position.set(0, 0.53, -0.255); this.cape.castShadow = true; this.cape.frustumCulled = false; this.torso.add(this.cape);
                 this.capeRest = this.cape.geometry.attributes.position.array.slice();
                 this.arms = [-1, 1].map(s => ({
                     s, sh: new THREE.Vector3(s * 0.265, 0.47, 0), pole: new THREE.Vector3(s * 0.7, -0.8, -0.35),
-                    up: add(this.torso, GEO.upperArm, darkSteel), lo: add(this.torso, GEO.foreArm, steel),
+                    up: add(this.torso, GEO.upperArm, mail), lo: add(this.torso, GEO.foreArm, steel),
                     joint: add(this.torso, GEO.joint, steel), hand: add(this.torso, GEO.hand, leather),
-                    pad: add(this.torso, GEO.pauldron, steel, s * 0.285, 0.47, 0)
+                    pad: add(this.torso, GEO.pauldron, steel, s * 0.29, 0.475, 0)
                 }));
-                this.arms.forEach(a => { a.pad.rotation.z = -a.s * 0.5; const p2 = new THREE.Mesh(GEO.pauldron2, steel); p2.position.set(-a.s * 0.03, 0.075, 0); a.pad.add(p2); });
-                this.arms.forEach(a => { const g = new THREE.Mesh(GEO.gauntlet, steel); a.hand.add(g); });
+                this.arms.forEach(a => {
+                    a.pad.rotation.z = -a.s * 0.5;
+                    const p2 = new THREE.Mesh(GEO.pauldron2, steel); p2.position.set(0, -0.022, 0); a.pad.add(p2);
+                    const p3 = new THREE.Mesh(GEO.pauldron3, darkSteel); p3.position.set(0, -0.07, 0); a.pad.add(p3);
+                    const rd = new THREE.Mesh(GEO.rondel, brass); a.pad.add(rd);
+                });
+                this.arms.forEach(a => {
+                    const g = new THREE.Mesh(GEO.gauntlet, steel); a.hand.add(g);
+                    const e = new THREE.Mesh(GEO.elbow, steel); e.position.set(0, 0.03, 0.05); a.lo.add(e);
+                });
                 this.legs = [-1, 1].map(s => ({
                     s, foot: new THREE.Vector3(),
-                    up: add(this.fall, GEO.thigh, darkSteel), lo: add(this.fall, GEO.shin, steel),
+                    up: add(this.fall, GEO.thigh, mail), lo: add(this.fall, GEO.shin, steel),
                     joint: add(this.fall, GEO.joint, steel), boot: add(this.fall, GEO.foot, darkSteel)
                 }));
-                this.legs.forEach(l => { const c = new THREE.Mesh(GEO.bootCuff, darkSteel); l.boot.add(c); });
+                this.legs.forEach(l => {
+                    const c = new THREE.Mesh(GEO.bootCuff, darkSteel); l.boot.add(c);
+                    const k = new THREE.Mesh(GEO.knee, steel); k.position.set(0, 0.02, 0.07); l.lo.add(k);
+                });
                 this.sword = new THREE.Group(); this.torso.add(this.sword);
                 this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, metalness: 1.0, roughness: 0.15, envMapIntensity: 2.4, emissive: 0x000000 });
                 const bladeMesh = add(this.sword, GEO.blade, this.bladeMat); const guardMesh = add(this.sword, GEO.guard, brass);
                 bladeMesh.add(new THREE.Mesh(GEO.fuller, darkSteel));
-                [-1, 1].forEach(s => { const q = new THREE.Mesh(GEO.quillon, brass); q.position.set(s * 0.138, 0, 0); guardMesh.add(q); });
+                [-1, 1].forEach(s => { const q = new THREE.Mesh(GEO.quillon, brass); q.position.set(s * 0.17, 0, 0); guardMesh.add(q); });
                 add(this.sword, GEO.grip, leather, 0, 0, 0, false); add(this.sword, GEO.pommel, brass, 0, 0, 0, false);
                 this.blob = new THREE.Mesh(GEO.blob, blobMat); this.root.add(this.blob);
                 // أثر النصل
@@ -3542,12 +3559,14 @@ video {
                 const cp = this.cape.geometry.attributes.position, r = this.capeRest;
                 const blow = 0.1 + clamp(lz * 0.09, -0.05, 0.42);
                 for (let i = 0; i < cp.count; i++) {
-                    const y = r[i * 3 + 1], q = -y / 0.95;
-                    cp.array[i * 3] = r[i * 3] * (0.8 + q * 0.45) - lx * 0.03 * q;
+                    const y = r[i * 3 + 1], q = -y / 1.0;
+                    const fold = Math.sin(r[i * 3] * 7.0) * 0.055 + Math.sin(r[i * 3] * 14.0 + 1.3) * 0.028;
+                    cp.array[i * 3] = r[i * 3] * (0.82 + q * 0.45) - lx * 0.03 * q;
                     cp.array[i * 3 + 1] = y + blow * q * q * 0.3;
-                    cp.array[i * 3 + 2] = -(blow * q + Math.sin(clock * 4 + q * 4 + r[i * 3] * 5) * 0.035 * q) - 0.03;
+                    cp.array[i * 3 + 2] = fold - (blow * q + Math.sin(clock * 4 + q * 4 + r[i * 3] * 5) * 0.035 * q) - 0.05;
                 }
                 cp.needsUpdate = true;
+                this.cape.geometry.computeVertexNormals();
                 if (this.dead) {
                     this.dead = Math.min(1, this.dead + dt * 1.7);
                     const q = this.dead * this.dead;
@@ -3748,7 +3767,7 @@ video {
             voxelBlocks.forEach(b => avoid(b.position.x, b.position.z, 1.5));
             const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
             k.moveX = mx; k.moveZ = mz;
-            // عالق خلف متراس؟ حطّمه
+            // عالق خلف حاجز؟ حطّمه
             ai.stuck = dist > 3 && k.st === 'idle' && Math.hypot(k.pos.x - ai.lastX, k.pos.z - ai.lastZ) < dt * 0.8 ? ai.stuck + dt : 0;
             ai.lastX = k.pos.x; ai.lastZ = k.pos.z;
             if (ai.stuck > 0.5) { ai.stuck = 0; k.strike('overhead'); }
@@ -3879,7 +3898,6 @@ video {
             spawnTeams(n); resetRound(); clearInput(); camReady = false;
             $('start-overlay').classList.add('hidden'); hideResult(); $('hud').classList.remove('hidden');
             const ffa = isFFA();
-            $('btn-voxel-tool').classList.toggle('hidden', net.live);
             $('ally-hud').classList.toggle('hidden', n === 1 || ffa);
             $('enemy2-hud').classList.toggle('hidden', n === 1);
             $('enemy1-hud').classList.toggle('hidden', ffa);
@@ -3887,7 +3905,7 @@ video {
             $('ffa-scoreboard').classList.toggle('hidden', !ffa);
             $('mode-badge').textContent = n === 1 ? '1 ضد 1' : n === 2 ? '2 ضد 2' : 'حر للجميع';
             if (ffa) buildFFAScoreboard();
-            placeTools(); applyLayout(); beginIntro();
+            applyLayout(); beginIntro();
         }
         function beginIntro() {
         phase = 'intro'; phaseT = 1.5; sfx.playDrums();
@@ -3907,7 +3925,6 @@ video {
             $('btn-resume').classList.toggle('hidden', !running); $('btn-resume').textContent = net.live ? 'العودة للمباراة الجارية' : 'متابعة المباراة';
             $('btn-quit-match').classList.toggle('hidden', !running); $('start-overlay').classList.remove('hidden');
         }
-        function placeTools() { $('tools').style.top = Math.ceil($('hud-top').getBoundingClientRect().bottom + 6) + 'px'; }
 
         function startFight() { phase = 'fight'; banner('قاتل!'); sfx.playParryClang(true); sfx.cheer(); }
         function endRound(win) {
@@ -4060,7 +4077,6 @@ video {
             if (e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
             if (e.repeat) return;
             if (e.code === 'Escape') return openMenu();
-            if (e.code === 'KeyB') return useVoxelTool();
             input.keys[e.code] = true; if (KEYS[e.code]) act(KEYS[e.code]);
         });
         addEventListener('keyup', e => { input.keys[e.code] = false; if (KEYS[e.code]) release(KEYS[e.code]); });
@@ -4108,7 +4124,6 @@ video {
         $('quit-yes').addEventListener('click', () => { $('quit-confirm').classList.add('hidden'); leaveToMain(); });
         $('btn-rematch').addEventListener('click', () => net.forfeit ? leaveToMain() : (net.live ? backToRoom() : startMatch(mode)));
         $('btn-back-menu').addEventListener('click', () => { if (net.forfeit) return leaveToMain(); if (net.live) return leaveRoom(); hideResult(); startDemo(); openMenu(); });
-        $('btn-voxel-tool').addEventListener('click', useVoxelTool);
         const diffBtns = [...document.querySelectorAll('[data-diff]')];
         function showDiff() { diffBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.diff === difficulty)); }
         diffBtns.forEach(b => b.addEventListener('click', () => { difficulty = b.dataset.diff; store.set('difficulty', difficulty); showDiff(); }));
@@ -4148,8 +4163,7 @@ video {
             if ($('hud').classList.contains('hidden')) return;
             CONTROLS.forEach(el => { el.style.translate = 'none'; el.style.scale = 'none'; });
             const base = CONTROLS.map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; });
-            const tr = $('tools').getBoundingClientRect();
-            const belowTop = Math.max(0, $('hud-top').getBoundingClientRect().bottom, tr.left > innerWidth / 2 ? tr.bottom : 0);
+            const belowTop = Math.max(0, $('hud-top').getBoundingClientRect().bottom);
             const heightScale = clamp(innerHeight / 440, 0.7, 1);
             CONTROLS.forEach((el, i) => {
                 const q = layout[el.id]; if (!q) return;
@@ -4230,14 +4244,13 @@ video {
             sunLight.castShadow = q.shadow > 0;
             if (q.shadow && sunLight.shadow.mapSize.width !== q.shadow) { sunLight.shadow.mapSize.set(q.shadow, q.shadow); if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; } }
             torchLights.forEach((t, i) => { t.light.visible = q.torches > 0 && i % (8 / q.torches) === 0; });
-            fogLayers.forEach(f => { f.visible = q.fog; }); godRays.forEach(g => { g.visible = q.fog; });
             blobMat.opacity = q.shadow ? 0.16 : 0.4;
             $('btn-quality').textContent = 'الجودة: ' + q.name;
         }
         $('btn-quality').addEventListener('click', () => { quality = (quality + 2) % 3; autoQuality = false; store.set('quality', String(quality)); applyQuality(); });
         function resize() {
             const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
-            camera.aspect = w / h; camera.fov = w < h ? 68 : 54; camera.updateProjectionMatrix(); if (!demo) placeTools();
+            camera.aspect = w / h; camera.fov = w < h ? 68 : 54; camera.updateProjectionMatrix();
             if (editing && drag) drag = null; loadLayout(); applyLayout(); if (editing) { backup = JSON.stringify(layout); pick(null); }
         }
         addEventListener('resize', resize);
@@ -4309,7 +4322,6 @@ video {
             }
             torchFlames.forEach(f => { const w = Math.sin(clock * 11 + f.phase) * 0.5 + Math.sin(clock * 17.3 + f.phase * 2) * 0.5; f.mesh.scale.set(1 + w * 0.12, 1 + w * 0.22, 1 + w * 0.12); f.mesh.position.y = f.baseY + w * 0.04; });
             torchLights.forEach(t => { t.light.intensity = 1.5 + Math.sin(clock * 9 + t.phase) * 0.22 + Math.sin(clock * 21 + t.phase) * 0.12; });
-            fogLayers.forEach((f, i) => { f.position.x = Math.sin(clock * 0.12 + i * 1.7) * 4; f.position.z = Math.cos(clock * 0.1 + i * 2.1) * 4; });
             rayTraceUniforms.uTime.value = clock;
             shakeAmt *= Math.exp(-8 * dt); blurKick *= Math.exp(-7 * dt);
             $('motion-blur-overlay').style.opacity = blurKick > 0.03 ? blurKick.toFixed(2) : 0;
