@@ -285,6 +285,20 @@ export function setup1() {
             this.noise(o, { dur: 0.09, type: 'lowpass', f0: f * 9, f1: f * 2, g: 0.7, a: 0.002 });
             this.tone(o, { f0: f * 7, dur: 0.07, g: 0.1, a: 0.001 });
         }
+        // short pieces of each map's surroundings, played now and then
+        playAmbient(kind) {
+            if (!this.ok) return;
+            const o = this.out(null, 0.22, 0.3),
+                r = Math.random;
+            if (kind === 'birds') for (let i = 0; i < 3; i++) this.tone(o, { at: i * 0.11, f0: 2400 + r() * 1800, f1: 2000 + r() * 2200, dur: 0.08, g: 0.25 });
+            else if (kind === 'wind' || kind === 'gust') this.noise(o, { dur: 2.2, f0: 320, f1: 900, q: 0.8, g: kind === 'gust' ? 0.9 : 0.4, a: 0.9 });
+            else if (kind === 'lava') this.noise(o, { dur: 1.4, type: 'lowpass', f0: 220, f1: 90, g: 1, a: 0.3 });
+            else if (kind === 'sizzle') this.noise(o, { dur: 0.6, type: 'highpass', f0: 3200, g: 0.8, a: 0.02 });
+            else if (kind === 'market') {
+                this.tone(o, { f0: 1760, dur: 0.5, g: 0.12, a: 0.002 });
+                this.noise(o, { dur: 1.2, f0: 700, f1: 500, q: 2, g: 0.35, a: 0.4 });
+            } else this.noise(o, { dur: 1.8, f0: 520, f1: 760, q: 1.4, g: 0.45, a: 0.7 });
+        }
         playGuardBreak(pos) {
             if (!this.ok) return;
             this.metal(pos, false, 0.45);

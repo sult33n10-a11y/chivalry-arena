@@ -13,7 +13,9 @@ import { DEFAULT_LOADOUT, WEAPONS, blockCost, cleanLoadout, guardOf, rawDamage, 
 import { lookParts } from '../scene/looks.js';
 import { MODELS, buildShield, buildWeapon } from '../scene/weapon-models.js';
 import { moveRemote, netEvent, netHitAttempt } from '../net/sync.js';
-import { getTerrainHeight, voxelBlocks } from '../scene/arena.js';
+import { current, getTerrainHeight, voxelBlocks } from '../scene/arena.js';
+import { MAPS, inStream } from '../data/maps.js';
+import { netBreak } from '../net/sync.js';
 import { GEO, TEAM, blobMat, brass, capeMat, darkSteel, leather, mail, slit, steel } from '../scene/knight-assets.js';
 import { spawnEffekseerRing, spawnSandRipple } from '../scene/particles.js';
 import { scene } from '../scene/renderer.js';
@@ -605,6 +607,7 @@ export function setup1() {
                 });
                 if (b) {
                     this.hitSet.add('wood');
+                    netBreak(b.userData.id);
                     breakVoxel(b);
                 }
             }
@@ -621,11 +624,12 @@ export function setup1() {
             else if (st === 'parry') sp = 0.5;
             else if (st === 'heal') sp = 0.45;
             else if (st === 'stun' || st === 'hit' || st === 'dead') sp = 0;
+            const slow = G.effects !== false && inStream(current, this.pos.z) ? MAPS[current].special.speed : 1;
             const fx = Math.sin(this.yaw),
                 fz = Math.cos(this.yaw);
             if (mx * fx + mz * fz < -0.3) sp *= 0.78;
-            let tx = mx * WALK_SPEED * this.guard.speed * sp,
-                tz = mz * WALK_SPEED * this.guard.speed * sp;
+            let tx = mx * WALK_SPEED * this.guard.speed * sp * slow,
+                tz = mz * WALK_SPEED * this.guard.speed * sp * slow;
             if (st === 'active') {
                 tx += fx * 1.9;
                 tz += fz * 1.9;

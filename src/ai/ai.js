@@ -4,7 +4,8 @@ import { fighters } from '../combat/knight.js';
 import { angDiff, clamp, rand } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { net } from '../net/common.js';
-import { obstaclePillars, voxelBlocks } from '../scene/arena.js';
+import { current, obstaclePillars, voxelBlocks } from '../scene/arena.js';
+import { MAPS } from '../data/maps.js';
 
 export let DIFF;
 
@@ -120,6 +121,12 @@ export function think(k, dt) {
     };
     obstaclePillars.forEach(p => avoid(p.x, p.z, 2.4));
     voxelBlocks.forEach(b => avoid(b.position.x, b.position.z, 1.5));
+    // stay off the lava
+    const out = Math.hypot(k.pos.x, k.pos.z);
+    if (G.effects !== false && MAPS[current].special?.type === 'lava' && out > MAPS[current].special.inner - 1) {
+        mx -= (k.pos.x / out) * 1.5;
+        mz -= (k.pos.z / out) * 1.5;
+    }
     const l = Math.hypot(mx, mz);
     if (l > 1) {
         mx /= l;

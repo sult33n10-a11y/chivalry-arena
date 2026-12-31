@@ -6,16 +6,50 @@ import { DEFAULT_LOADOUT } from '../data/weapons.js';
 import { net, peerById, send } from '../net/common.js';
 import { localProfile } from '../net/profile.js';
 import { applyLook } from '../scene/looks.js';
+import { MAP_IDS, mapId } from '../data/maps.js';
+import { loadMap } from '../scene/arena.js';
 
 export function mine() {
     const p = localProfile();
     return { ...p.loadout, ...p.look };
 }
+// random matchmaking: a random map, never the same twice in a row
+let randomMap = '';
+function roomMap() {
+    if (!net.random) return mapId(store.get('map', 'arena'));
+    if (!randomMap) {
+        const last = store.get('last-map', ''),
+            others = MAP_IDS.filter(id => id !== last);
+        randomMap = others[Math.floor(Math.random() * others.length)];
+    }
+    return randomMap;
+}
+// Sets the map and its effects for the match about to start: the host's choice online, ours otherwise.
+export function chooseMap() {
+    let id = mapId(store.get('map', 'arena')),
+        effects = store.get('effects', '1') === '1';
+    if (net.live) {
+        const host = net.host ? null : peerById(net.roster?.h)?.presence;
+        id = mapId(host ? host.mp : roomMap());
+        effects = net.random || (host ? host.fx !== 0 : effects);
+        store.set('last-map', id);
+        randomMap = '';
+    }
+    G.map = G.training ? 'arena' : id;
+    G.effects = effects;
+    loadMap(G.map);
+}
 const pack = l => [l.weapon, l.shield, l.skin, l.cloth, l.cloth2, l.metal];
 const unpack = a => (Array.isArray(a) ? { weapon: a[0], shield: a[1], skin: a[2], cloth: a[3], cloth2: a[4], metal: a[5] } : null);
 
 export function announce() {
-    if (net.room) send({ lo: pack(mine()), eq: store.get('equal', '0') === '1' ? 1 : 0 });
+    if (net.room)
+        send({
+            lo: pack(mine()),
+            eq: store.get('equal', '0') === '1' ? 1 : 0,
+            mp: roomMap(),
+            fx: store.get('effects', '1') === '1' ? 1 : 0
+        });
 }
 // equal gear is chosen by the host of the room
 export function equalGear() {

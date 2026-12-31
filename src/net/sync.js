@@ -54,7 +54,6 @@ export function startOnline() {
         if (Array.isArray(h) && h.length) net.haIn[p.peer] = num(h[h.length - 1][0], 0, 1e9);
     });
     G.difficulty = r.diff;
-    voxelBlocks.splice(0).forEach(b => scene.remove(b));
     $('online').classList.add('hidden');
     $('settings').classList.add('hidden');
     netMsg('');
@@ -153,6 +152,10 @@ export function readRound(p) {
         net.win = isFFA() ? (g.w == null || g.w < 0 ? -1 : Math.round(num(g.w, 0, 5))) : g.w === -1 ? 'draw' : relTeam(g.w);
         finishMatch();
     }
+}
+// a broken barrel or crate, so that every device removes the same one
+export function netBreak(id) {
+    if (net.live) for (const p of otherPeers()) dc.sendEv(p.peer, { b: id });
 }
 export function netEvent(victim, from, kind, dmg, heavy, type) {
     if (!net.live) return;

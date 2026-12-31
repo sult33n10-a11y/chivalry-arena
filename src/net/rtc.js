@@ -1,5 +1,7 @@
 import { clamp } from '../core/math.js';
 import { net } from './common.js';
+import { breakVoxel } from '../combat/physics.js';
+import { voxelBlocks } from '../scene/arena.js';
 import { dec8, utf8 } from './mqtt.js';
 import { applyKnight, dcApplyPos, readAttemptsList, readEventsList, readRound } from './sync.js';
 import { NS, SELF_ID, netTransport } from './transport.js';
@@ -125,6 +127,11 @@ export function setup1() {
             }
             if (m.o !== undefined) {
                 ping.onPong(id, m.o);
+                return;
+            }
+            if (m.b !== undefined) {
+                const block = voxelBlocks.find(v => v.userData.id === m.b);
+                if (block) breakVoxel(block);
                 return;
             }
             if (Array.isArray(m.k)) for (const a of m.k.slice(0, 1)) latency.push(id, applyKnight, [id, a]);

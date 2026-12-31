@@ -30,7 +30,9 @@ export function setup1() {
         depthWrite: false,
         uniforms: {
             uSunDir: { value: new THREE.Vector3(0.55, 0.36, 0.42).normalize() },
-            uTime: { value: 0 }
+            uTime: { value: 0 },
+            uZenith: { value: new THREE.Color(0.1, 0.16, 0.32) },
+            uHorizon: { value: new THREE.Color(0.8, 0.52, 0.27) }
         },
         vertexShader: `
                 varying vec3 vWorldPos;
@@ -42,12 +44,14 @@ export function setup1() {
             `,
         fragmentShader: `
                 uniform vec3 uSunDir;
+                uniform vec3 uZenith;
+                uniform vec3 uHorizon;
                 varying vec3 vWorldPos;
                 void main() {
                     vec3 dir = normalize(vWorldPos);
                     float y = max(dir.y, 0.0);
-                    vec3 zenith = vec3(0.10, 0.16, 0.32);
-                    vec3 horizon = vec3(0.80, 0.52, 0.27);
+                    vec3 zenith = uZenith;
+                    vec3 horizon = uHorizon;
                     vec3 rayleigh = mix(horizon, zenith, pow(y, 0.50));
                     float mu = max(dot(dir, normalize(uSunDir)), 0.0);
                     float sunDisc = smoothstep(0.9993, 0.9999, mu);

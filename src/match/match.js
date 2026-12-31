@@ -1,5 +1,7 @@
 import { resetStats } from './record.js';
-import { syncLoadouts } from './loadout.js';
+import { chooseMap, syncLoadouts } from './loadout.js';
+import { ffaSpawns } from '../data/maps.js';
+import { current, loadMap, resetBlocks } from '../scene/arena.js';
 import { record } from '../net/profile.js';
 import { send as sendServer } from '../net/server/client.js';
 import { stopTraining } from './training.js';
@@ -52,11 +54,11 @@ export function spawnTeams(n) {
     fighters.forEach(nameFighter);
 }
 export function resetRound() {
+    resetBlocks();
+    const ring = isFFA() ? ffaSpawns(current, fighters.length) : null;
     fighters.forEach(f => {
         if (isFFA()) {
-            const ang = (f.id / fighters.length) * Math.PI * 2;
-            const x = Math.cos(ang) * 6.5,
-                z = Math.sin(ang) * 6.5;
+            const { x, z } = ring[f.id];
             f.reset(x, z, Math.atan2(-x, -z));
         } else {
             const a = f.id % 2 === 0,
@@ -86,6 +88,7 @@ export function launch(n) {
     G.scoreBlue = G.scoreRed = 0;
     G.scores = [0, 0, 0, 0, 0, 0];
     resetStats();
+    chooseMap();
     spawnTeams(n);
     syncLoadouts();
     resetRound();
@@ -129,6 +132,8 @@ export function startDemo() {
     net.live = false;
     G.demo = true;
     G.mode = 2;
+    G.effects = false;
+    loadMap('arena');
     sfx.setLive(false);
     spawnTeams(2);
     resetRound();

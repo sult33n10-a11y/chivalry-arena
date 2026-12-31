@@ -1,4 +1,5 @@
 import { trainerThink } from './training.js';
+import { mapStep } from './map-effects.js';
 import { pickTarget, think } from '../ai/ai.js';
 import { fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
@@ -39,6 +40,7 @@ export function step(dt) {
     }
     fighters.forEach(f => f.update(dt));
     checkRound(dt);
+    mapStep(dt);
     countdown();
     if (net.live) {
         sendKnights(dt);

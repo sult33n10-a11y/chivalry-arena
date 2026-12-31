@@ -44,6 +44,7 @@ import * as uiSocial from './ui/social.js';
 import * as uiConnection from './ui/connection.js';
 import * as uiLoadout from './ui/loadout.js';
 import * as uiProfile from './ui/profile.js';
+import * as uiMaps from './ui/map-pick.js';
 
 export let last, frames, fpsT, slowFor;
 
@@ -125,6 +126,7 @@ const STEPS = [
     uiSocial.setup1,
     uiConnection.setup1,
     uiLoadout.setup1,
-    uiProfile.setup1
+    uiProfile.setup1,
+    uiMaps.setup1
 ];
 if (STEPS.every(step_ => step_() !== false)) start();

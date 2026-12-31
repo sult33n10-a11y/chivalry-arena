@@ -22,7 +22,7 @@ export function pushOut(k, x, z, r) {
     }
 }
 export function collide(k) {
-    obstaclePillars.forEach(p => pushOut(k, p.x, p.z, 1.18));
+    obstaclePillars.forEach(p => pushOut(k, p.x, p.z, p.r + 0.5));
     voxelBlocks.forEach(b => {
         if (b.position.y < k.pos.y + 1.6) pushOut(k, b.position.x, b.position.z, 0.72);
     });
