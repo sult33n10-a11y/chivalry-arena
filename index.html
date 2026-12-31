@@ -4200,7 +4200,9 @@ video {
             if ($('hud').classList.contains('hidden')) return;
             CONTROLS.forEach(el => { el.style.translate = 'none'; el.style.scale = 'none'; });
             const base = CONTROLS.map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; });
-            const belowTop = Math.max(0, $('hud-top').getBoundingClientRect().bottom);
+            // أسفل عمود الخصوم بأكبر حالاته (خصمان) حتى لا تغطي الضمادة أشرطتهم في 2 ضد 2
+            const second = $('enemy2-hud'), was = second.classList.contains('hidden'); second.classList.remove('hidden');
+            const belowTop = Math.max(0, second.parentElement.getBoundingClientRect().bottom); second.classList.toggle('hidden', was);
             const heightScale = clamp(innerHeight / 440, 0.7, 1);
             CONTROLS.forEach((el, i) => {
                 const q = layout[el.id]; if (!q) return;
