@@ -1,5 +1,5 @@
 import { ServerRoom } from './server/room.js';
-import { account, connect, enabled, ensureAccount, on, send as sendServer } from './server/client.js';
+import { account, connect, enabled, ensureAccount, on, sendServer } from './server/client.js';
 import { flush } from './profile.js';
 import { setSelfId } from './transport.js';
 import { showRecovery } from '../ui/account.js';

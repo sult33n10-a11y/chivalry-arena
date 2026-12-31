@@ -1,6 +1,6 @@
 // The room interface the game already uses (the same shape as the broker room), over the server.
 // Combat data is never sent through the server: it goes on the WebRTC channels.
-import { api, on, request, send } from './client.js';
+import { api, on, request, sendServer } from './client.js';
 import { dec8, utf8 } from '../mqtt.js';
 
 const COMBAT = new Set(['k', 'ev', 'ha', 'g', 'rs', 'n']);
@@ -19,7 +19,7 @@ export class ServerRoom {
         this.offs = [on('room', v => this.onView(v)), on('signal', d => this.onSignal(d)), on('closed', () => this.err?.({ code: 'offline' }))];
     }
     async enter(create, mode, code) {
-        const view = await request('room', () => (create ? send('room.create', { mode }) : send('room.join', { code })));
+        const view = await request('room', () => (create ? sendServer('room.create', { mode }) : sendServer('room.join', { code })));
         this.code = view.code;
         this.onView(view);
         api('POST', '/v1/ice')
@@ -29,7 +29,7 @@ export class ServerRoom {
         this.timer = setInterval(() => {
             if (this.dirty) {
                 this.dirty = false;
-                send('signal', { body: { p: this.state } });
+                sendServer('signal', { body: { p: this.state } });
             }
             this.emit([], [...this.peerMap.values()], []);
         }, 500);
@@ -80,7 +80,7 @@ export class ServerRoom {
     }
     publishVoice(payload) {
         const v = dec8(payload);
-        send('signal', { to: JSON.parse(v).to, body: { v } });
+        sendServer('signal', { to: JSON.parse(v).to, body: { v } });
     }
     presence(o) {
         let changed = false;
@@ -93,12 +93,12 @@ export class ServerRoom {
         return Promise.resolve();
     }
     publish() {
-        send('signal', { body: { p: this.state } });
+        sendServer('signal', { body: { p: this.state } });
     }
     leave() {
         clearInterval(this.timer);
         this.offs.forEach(f => f());
-        send('room.leave');
+        sendServer('room.leave');
         return Promise.resolve();
     }
 }

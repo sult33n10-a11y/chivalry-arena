@@ -2,7 +2,7 @@
 import { $ } from '../core/storage.js';
 import { leaveRoom, connectServer, mmStart } from '../net/lobby.js';
 import { net } from '../net/common.js';
-import { account, api, connect, enabled, on, recover, reissue, remove, send } from '../net/server/client.js';
+import { account, api, connect, enabled, on, recover, reissue, remove, sendServer } from '../net/server/client.js';
 import { copyText, showRecovery } from './account.js';
 
 const STATE = { online: 'متصل', room: 'في غرفة', match: 'في مباراة', offline: 'غير متصل' };
@@ -33,7 +33,7 @@ function ask(text, run) {
 }
 function report(id) {
     const reasons = { cheat: 'غش', abuse: 'إساءة', name: 'اسم مسيء' };
-    const row = line('سبب الإبلاغ:', ...Object.entries(reasons).map(([reason, text]) => button(text, () => send('report', { id, reason }))));
+    const row = line('سبب الإبلاغ:', ...Object.entries(reasons).map(([reason, text]) => button(text, () => sendServer('report', { id, reason }))));
     $('friend-list').prepend(row);
 }
 function showFriends({ friends = [], incoming = [], sent = [], blocked = [] }) {
@@ -41,30 +41,32 @@ function showFriends({ friends = [], incoming = [], sent = [], blocked = [] }) {
         ...incoming.map(f =>
             line(
                 `${f.name || f.id} يريد إضافتك`,
-                button('قبول', () => send('friend.accept', { id: f.id })),
-                button('رفض', () => send('friend.reject', { id: f.id })),
-                button('حظر', () => send('block', { id: f.id }))
+                button('قبول', () => sendServer('friend.accept', { id: f.id })),
+                button('رفض', () => sendServer('friend.reject', { id: f.id })),
+                button('حظر', () => sendServer('block', { id: f.id }))
             )
         ),
         ...friends.map(f =>
             line(
                 `${f.name || f.id} — ${STATE[f.state] || STATE.offline}`,
-                ...(f.state === 'offline' ? [] : [button('تحدَّه', () => challenge(f.id)), button('ادعُه لفريقك', () => send('party.invite', { id: f.id }))]),
-                button('إزالة', () => ask('إزالة الصديق؟', () => send('friend.remove', { id: f.id }))),
-                button('حظر', () => ask('حظر اللاعب؟', () => send('block', { id: f.id }))),
+                ...(f.state === 'offline'
+                    ? []
+                    : [button('تحدَّه', () => challenge(f.id)), button('ادعُه لفريقك', () => sendServer('party.invite', { id: f.id }))]),
+                button('إزالة', () => ask('إزالة الصديق؟', () => sendServer('friend.remove', { id: f.id }))),
+                button('حظر', () => ask('حظر اللاعب؟', () => sendServer('block', { id: f.id }))),
                 button('إبلاغ', () => report(f.id))
             )
         ),
         ...sent.map(f =>
             line(
                 `${f.id} — بانتظار القبول`,
-                button('إلغاء', () => send('friend.remove', { id: f.id }))
+                button('إلغاء', () => sendServer('friend.remove', { id: f.id }))
             )
         ),
         ...blocked.map(f =>
             line(
                 `${f.id} — محظور`,
-                button('رفع الحظر', () => send('unblock', { id: f.id }))
+                button('رفع الحظر', () => sendServer('unblock', { id: f.id }))
             )
         )
     ];
@@ -84,7 +86,7 @@ function showParty() {
     $('party-search').classList.toggle('hidden', !inParty || party.leader !== account?.id || !party.members.every(m => m.ready));
 }
 function challenge(id) {
-    send('challenge.send', { id });
+    sendServer('challenge.send', { id });
     say('أُرسل التحدي، ينتهي بعد دقيقة.');
 }
 function hideInvite() {
@@ -109,7 +111,7 @@ async function refresh() {
     $('acc-id').textContent = me.id;
     $('acc-name').value = me.name;
     $('acc-strangers').checked = me.acceptStrangers;
-    send('friend.list');
+    sendServer('friend.list');
     showParty();
 }
 const guard = run => async e => {
@@ -175,10 +177,10 @@ export function setup1() {
             $('social').classList.add('hidden');
         })
     );
-    $('friend-add').addEventListener('click', () => send('friend.add', { id: typedId('friend-id') }));
+    $('friend-add').addEventListener('click', () => sendServer('friend.add', { id: typedId('friend-id') }));
     $('friend-challenge').addEventListener('click', () => challenge(typedId('friend-id')));
-    $('party-ready').addEventListener('click', () => send('party.ready', { ready: !party.members.find(m => m.id === account.id)?.ready }));
-    $('party-leave').addEventListener('click', () => send('party.leave'));
+    $('party-ready').addEventListener('click', () => sendServer('party.ready', { ready: !party.members.find(m => m.id === account.id)?.ready }));
+    $('party-leave').addEventListener('click', () => sendServer('party.leave'));
     $('party-search').addEventListener('click', () => {
         $('social').classList.add('hidden');
         $('start-overlay').classList.add('hidden');
@@ -200,10 +202,10 @@ export function setup1() {
         i?.no();
     });
     on('friends', showFriends);
-    on('presence', () => send('friend.list'));
+    on('presence', () => sendServer('friend.list'));
     on('friend.request', f => {
         say(`طلب صداقة من ${f.name || f.id}`);
-        send('friend.list');
+        sendServer('friend.list');
     });
     on('report', () => say('وصل البلاغ'));
     on('error', d => say(d.text));
@@ -212,7 +214,7 @@ export function setup1() {
             return showInvite(
                 `${d.invite.name} يدعوك إلى فريقه`,
                 Date.now() + 60000,
-                () => send('party.join', { leader: d.invite.from }),
+                () => sendServer('party.join', { leader: d.invite.from }),
                 () => {}
             );
         party = d;
@@ -222,8 +224,8 @@ export function setup1() {
         showInvite(
             `تحدٍّ من ${d.name}`,
             d.expires,
-            () => send('challenge.accept', { from: d.from }),
-            () => send('challenge.decline', { from: d.from })
+            () => sendServer('challenge.accept', { from: d.from }),
+            () => sendServer('challenge.decline', { from: d.from })
         )
     );
     on('challenge.closed', d => {

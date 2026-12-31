@@ -1,4 +1,4 @@
-import { send as sendServer } from './server/client.js';
+import { sendServer } from './server/client.js';
 import { sfx } from '../audio/sfx.js';
 import { voice } from '../audio/voice.js';
 import { fighters } from '../combat/knight.js';

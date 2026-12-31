@@ -84,7 +84,7 @@ export async function remove() {
 }
 export const hasAccount = () => !!(account || read());
 
-export function send(t, d = {}) {
+export function sendServer(t, d = {}) {
     if (socket?.readyState === 1) socket.send(JSON.stringify({ v: VERSION, t, id: ++seq, d }));
 }
 export function connect() {

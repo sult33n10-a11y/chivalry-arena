@@ -3,7 +3,7 @@ import { chooseMap, syncLoadouts } from './loadout.js';
 import { ffaSpawns } from '../data/maps.js';
 import { current, loadMap, resetBlocks } from '../scene/arena.js';
 import { record } from '../net/profile.js';
-import { send as sendServer } from '../net/server/client.js';
+import { sendServer } from '../net/server/client.js';
 import { stopTraining } from './training.js';
 import { COUNTDOWN } from '../combat/rules.js';
 import { sfx } from '../audio/sfx.js';
