@@ -1,0 +1,19 @@
+name = "fursan-arena"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://sult33n10-a11y.github.io,http://127.0.0.1:8931,http://localhost:8931"
+# Secrets (set with `wrangler secret put`, never written here): TURN_KEY_ID, TURN_KEY_API_TOKEN
+
+[durable_objects]
+bindings = [
+    { name = "PLAYERS", class_name = "PlayerDO" },
+    { name = "ROOMS", class_name = "RoomDO" },
+    { name = "QUEUES", class_name = "MatchmakerDO" },
+    { name = "LIMITS", class_name = "LimitDO" },
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlayerDO", "RoomDO", "MatchmakerDO", "LimitDO"]
