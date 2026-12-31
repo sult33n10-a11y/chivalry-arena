@@ -2374,7 +2374,7 @@ video {
             <p id="net-msg" role="status"></p>
             <div id="net-home">
                 <label>اسمك<input id="net-name" maxlength="14" autocomplete="off" placeholder="فارس"></label>
-                <div class="diff-row"><button data-homemode="1" aria-pressed="true">1 ضد 1</button><button data-homemode="2" aria-pressed="false">2 ضد 2</button><button data-homemode="3" aria-pressed="false">حر للجميع</button></div>
+                <div class="diff-row"><button data-homemode="1" aria-pressed="true">1 ضد 1</button><button data-homemode="2" aria-pressed="false">2 ضد 2</button><button data-homemode="3" aria-pressed="false">حر للجميع (حتى 6 فرسان)<small style="display:block">آخر فارس واقف يفوز</small></button></div>
                 <div class="two"><button id="net-code-btn" class="gold">غرفة برمز</button><button id="net-random-btn" class="gold">لاعبين عشوائيين</button></div>
                 <div id="net-code-area" class="hidden">
                     <button id="net-create" class="gold">إنشاء غرفة</button>
@@ -4794,7 +4794,7 @@ video {
             const now = performance.now();
             const list = net.api.peers().map(p => p.presence.open).filter(o => o && /^\d{4}$/.test(o.code) && o.code !== net.code && o.mode === net.homeMode && now - (o.t || now) < 6000);
             box.replaceChildren(...list.slice(0, 8).map(o => {
-                const cap = o.mode === 3 ? 5 : o.mode === 1 ? 2 : 4, n = Math.round(num(o.n, 1, cap, 1));
+                const cap = capOf(o.mode), n = Math.round(num(o.n, 1, cap, 1));
                 const b = document.createElement('button');
                 b.textContent = `غرفة ${cleanName(o.name) || 'فارس'} · ${n}/${cap}${o.live ? ' · تلعب الآن' : ''}`;
                 b.disabled = n >= cap || o.live;
