@@ -4049,7 +4049,12 @@ video {
             player.target = list[(list.indexOf(player.target) + 1) % list.length];
         }
         const swing = t => { player.holding = t; player.strike(t); };
-        const release = a => { if (!player) return; if (a === 'parry') ACTIONS.parryUp(); else if (player.holding === a) player.holding = null; };
+        const release = a => {
+            if (!player) return; if (a === 'parry') return ACTIONS.parryUp();
+            // زر «side» يخزن اتجاه الضربة (يمين/يسار) في holding وليس اسم الزر
+            const h = player.holding;
+            if (a === 'side' ? h === 'right' || h === 'left' : h === a) player.holding = null;
+        };
         let lastSlash = 'right';
         const chooseSlash = () => {
             const k = input.keys;
