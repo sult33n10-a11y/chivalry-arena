@@ -2,6 +2,7 @@ import { MAPS, mapId } from '../data/maps.js';
 import { hemiLight, skyMat, sunLight } from './lighting.js';
 import { scene } from './renderer.js';
 import { fbm, hash2, sandTex, stoneTex, woodTex } from './textures.js';
+import { emit } from '../combat/hooks.js';
 
 let blockId = 0;
 export let ARENA_RADIUS,
@@ -379,6 +380,12 @@ export function resetBlocks() {
 export function loadMap(id) {
     const next = mapId(id);
     if (next === current) return;
+    const bar = document.getElementById('map-load'),
+        fill = document.getElementById('map-load-bar');
+    if (bar) {
+        bar.classList.remove('hidden');
+        if (fill) fill.style.width = '35%';
+    }
     if (world) {
         world.traverse(o => {
             o.geometry?.dispose();
@@ -387,6 +394,7 @@ export function loadMap(id) {
         scene.remove(world);
     }
     current = next;
+    emit('map', next);
     const map = MAPS[next];
     world = new THREE.Group();
     scene.add(world);
@@ -403,6 +411,8 @@ export function loadMap(id) {
     hemiLight.intensity = map.hemi.power;
     buildArena();
     resetBlocks();
+    if (fill) fill.style.width = '100%';
+    if (bar) requestAnimationFrame(() => bar.classList.add('hidden'));
 }
 
 export function setup1() {

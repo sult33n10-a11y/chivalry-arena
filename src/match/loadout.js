@@ -5,7 +5,8 @@ import { store } from '../core/storage.js';
 import { DEFAULT_LOADOUT } from '../data/weapons.js';
 import { net, peerById, send } from '../net/common.js';
 import { localProfile } from '../net/profile.js';
-import { applyLook } from '../scene/looks.js';
+import { applyLook, applyRankPieces } from '../scene/looks.js';
+import { mastery } from '../data/progression.js';
 import { MAP_IDS, mapId } from '../data/maps.js';
 import { loadMap } from '../scene/arena.js';
 
@@ -68,5 +69,11 @@ export function syncLoadouts() {
         else if (net.live) chosen = unpack(peerById(net.roster?.slots[f.id])?.presence.lo);
         if (!G.training) f.setLoadout(equal ? DEFAULT_LOADOUT : chosen || DEFAULT_LOADOUT);
         applyLook(f, chosen, { ffa: G.mode === 3, clearTeams, opponent: f.team !== G.player.team });
+        if (f === G.player) {
+            const p = localProfile();
+            f.mastery = mastery(p, f.loadout.weapon);
+            f.mountWeapon();
+            applyRankPieces(f, p.rank);
+        }
     }
 }

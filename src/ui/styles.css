@@ -1,4 +1,6 @@
 
+#map-load { position: fixed; inset: auto 12% 18%; z-index: 60; color: #fde68a; font-weight: 800; text-align: center; }
+#map-load i { display: block; height: 8px; margin-top: 6px; background: #f59e0b; width: 0; }
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;

@@ -39,6 +39,13 @@ export const SKINS = [
     S('general', 'اللواء', 'gold', 'crimson', 'goldm', { helmet: 'wings', plume: 'tall', cape: 'long', emblem: 'banner' }, { rank: 15 })
 ];
 export const skinById = id => SKINS.find(s => s.id === id) || SKINS[1];
+// Rank reward pieces. Cosmetic only, shown once the rank is reached.
+export const RANK_PIECES = [
+    { id: 'cape-major', rank: 11, name: 'عباءة الرائد' },
+    { id: 'helmet-colonel', rank: 12, name: 'خوذة المقدم' },
+    { id: 'banner', rank: 13, name: 'راية العقيد' },
+    { id: 'shield-brigadier', rank: 14, name: 'ترس العميد' }
+];
 
 // Does the profile own this item? Prices are checked against what was bought.
 export function owns(profile, kind, id) {

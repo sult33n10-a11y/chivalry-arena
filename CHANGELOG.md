@@ -9,6 +9,9 @@
 - Weapon traits, an eight-knight tournament, and a reactive crowd on the arena and in tournament bouts.
 - Normal parry lets 10% of the damage through. A heavy war hammer lets 20% through. Below 10 health, one strike deals 20% more.
 - Map effects: desert walking slows with heavier gear, forest logs and mud, volcano heat that stops at 25 health, and comic throws in the arena and the city.
+- Combat logic no longer draws, plays sound, or writes the screen itself. Those requests go through hooks.
+- `node tools/stamp.mjs` writes hashed file names into `dist/` so a new version is not mixed with an old cache.
+- Map costumes, rank reward pieces, weapon stances, mastery colour, a farther camera with the large shield, a map loading bar, and brighter lighting.
 
 ## Phases 3-5 (branch phase-5-maps, published 2026-12-31)
 - Server for accounts, friends, challenges, parties, matchmaking, results and TURN (off until `SERVER_URL` is set), with its screens.

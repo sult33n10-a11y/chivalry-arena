@@ -66,9 +66,10 @@ export function updateCamera(dt) {
         c = Math.cos(G.camYaw),
         d = T ? Math.min(6, who.pos.distanceTo(T.pos)) : 3;
     // الوضع العمودي ضيق أفقياً: كاميرا أبعد وأعلى وأقرب للمنتصف حتى يظهر الفارسان معاً
-    const want = (tall ? 5.4 + d * 0.25 : 4.3) + rising * 2,
+    const wide = who.loadout?.shield === 'large' ? 0.45 : 0;
+    const want = (tall ? 5.4 + d * 0.25 : 4.3) + rising * 2 + wide,
         side = tall ? 1.35 : 2.3,
-        up = (tall ? 3.5 : 2.6) + rising * 1.3;
+        up = (tall ? 3.5 : 2.6) + rising * 1.3 + (wide ? 0.15 : 0);
     const back = clearBack(who.pos, G.camYaw, want, side);
     tmpV.set(who.pos.x - s * back - c * side, who.pos.y + up + Math.max(0, 4.1 - back) * 0.45, who.pos.z - c * back + s * side);
     const ahead = d * (tall ? 0.55 : 0.6);

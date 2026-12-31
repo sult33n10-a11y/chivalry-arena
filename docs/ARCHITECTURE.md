@@ -24,5 +24,6 @@ Each module exports its functions and a `setupN()` holding its start-up statemen
 - Timed map effects follow the round timer, so every device shows them at the same moment.
 - With a server, it decides ranks, gold, friends, rooms and matchmaking. It never carries combat data.
 
-## Not yet separated
-`src/combat/` still imports scene, audio and UI code. Only `rules.js`, `validate.js` and `src/data/` can run without a browser.
+## Combat and the screen
+`src/combat/` does not import scene, audio, or UI code. It asks for sound, sparks, and Arabic words through `src/combat/hooks.js`. `src/scene/present.js` and `src/scene/knight-view.js` answer those requests.
+Publishing can run `node tools/stamp.mjs`, which writes hashed copies into `dist/`. The source tree itself still needs no build step.
