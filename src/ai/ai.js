@@ -1,3 +1,5 @@
+import { BOT_OPENING } from '../combat/rules.js';
+import { family } from '../data/combat.js';
 import { fighters } from '../combat/knight.js';
 import { angDiff, clamp, rand } from '../core/math.js';
 import { G } from '../core/shared.js';
@@ -35,11 +37,17 @@ export function think(k, dt) {
 
     // قراءة ضربة الخصم وجدولة الصد
     for (const e of fighters) {
-        if (e.team === k.team || e.st !== 'windup' || ai.seen === e.swing) continue;
+        const key = e.swing * 2 + (e.morphed ? 1 : 0); // الضربة المبدّلة تُقرأ من جديد
+        if (e.team === k.team || e.st !== 'windup' || ai.seen === key) continue;
         const ex = k.pos.x - e.pos.x,
             ez = k.pos.z - e.pos.z;
         if (Math.hypot(ex, ez) > 3.5 || Math.abs(angDiff(Math.atan2(ex, ez), e.yaw)) > 0.7) continue;
-        ai.seen = e.swing;
+        const switched = ai.seen === e.swing * 2 && e.morphed;
+        ai.seen = key;
+        if (switched) {
+            if (Math.random() >= D.reread) continue; // لم ينتبه للتبديل: يبقى توقيته القديم
+            ai.parryAt = ai.dashAt = -1;
+        }
         const eta = e.dur - e.t + 0.08,
             roll = Math.random();
         if (roll < D.parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
@@ -57,6 +65,11 @@ export function think(k, dt) {
         k.dash(-dx / dist + (dz / dist) * ai.side, -dz / dist - (dx / dist) * ai.side);
     }
     if (k.st === 'parry' && (ai.release -= dt) < 0) k.endParry();
+    if (k.st === 'windup' && ai.morphAt > 0 && k.t > ai.morphAt) {
+        ai.morphAt = -1;
+        const others = ['overhead', 'right', 'thrust'].filter(t => family(t) !== family(k.attack));
+        k.strike(others[Math.random() < 0.5 ? 0 : 1]);
+    }
     if (k.st === 'windup' && ai.feintAt > 0 && k.t > ai.feintAt) {
         ai.feintAt = -1;
         k.parry();
@@ -65,13 +78,15 @@ export function think(k, dt) {
 
     if (k.riposte > 0 && dist < 2.7 && ai.next > 0.05) ai.next = 0.05;
     const crowd = D.solo && !T.bot && fighters.some(m => m !== k && m.team === k.team && m.target === T && (m.st === 'windup' || m.st === 'active'));
+    const opening = !G.demo && G.timer > 120 - BOT_OPENING;
     const wants = ai.next <= 0.35 && k.stam > 26 && !crowd;
-    if (k.st === 'idle' && ai.next <= 0 && !crowd && ai.parryAt < 0) {
+    if (k.st === 'idle' && ai.next <= 0 && !crowd && !opening && ai.parryAt < 0) {
         if (dist < 2.45 && k.stam > 26) {
             const r = Math.random();
             k.strike(T.st === 'stun' ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
             k.holding = Math.random() < D.heavy ? k.attack : null;
             ai.feintAt = Math.random() < D.feint ? k.dur * 0.55 : -1;
+            ai.morphAt = Math.random() < D.morph ? k.dur * rand(0.2, 0.55) : -1;
             ai.next = D.gap * rand(0.55, 1.5);
             if (Math.random() < 0.28 && k.stam > 45) ai.next = 0;
         }
@@ -126,8 +141,8 @@ export function setup1() {
     // 6. الذكاء الاصطناعي
     // ============================================================
     DIFF = {
-        easy: { parry: 0.22, perfect: 0.15, dodge: 0.04, gap: 1.75, dmg: 0.65, feint: 0, heavy: 0.08, solo: true },
-        normal: { parry: 0.46, perfect: 0.32, dodge: 0.1, gap: 1.1, dmg: 0.9, feint: 0.06, heavy: 0.18, solo: true },
-        hard: { parry: 0.68, perfect: 0.5, dodge: 0.16, gap: 0.7, dmg: 1.1, feint: 0.17, heavy: 0.28, solo: false }
+        easy: { parry: 0.22, perfect: 0.15, dodge: 0.04, gap: 1.75, dmg: 0.65, feint: 0, morph: 0, reread: 0, heavy: 0.08, solo: true },
+        normal: { parry: 0.46, perfect: 0.32, dodge: 0.1, gap: 1.1, dmg: 0.9, feint: 0.06, morph: 0.08, reread: 0.5, heavy: 0.18, solo: true },
+        hard: { parry: 0.68, perfect: 0.5, dodge: 0.16, gap: 0.7, dmg: 1.1, feint: 0.17, morph: 0.2, reread: 0.8, heavy: 0.28, solo: false }
     };
 }

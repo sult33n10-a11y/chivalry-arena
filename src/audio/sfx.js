@@ -246,6 +246,11 @@ export function setup1() {
             this.noise(out, { dur, f0: 380 * pitch, f1: 1500 * pitch, q: 1.3, g: 0.7, a: dur * 0.45 });
             this.noise(out, { dur: dur * 0.7, at: 0.03, type: 'highpass', f0: 3800, g: 0.09, a: dur * 0.3 });
         }
+        playScrape(pos = null) {
+            if (!this.ctx) return;
+            const out = this.out(pos, 0.7, 0.1);
+            this.noise(out, { dur: 0.13, type: 'bandpass', f0: 3800, f1: 1700, q: 6, g: 0.5, a: 0.01 });
+        }
         playParryClang(perfect = false, pos = null) {
             if (this.ok) {
                 this.metal(pos, perfect, perfect ? 0.62 : 0.5);

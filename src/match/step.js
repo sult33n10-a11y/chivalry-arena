@@ -1,7 +1,7 @@
 import { pickTarget, think } from '../ai/ai.js';
 import { fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
-import { checkRound } from './match.js';
+import { checkRound, countdown } from './match.js';
 import { net } from '../net/common.js';
 import { latency } from '../net/rtc.js';
 import { sendKnights } from '../net/sync.js';
@@ -37,6 +37,7 @@ export function step(dt) {
     }
     fighters.forEach(f => f.update(dt));
     checkRound(dt);
+    countdown();
     if (net.live) {
         sendKnights(dt);
         latency.flush();

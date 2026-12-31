@@ -216,7 +216,7 @@ export function buildKnights() {
             AT.indexOf(f.attack),
             f.q,
             f.swing || 0,
-            (f.charged ? 1 : 0) | (f.holding && f.holding === f.attack ? 2 : 0) | (f.alive ? 4 : 0) | (f.riposte > 0 ? 8 : 0),
+            (f.charged ? 1 : 0) | (f.holding && f.holding === f.attack ? 2 : 0) | (f.alive ? 4 : 0) | (f.riposte > 0 ? 8 : 0) | (f.morphed ? 16 : 0),
             f.target ? f.target.id : -1,
             r2(f.power || 1),
             f.bandages
@@ -322,6 +322,7 @@ export function applyKnight(pa) {
     // المحاكاة المحلية قد تسبق آخر حزمة بقليل
     if (q < f.q && (f.behind = (f.behind || 0) + 1) < 10) return;
     f.behind = 0;
+    const switched = st === 'windup' && f.st === 'windup' && a[13] === f.netSwing && !!attack && attack !== f.attack;
     if (a[13] !== f.netSwing) {
         f.netSwing = a[13];
         f.swing = ++G.swingCounter;
@@ -333,9 +334,12 @@ export function applyKnight(pa) {
     f.set(st, num(a[10], 0, 4));
     f.t = num(a[9], 0, 4);
     f.q = q;
+    f.morphed = !!(fl & 16);
+    f.windStart = switched ? f.t : 0;
     f.charged = !!(fl & 1);
     f.power = num(a[16], 0, 3, 1);
-    if (st === 'windup') f.windT = Math.max(0.05, (f.charged ? f.dur - HEAVY.extra : f.dur) * 0.8);
+    if (st === 'windup') f.windT = Math.max(f.windStart + 0.05, (f.charged ? f.dur - HEAVY.extra : f.dur) * 0.8);
+    if (switched) f.morphFx();
     if (st === 'heal') sfx.playBandage(f.pos);
     else if (st === 'dash') sfx.playWhoosh(0.6, f.pos);
     else if (st === 'active') sfx.playWhoosh(f.charged ? 0.8 : 1.15, f.pos);

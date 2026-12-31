@@ -1,3 +1,4 @@
+import { COUNTDOWN } from '../combat/rules.js';
 import { sfx } from '../audio/sfx.js';
 import { Knight, fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
@@ -99,11 +100,19 @@ export function launch(n) {
 }
 export function beginIntro() {
     G.phase = 'intro';
-    G.phaseT = 1.5;
+    G.phaseT = COUNTDOWN;
+    G.count = 0;
     sfx.playDrums();
-    if (G.mode === 1) banner('الجولة ' + G.round, 'أول من يفوز بجولتين');
-    else if (G.mode === 3) banner('القتال يبدأ', 'آخر فارس يبقى يفوز بالمباراة');
-    else banner('القتال يبدأ', 'آخر فريق يبقى يفوز بالمباراة');
+    countdown();
+}
+// العد 3-2-1 من زمن المقدمة نفسه، فيظهر عند الضيف كما عند المضيف
+export function countdown() {
+    if (G.demo || G.phase !== 'intro') return;
+    const n = Math.min(COUNTDOWN, Math.ceil(G.phaseT));
+    if (n < 1 || n === G.count) return;
+    G.count = n;
+    const title = G.mode === 1 ? 'الجولة ' + G.round + ' — أول من يفوز بجولتين' : G.mode === 3 ? 'آخر فارس يبقى يفوز بالمباراة' : 'آخر فريق يبقى يفوز بالمباراة';
+    banner(String(n), title);
 }
 export function startDemo() {
     net.live = false;

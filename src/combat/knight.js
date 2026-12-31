@@ -1,3 +1,4 @@
+import { MORPH, canMorph, morphTiming } from './rules.js';
 import { DIFF } from '../ai/ai.js';
 import { sfx } from '../audio/sfx.js';
 import { KNEE, ikHand, ikHip, outcome, tmpQ, tmpV } from './outcome.js';
@@ -240,6 +241,12 @@ export function setup1() {
             this.charged = false;
             this.counter = 0;
             this.armor = false;
+            this.morphed = false;
+            this.windStart = 0;
+            this.swingSpeed = 1;
+            this.glint = 0;
+            this.poise = 0;
+            this.sinceHit = 99;
             this.bandages = 1;
             this.windT = 1;
             this.dead = 0;
@@ -281,6 +288,12 @@ export function setup1() {
         // ---------- أوامر القتال ----------
         strike(type) {
             if (!this.alive) return false;
+            // ضغطة أثناء التجهيز: تبديل الضربة إن سمحت القاعدة، وإلا تبقى هي الضربة التالية
+            if (this.st === 'windup') {
+                if (canMorph(this, type)) return this.morph(type);
+                if (type !== this.attack) this.queued = type;
+                return false;
+            }
             const late = this.st === 'recover' && this.t > this.dur * 0.35;
             // هجوم مضاد: من وضع الصد بنفس نوع ضربة الخصم القادمة
             const counter =
@@ -317,9 +330,31 @@ export function setup1() {
             this.counter = counter ? 0.5 : 0;
             const speed = this.riposte > 0 ? 0.6 : combo ? 0.82 : 1;
             this.riposte = 0;
+            this.morphed = false;
+            this.windStart = 0;
+            this.swingSpeed = speed;
             this.set('windup', a.wind * speed);
             this.windT = this.dur * 0.8;
             return true;
+        }
+        // نفس الضربة (نفس رقم السيف ونفس قائمة من أُصيبوا) بشكل آخر
+        morph(type) {
+            const next = morphTiming(this.t, this.dur, ATTACK_DATA[type].wind, this.swingSpeed);
+            this.spend(MORPH.cost);
+            this.attack = type;
+            this.morphed = true;
+            this.holding = null;
+            this.queued = null;
+            this.set('windup', next.dur);
+            this.t = this.windStart = next.t;
+            this.windT = Math.max(next.t + 0.1, next.dur * 0.8);
+            this.morphFx();
+            if (this === G.player && !G.demo) popup('تبديل', '#fde68a', this);
+            return true;
+        }
+        morphFx() {
+            this.glint = 0.18;
+            sfx.playScrape(this.pos);
         }
         parry() {
             if (!this.alive) return;
@@ -430,12 +465,15 @@ export function setup1() {
             this.parryCd -= dt;
             this.riposte -= dt;
             this.regenWait -= dt;
+            this.poise -= dt;
+            this.sinceHit += dt;
+            this.glint -= dt;
             if (this.alive && this.regenWait <= 0 && this.st !== 'parry') this.stam = Math.min(100, this.stam + 14 * dt);
             const a = this.attack && ATTACK_DATA[this.attack];
             switch (this.st) {
                 case 'windup':
                     // إبقاء زر الضربة مضغوطاً يحوّلها إلى ضربة ثقيلة
-                    if (this.t >= this.dur && this.holding === this.attack && !this.charged && CHARGEABLE.includes(this.attack)) {
+                    if (this.t >= this.dur && this.holding === this.attack && !this.charged && !this.morphed && CHARGEABLE.includes(this.attack)) {
                         this.charged = true;
                         this.power *= HEAVY.power;
                         this.dur += HEAVY.extra;
@@ -567,7 +605,7 @@ export function setup1() {
                 k = this.dur ? clamp(this.t / this.dur, 0, 1) : 1,
                 set = POSES[this.attack];
             const settle = (to, time) => blendPose(P, this.from, to, easeOut(clamp(this.t / time, 0, 1)));
-            if (this.attack && this.st === 'windup') settle(set.wind, this.windT);
+            if (this.attack && this.st === 'windup') blendPose(P, this.from, set.wind, easeOut(clamp((this.t - this.windStart) / (this.windT - this.windStart), 0, 1)));
             else if (this.attack && this.st === 'active') {
                 if (k < 0.5) blendPose(P, set.wind, set.mid, k * 2);
                 else blendPose(P, set.mid, set.end, easeOut(k * 2 - 1));
@@ -601,7 +639,8 @@ export function setup1() {
                 (this.st === 'stun' ? 0.1 : 0) -
                 (this.st === 'dash' ? 0.14 : 0);
             this.torso.position.set(0, hipY, 0);
-            this.torso.rotation.set(P.ln + clamp(lz * 0.022, -0.1, 0.12), P.tw, clamp(-lx * 0.02, -0.1, 0.1));
+            this.lean = lerp(this.lean || 0, this.st === 'windup' && this.charged ? -0.2 : 0, 1 - Math.exp(-12 * dt)); // ميل للخلف أثناء شحن الضربة الثقيلة
+            this.torso.rotation.set(P.ln + this.lean + clamp(lz * 0.022, -0.1, 0.12), P.tw, clamp(-lx * 0.02, -0.1, 0.1));
             this.head.rotation.set(-P.ln * 0.7, -P.tw * 0.85, 0);
             this.plume.rotation.set(
                 Math.sin(G.clock * 5.2 + this.slot) * 0.06 - clamp(lz * 0.05, -0.25, 0.3),
@@ -660,7 +699,8 @@ export function setup1() {
             }
             // 8. توهج النصل: يحمرّ عند تجهيز الخصم ليكون إنذاراً مقروءاً
             const e = this.bladeMat.emissive;
-            if (this.st === 'windup' && this.charged) e.setRGB(1, 0.6, 0.08);
+            if (this.glint > 0) e.setRGB(0.9, 0.9, 1);
+            else if (this.st === 'windup' && this.charged) e.setRGB(1, 0.6, 0.08);
             else if (this.st === 'windup' && this.team !== 'blue') e.setRGB(0.95 * k, 0.14 * k, 0.04 * k);
             else if (this.riposte > 0) e.setRGB(0.1, 0.35, 0.8);
             else if (this.st === 'active') e.setRGB(0.4, 0.3, 0.12);

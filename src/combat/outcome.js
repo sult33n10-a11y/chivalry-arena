@@ -1,3 +1,4 @@
+import { registerHit } from './rules.js';
 import { sfx } from '../audio/sfx.js';
 import { G } from '../core/shared.js';
 import { ATTACK_DATA, HEAVY, PARRY } from '../data/combat.js';
@@ -135,9 +136,12 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     if (us) popup('-' + dmg, mine ? '#f87171' : '#fde68a', v, heavy);
     if (!V) return;
     if (v.hp <= 0) return v.die(from);
+    const stagger_ = heavy ? 0.42 : 0.32;
     if (v.st !== 'stun') {
-        v.attack = null;
-        v.set('hit', heavy ? 0.42 : 0.32);
+        if (registerHit(v, stagger_)) {
+            v.attack = null;
+            v.set('hit', stagger_);
+        }
     } else v.dur = Math.min(v.dur, v.t + 0.3);
 }
 
