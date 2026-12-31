@@ -1,0 +1,55 @@
+import { trainerThink } from './training.js';
+import { mapStep } from './map-effects.js';
+import { pickTarget, think } from '../ai/ai.js';
+import { fighters } from '../combat/knight.js';
+import { G } from '../core/shared.js';
+import { checkRound, countdown } from './match.js';
+import { net } from '../net/common.js';
+import { latency } from '../net/rtc.js';
+import { sendKnights } from '../net/sync.js';
+import { updateCamera, updateMarkers } from '../scene/camera.js';
+import { updateEffects } from '../scene/frame-effects.js';
+import { moveVector } from '../ui/controls.js';
+import { updateHud } from '../ui/hud.js';
+
+export function step(dt) {
+    if (net.live) G.hitStop = G.slowMo = 0; // لا إبطاء للزمن أونلاين
+    if (G.hitStop > 0) {
+        G.hitStop -= dt;
+        dt *= 0.06;
+    } else if (G.slowMo > 0) {
+        G.slowMo -= dt;
+        dt *= 0.35;
+    }
+    G.clock += dt;
+    const free = G.phase === 'fight';
+    for (const f of fighters) {
+        if (!f.local) continue;
+        f.moveX = f.moveZ = 0;
+        if (!f.alive || !free) {
+            f.target = f.target && f.target.alive ? f.target : pickTarget(f);
+            if (!free && f.st === 'parry') f.endParry();
+            continue;
+        }
+        if (f === G.player && !G.demo) {
+            if (!f.target || !f.target.alive) f.target = pickTarget(f);
+            [f.moveX, f.moveZ] = moveVector();
+            if (f.wantParry && f.st === 'recover') f.parry();
+        } else if (G.training) trainerThink(f, dt);
+        else think(f, dt);
+    }
+    fighters.forEach(f => f.update(dt));
+    checkRound(dt);
+    mapStep(dt);
+    countdown();
+    if (net.live) {
+        sendKnights(dt);
+        latency.flush();
+    }
+    updateEffects(dt);
+    updateCamera(dt);
+    if (!G.demo) {
+        updateHud();
+        updateMarkers();
+    }
+}
