@@ -3964,7 +3964,12 @@ video {
                 $('start-overlay').classList.add('hidden'); $('result-overlay').classList.remove('hidden'); $('result-overlay').classList.add('flex');
                 return;
             }
-            if (mode === 1) {
+            // تعادل: حالة ثالثة بأيقونة محايدة
+            const tied = mode !== 1 && (isFFA() ? !(net.win >= 0) && (!net.tie || !!(net.tie & 1 << net.slot)) : net.win === 'draw');
+            if (tied) {
+                $('result-icon').textContent = '⚔️'; $('result-title').textContent = 'تعادل';
+                $('result-subtitle').textContent = isFFA() ? (net.tie ? 'انتهى الوقت وتساوت أعلى الصحة.' : 'سقط الجميع.') : 'تعادل الفريقان.';
+            } else if (mode === 1) {
                 const w = scoreBlue > scoreRed;
                 $('result-icon').textContent = w ? '🏆' : '💀'; $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
                 $('result-subtitle').textContent = w ? `حسمت المباراة ${scoreBlue} - ${scoreRed}.` : `النتيجة ${scoreBlue} - ${scoreRed}. راقب احمرار سيف الخصم واصدد قبل نزوله مباشرة.`;
@@ -3972,11 +3977,11 @@ video {
                 const winner = (typeof net.win === 'number' && net.win >= 0) ? fighters[net.win] : null;
                 const meWon = winner === player;
                 $('result-icon').textContent = meWon ? '🏆' : '💀'; $('result-title').textContent = meWon ? 'انتصار!' : 'هزيمة';
-                $('result-subtitle').textContent = winner ? (meWon ? 'أنت آخر من بقي حياً!' : 'فاز ' + winner.name + ' — آخر من بقي حياً.') : 'تعادل — سقط الجميع.';
+                $('result-subtitle').textContent = winner ? (meWon ? 'أنت آخر من بقي حياً!' : 'فاز ' + winner.name + ' — آخر من بقي حياً.') : 'تعادل في أعلى الصحة بين منافسيك.';
             } else {
                 const w = net.win === 'blue';
                 $('result-icon').textContent = w ? '🏆' : '💀'; $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
-                $('result-subtitle').textContent = net.win === 'draw' ? 'تعادل — سقط الفريقان.' : (w ? 'فريقك آخر من بقي!' : 'فاز الفريق الأحمر.');
+                $('result-subtitle').textContent = w ? 'فريقك آخر من بقي!' : 'فاز الفريق الأحمر.';
             }
             $('btn-rematch').textContent = net.live ? 'العودة إلى الغرفة' : 'جولة جديدة ⚔️'; $('btn-back-menu').textContent = net.live ? 'مغادرة الغرفة' : 'القائمة الرئيسية';
             $('start-overlay').classList.add('hidden'); $('result-overlay').classList.remove('hidden'); $('result-overlay').classList.add('flex');
@@ -3989,8 +3994,12 @@ video {
                     const alive = fighters.filter(f => f.alive);
                     if (demo) { if (alive.length <= 1) { phase = 'end'; phaseT = 2.5; } return; }
                     timer -= dt;
-                    if (alive.length <= 1) { net.win = alive.length === 1 ? alive[0].id : -1; endElim(); return; }
-                    if (timer <= 0) { const b = alive.reduce((a, c) => c.hp > a.hp ? c : a); net.win = b.id; endElim(); return; }
+                    if (alive.length <= 1) { net.win = alive.length === 1 ? alive[0].id : -1; net.tie = 0; endElim(); return; }
+                    if (timer <= 0) {
+                        const top = Math.max(...alive.map(f => Math.round(f.hp))), best = alive.filter(f => Math.round(f.hp) === top);
+                        net.win = best.length === 1 ? best[0].id : -1; net.tie = best.length === 1 ? 0 : best.reduce((m, f) => m | 1 << f.id, 0);
+                        endElim(); return;
+                    }
                     return;
                 }
                 const alive = t => fighters.filter(f => f.team === t && f.alive), b = alive('blue'), r = alive('red');
@@ -4363,7 +4372,7 @@ video {
         const cleanName = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14);
         const net = {
             api: null, room: null, code: '', me: '', name: cleanName(store.get('name', '')), roster: null, live: false, side: 0, slot: -1, joinedAt: 0,
-            seen: {}, evOut: [], evId: 0, evIn: {}, haOut: [], haId: 0, haIn: {}, haOff: {}, dcEv: 0, dcHa: 0, kSig: '', tick: 0, sendT: 0, rs: 0, match: 0, unsub: [], want: null, win: null, forfeit: false,
+            seen: {}, evOut: [], evId: 0, evIn: {}, haOut: [], haId: 0, haIn: {}, haOff: {}, dcEv: 0, dcHa: 0, kSig: '', tick: 0, sendT: 0, rs: 0, match: 0, unsub: [], want: null, win: null, tie: 0, forfeit: false,
             random: false, homeMode: 1, preOrder: [], ffaCd: 0, ffaCdT: 0, ffaN: 0, creating: false,
             get host() { return !!this.roster && this.roster.h === this.me; }
         };
@@ -5005,7 +5014,7 @@ video {
             if (!net.live || !net.host) return; if (win !== undefined) net.win = win;
             const f = net.side;
             const g = isFFA()
-                ? { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: scores.slice(0, 6), w: net.win == null || typeof net.win !== 'number' ? -1 : net.win }
+                ? { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: scores.slice(0, 6), t: net.tie, w: net.win == null || typeof net.win !== 'number' ? -1 : net.win }
                 : { m: net.match, rs: net.rs, fo: net.forfeit ? 1 : 0, p: PHASES.indexOf(phase), pt: +phaseT.toFixed(2), tm: +timer.toFixed(1), r: round, s: f ? [scoreRed, scoreBlue] : [scoreBlue, scoreRed], w: net.win == null || net.win === 'draw' ? -1 : net.win === 'blue' ? f : 1 - f };
             const others = otherPeers();
             for (const p of others) if (dc.open(p.peer)) dc.sendEv(p.peer, { g });
@@ -5016,6 +5025,7 @@ video {
             const ph = PHASES[g.p]; if (!ph) return;
             net.forfeit = !!g.fo;
             if (g.fo) net.win = isFFA() ? (g.w == null || g.w < 0 ? -1 : Math.round(num(g.w, 0, 5))) : (g.w === -1 ? 'draw' : relTeam(g.w));
+            if (isFFA()) net.tie = num(g.t, 0, 63, 0);
             if (isFFA()) scores = g.s.slice(0, 6).map(v => Math.round(num(v, 0, 9)));
             else { const s = g.s.map(v => Math.round(num(v, 0, 9))); scoreBlue = s[net.side]; scoreRed = s[1 - net.side]; }
             timer = num(g.tm, -5, 120, timer);
