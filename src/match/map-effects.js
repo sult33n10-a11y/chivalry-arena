@@ -17,7 +17,6 @@ function groundHazards(dt) {
             f.attack = null;
             f.set('hit', TUNE.logDown);
         }
-        if (TUNE.mud.some(m => inside(f, m)) && f.stuck <= 0) f.stuck = TUNE.mudStop;
     }
 }
 function heatAll(dt, special) {

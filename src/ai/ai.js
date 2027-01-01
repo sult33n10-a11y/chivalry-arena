@@ -49,17 +49,15 @@ export function think(k, dt) {
         ai.seen = key;
         if (switched) {
             if (Math.random() >= D.reread) continue; // لم ينتبه للتبديل: يبقى توقيته القديم
-            ai.parryAt = ai.dashAt = ai.crouchAt = -1;
+            ai.parryAt = ai.dashAt = -1;
         }
         const eta = e.dur - e.t + 0.08,
             roll = Math.random(),
             // A short windup is harder to read, so a fast light weapon lands more of its weaker hits.
             read = clamp(0.62 + 0.38 * WEAPONS[e.loadout.weapon].windup, 0.72, 1.12),
-            parry = D.parry * read,
-            share = D.crouchShare ?? 0.35;
+            parry = D.parry * read;
         if (roll < parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
-        else if (roll < parry + D.dodge * (1 - share)) ai.dashAt = Math.max(0.12, eta - 0.1);
-        else if (roll < parry + D.dodge) ai.crouchAt = Math.max(0.08, eta - 0.12);
+        else if (roll < parry + D.dodge) ai.dashAt = Math.max(0.12, eta - 0.1);
     }
     if (ai.parryAt >= 0 && (ai.parryAt -= dt) < 0) {
         ai.parryAt = -1;
@@ -72,14 +70,6 @@ export function think(k, dt) {
         ai.dashAt = -1;
         k.dash(-dx / dist + (dz / dist) * ai.side, -dz / dist - (dx / dist) * ai.side);
     }
-    if (ai.crouchAt >= 0 && (ai.crouchAt -= dt) < 0) {
-        ai.crouchAt = -1;
-        k.crouch();
-    }
-    // One roll per crouch. Rolling again every step made a side cut almost sure to become an overhead.
-    if (T.st !== 'crouch') ai.crouchPunish = -1;
-    else if (ai.crouchPunish < 0) ai.crouchPunish = Math.random() < (D.punish ?? 0.8) ? 1 : 0;
-    if (ai.crouchPunish === 1 && k.st === 'windup' && (k.attack === 'left' || k.attack === 'right')) k.strike('overhead');
     if (k.st === 'parry' && (ai.release -= dt) < 0) k.endParry();
     if (k.st === 'windup' && ai.morphAt > 0 && k.t > ai.morphAt) {
         ai.morphAt = -1;
@@ -98,9 +88,8 @@ export function think(k, dt) {
     const wants = ai.next <= 0.35 && k.stam > 26 && !crowd;
     if (k.st === 'idle' && ai.next <= 0 && !crowd && !opening && ai.parryAt < 0) {
         if (dist < 2.45 * reach && k.stam > 26) {
-            const punish = ai.crouchPunish === 1;
             const r = Math.random();
-            k.strike(T.st === 'stun' || punish ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
+            k.strike(T.st === 'stun' ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
             k.holding = Math.random() < D.heavy ? k.attack : null;
             ai.feintAt = Math.random() < D.feint ? k.dur * 0.55 : -1;
             ai.morphAt = Math.random() < D.morph ? k.dur * rand(0.2, 0.55) : -1;
@@ -176,9 +165,7 @@ export function setup1() {
             morph: 0,
             reread: 0,
             heavy: 0.08,
-            solo: true,
-            crouchShare: 0.28,
-            punish: 0.5
+            solo: true
         },
         normal: {
             parry: 0.57,
@@ -190,9 +177,7 @@ export function setup1() {
             morph: 0.08,
             reread: 0.5,
             heavy: 0.18,
-            solo: true,
-            crouchShare: 0.35,
-            punish: 0.8
+            solo: true
         },
         hard: {
             parry: 0.55,
@@ -204,9 +189,7 @@ export function setup1() {
             morph: 0.2,
             reread: 0.8,
             heavy: 0.28,
-            solo: false,
-            crouchShare: 0.42,
-            punish: 0.95
+            solo: false
         }
     };
 }

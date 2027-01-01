@@ -113,10 +113,10 @@ function ensureBlood() {
     if (dropMesh) return;
     for (let i = 0; i < DROP_MAX; i++) drops.push({ on: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0 });
     for (let i = 0; i < MARK_MAX; i++) marks.push({ on: 0, x: 0, y: 0, z: 0, s: 0.2 });
-    dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 5, 4), new THREE.MeshBasicMaterial({ color: 0x7a1822, toneMapped: false }), DROP_MAX);
+    dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 5, 4), new THREE.MeshBasicMaterial({ color: 0x6a0008, toneMapped: false }), DROP_MAX);
     markMesh = new THREE.InstancedMesh(
         new THREE.CircleGeometry(0.7, 8),
-        new THREE.MeshBasicMaterial({ color: 0x5c1018, toneMapped: false, transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide }),
+        new THREE.MeshBasicMaterial({ color: 0x4a0006, toneMapped: false, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
         MARK_MAX
     );
     dropMesh.frustumCulled = markMesh.frustumCulled = false;
