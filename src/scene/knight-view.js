@@ -350,7 +350,7 @@ export function setup1() {
             if (G.fxScale > 0.5) spawnSandRipple(this.pos.x, this.pos.z);
         }
         const breathe = Math.sin(G.clock * 2.4 + this.slot * 2) * 0.008;
-        const bend = this.alive && this.st !== 'dead' && this.st !== 'stun' ? 0.04 : 0;
+        const bend = this.alive && this.st !== 'dead' && this.st !== 'stun' ? 0.11 : 0;
         const hipY =
             0.9 +
             breathe -
