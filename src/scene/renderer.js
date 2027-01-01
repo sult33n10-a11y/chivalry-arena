@@ -22,7 +22,7 @@ export function setup1() {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // 12. ACES Tone Mapping + sRGB output (r128)
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.05;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
     scene = new THREE.Scene();

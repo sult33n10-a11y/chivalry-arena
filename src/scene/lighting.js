@@ -45,7 +45,11 @@ export function applyMapLight(map) {
     fillLight.color.setHex(map.fill || 0x8a97a8);
     scene.background = new THREE.Color(map.fog.color);
     paintEnv(map);
-    if (godRays) godRays.children.forEach(m => m.material.color.setHex(map.sun.color));
+    if (godRays)
+        godRays.children.forEach(m => {
+            m.material.color.setHex(map.sun.color);
+            m.material.opacity = map.floor === 'grass' ? 0.28 : map.floor === 'ash' ? 0.08 : 0.12;
+        });
 }
 
 export function setup1() {
@@ -56,7 +60,7 @@ export function setup1() {
         side: THREE.BackSide,
         depthWrite: false,
         uniforms: {
-            uSunDir: { value: new THREE.Vector3(0.62, 0.22, 0.38).normalize() },
+            uSunDir: { value: new THREE.Vector3(0.72, 0.28, 0.38).normalize() },
             uTime: { value: 0 },
             uZenith: { value: new THREE.Color(0.18, 0.22, 0.3) },
             uHorizon: { value: new THREE.Color(0.62, 0.46, 0.32) }
@@ -94,19 +98,19 @@ export function setup1() {
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyMat));
 
     // Lighting: warm low sun, cool fill, earth bounce
-    hemiLight = new THREE.HemisphereLight(0xd4c4aa, 0x3a3024, 0.58);
+    hemiLight = new THREE.HemisphereLight(0xc4b49a, 0x2a241c, 0.42);
     scene.add(hemiLight);
 
     sunLight = new THREE.DirectionalLight(0xffd2a4, 1.72);
     fillLight = new THREE.DirectionalLight(0x9aa6b4, 0.42);
     fillLight.position.set(-14, 9, -10);
     scene.add(fillLight);
-    sunLight.position.set(18, 16, 10);
+    sunLight.position.set(22, 9.2, 14);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.bias = -0.00045;
-    sunLight.shadow.normalBias = 0.035;
+    sunLight.shadow.bias = -0.0014;
+    sunLight.shadow.normalBias = 0.14;
     sunLight.shadow.camera.near = 2;
     sunLight.shadow.camera.far = 70;
     d = 16;
@@ -120,7 +124,7 @@ export function setup1() {
     const rayMat = new THREE.MeshBasicMaterial({
         color: 0xffd2a4,
         transparent: true,
-        opacity: 0.08,
+        opacity: 0.12,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide

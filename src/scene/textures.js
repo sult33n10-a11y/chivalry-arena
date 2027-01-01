@@ -24,17 +24,46 @@ export function fbm(x, y) {
     return noise2D(x, y) * 0.5 + noise2D(x * 2.1, y * 2.1) * 0.3 + noise2D(x * 4.3, y * 4.3) * 0.2;
 }
 
+const cobbleCell = (u, v) => {
+    const gx = u * 6.2,
+        gy = v * 6.2;
+    const ix = Math.floor(gx),
+        iy = Math.floor(gy);
+    let best = 9,
+        second = 9,
+        id = 0;
+    for (let oy = -1; oy <= 1; oy++)
+        for (let ox = -1; ox <= 1; ox++) {
+            const cx = ix + ox,
+                cy = iy + oy;
+            const px = cx + hash2(cx, cy),
+                py = cy + hash2(cx + 17, cy + 9);
+            const d = Math.hypot(gx - px, gy - py);
+            if (d < best) {
+                second = best;
+                best = d;
+                id = hash2(cx, cy + 3);
+            } else if (d < second) second = d;
+        }
+    return { edge: second - best, id };
+};
+
 const heightAt = (type, u, v) => {
-    if (type === 'sand') return fbm(u * 10, v * 10);
+    if (type === 'sand') return fbm(u * 16, v * 16) * 0.45 + fbm(u * 38, v * 36) * 0.35 + hash2(u * 90, v * 90) * 0.2;
     if (type === 'dirt') return fbm(u * 7, v * 7) * 0.7 + fbm(u * 22, v * 22) * 0.3;
-    if (type === 'grass') return fbm(u * 9, v * 9) * 0.55 + fbm(u * 28, v * 18) * 0.45;
+    if (type === 'grass') return fbm(u * 11, v * 11) * 0.5 + fbm(u * 26, v * 24) * 0.32 + hash2(u * 70, v * 70) * 0.18;
     if (type === 'cobble') {
-        const gx = Math.abs(((u * 6) % 1) - 0.5),
-            gy = Math.abs(((v * 6) % 1) - 0.5);
-        return 0.35 + fbm(u * 8, v * 8) * 0.25 + (gx > 0.42 || gy > 0.42 ? -0.22 : 0.12);
+        const cell = cobbleCell(u, v);
+        return 0.3 + cell.id * 0.26 + fbm(u * 16, v * 16) * 0.1 + (cell.edge < 0.07 ? -0.34 : 0.1);
     }
-    if (type === 'ash') return fbm(u * 11, v * 11) * 0.65 + ((Math.floor(u * 5) + Math.floor(v * 5)) % 2) * 0.08;
-    if (type === 'stone') return fbm(u * 8, v * 8) * 0.75 + ((Math.floor(u * 4) + Math.floor(v * 8)) % 2) * 0.15;
+    if (type === 'ash') return fbm(u * 13, v * 13) * 0.55 + fbm(u * 31, v * 29) * 0.25 + (fbm(u * 8, v * 8) > 0.72 ? -0.18 : 0.06);
+    if (type === 'stone') {
+        const bx = (u * 4) % 1,
+            by = (v * 7) % 1;
+        const mortar = bx < 0.07 || by < 0.09 ? -0.38 : 0.12;
+        const crack = fbm(u * 18, v * 18) > 0.72 ? -0.16 : 0;
+        return fbm(u * 12, v * 12) * 0.4 + mortar + crack + ((Math.floor(u * 4) + Math.floor(v * 7)) % 2) * 0.08;
+    }
     if (type === 'wood') return fbm(u * 20, v * 3);
     if (type === 'cloth') return fbm(u * 18, v * 18) * 0.35 + Math.abs(Math.sin(u * 40)) * 0.12;
     if (type === 'leather') return fbm(u * 12, v * 12) * 0.55 + fbm(u * 30, v * 8) * 0.2;
@@ -43,12 +72,20 @@ const heightAt = (type, u, v) => {
 
 const albedoAt = (type, h, u, v) => {
     const n = (h - 0.5) * 0.22;
-    if (type === 'sand') return [0.74 + n, 0.62 + n * 0.85, 0.42 + n * 0.6];
+    if (type === 'sand') return [0.62 + n * 1.1, 0.5 + n, 0.32 + n * 0.7];
     if (type === 'dirt') return [0.52 + n, 0.42 + n * 0.8, 0.3 + n * 0.55];
-    if (type === 'grass') return [0.38 + n * 0.6, 0.44 + n, 0.26 + n * 0.4];
-    if (type === 'cobble') return [0.52 + n, 0.5 + n, 0.46 + n];
-    if (type === 'ash') return [0.34 + n, 0.3 + n, 0.28 + n];
-    if (type === 'stone') return [0.58 + n, 0.54 + n, 0.48 + n];
+    if (type === 'grass') {
+        const dirt = fbm(u * 5, v * 5) > 0.62 ? 0.08 : 0;
+        return [0.2 + n * 0.45 + dirt, 0.28 + n * 0.8, 0.12 + n * 0.28];
+    }
+    if (type === 'cobble') {
+        const cell = cobbleCell(u, v);
+        const warm = cell.id * 0.1;
+        const mortar = cell.edge < 0.07 ? -0.12 : 0;
+        return [0.42 + n + warm + mortar, 0.38 + n + mortar, 0.32 + n - warm * 0.3 + mortar];
+    }
+    if (type === 'ash') return [0.3 + n, 0.26 + n, 0.24 + n];
+    if (type === 'stone') return [0.42 + n, 0.39 + n, 0.34 + n];
     if (type === 'wood') return [0.32 + n, 0.22 + n * 0.7, 0.13 + n * 0.4];
     if (type === 'cloth') return [0.55 + n, 0.52 + n, 0.48 + n];
     if (type === 'leather') return [0.28 + n, 0.18 + n * 0.7, 0.11 + n * 0.4];
@@ -58,7 +95,7 @@ const albedoAt = (type, h, u, v) => {
 
 // 14, 15, 16. Procedural colour, normal, roughness and displacement maps
 export function createProceduralTextures(type) {
-    const size = 128;
+    const size = 256;
     const colorCanvas = document.createElement('canvas');
     const dispCanvas = document.createElement('canvas');
     const normCanvas = document.createElement('canvas');
@@ -133,12 +170,12 @@ const tiled = (tex, n) => {
 };
 
 export function setup1() {
-    sandTex = tiled(createProceduralTextures('sand'), 8);
+    sandTex = tiled(createProceduralTextures('sand'), 14);
     dirtTex = tiled(createProceduralTextures('dirt'), 7);
     grassTex = tiled(createProceduralTextures('grass'), 8);
-    cobbleTex = tiled(createProceduralTextures('cobble'), 9);
+    cobbleTex = tiled(createProceduralTextures('cobble'), 6);
     ashTex = tiled(createProceduralTextures('ash'), 8);
-    stoneTex = tiled(createProceduralTextures('stone'), 3);
+    stoneTex = tiled(createProceduralTextures('stone'), 4);
     woodTex = tiled(createProceduralTextures('wood'), 2);
     metalTex = tiled(createProceduralTextures('metal'), 2);
     clothTex = tiled(createProceduralTextures('cloth'), 3);

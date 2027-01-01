@@ -4,6 +4,7 @@ import { clamp, easeOut } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 import { rayTraceUniforms, sandRipples, torchFlames, torchLights } from './arena.js';
+import { tickLife } from './life.js';
 import { fighters } from '../combat/knight.js';
 import { GEO, blobMat } from './knight-assets.js';
 import { drawSparks, effekseerRings, particles } from './particles.js';
@@ -29,6 +30,7 @@ function drawBlobs() {
     blobs.instanceMatrix.needsUpdate = true;
 }
 export function updateEffects(dt) {
+    tickLife();
     drawBlobs();
     if (!G.demo && G.player.alive && G.phase === 'fight' && G.player.hp < 30 && (G.heartT -= dt) <= 0) {
         G.heartT = 0.6 + G.player.hp / 80;
@@ -87,7 +89,7 @@ export function updateEffects(dt) {
         torchFlames.mesh.instanceMatrix.needsUpdate = true;
     }
     torchLights.forEach(t => {
-        t.light.intensity = 1.5 + Math.sin(G.clock * 9 + t.phase) * 0.22 + Math.sin(G.clock * 21 + t.phase) * 0.12;
+        t.light.intensity = 2.15 + Math.sin(G.clock * 9 + t.phase) * 0.28 + Math.sin(G.clock * 21 + t.phase) * 0.14;
     });
     rayTraceUniforms.uTime.value = G.clock;
     G.shakeAmt *= Math.exp(-8 * dt);

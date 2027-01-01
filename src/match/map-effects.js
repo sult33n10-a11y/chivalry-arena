@@ -33,6 +33,7 @@ let phase = 'calm',
 export function mapStep(dt) {
     const map = MAPS[current],
         special = G.effects !== false ? map.special : null;
+    if (!G.demo) sfx.setAmbience(map.ambient);
     if (!G.demo && G.clock > nextSound) {
         nextSound = G.clock + 1.6 + Math.random() * 1.8;
         sfx.playAmbient(map.ambient);
