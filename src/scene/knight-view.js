@@ -51,6 +51,11 @@ export function setup1() {
         this.metalMeshes = [];
         this.tabards = [];
         this.bladeMat = steel;
+        this.cape = null;
+        this.rank = 0;
+        this.arms = [-1, 1].map(() => ({ pad: { scale: { x: 1 } } }));
+        this.plume = { visible: true, scale: { x: 1 } };
+        this.helmetExtra = null;
         const place = () => {
             if (!container) return;
             const inst = container.instantiateModelsToScene(n => n + '-' + this.id + '-' + this.slot, false);
@@ -95,7 +100,8 @@ export function setup1() {
             tab.position.set(0, -0.15, 0.22);
             this.tabards = [tab];
             this.ready = true;
-            applyLook(this, null);
+            const pending = this.pendingLook;
+            applyLook(this, pending?.look ?? null, pending || {});
         };
         if (container) place();
         else

@@ -1,3 +1,4 @@
+import { sfx } from '../audio/sfx.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 import { sandRipples, torchFlames, torchLights } from './arena.js';
@@ -7,6 +8,12 @@ import { updateBlood } from './particles.js';
 export function updateEffects(dt) {
     tickLife(G.clock);
     updateBlood(dt);
+    if (!G.demo && G.player?.alive && G.phase === 'fight' && G.player.hp < 30 && (G.heartT -= dt) <= 0) {
+        G.heartT = 0.6 + G.player.hp / 80;
+        sfx.playHeart();
+    }
+    const hurt = !G.demo && G.player?.alive && G.player.hp < 30 ? 0.25 + ((30 - G.player.hp) / 30) * 0.65 : 0;
+    $('low-hp').style.opacity = hurt.toFixed(2);
     for (const f of torchFlames) {
         if (!f.mesh) continue;
         const w = Math.sin(G.clock * 11 + f.phase);

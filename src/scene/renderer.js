@@ -102,6 +102,9 @@ class GameRenderer {
         babylon.imageProcessingConfiguration.contrast = 1.08;
         babylon.render();
     }
+    getContext() {
+        return this._engine._gl;
+    }
     get info() {
         return {
             render: { calls: this._engine?._drawCalls?.current ?? 0 },
@@ -111,6 +114,20 @@ class GameRenderer {
 }
 
 export function setup1() {
+    const readPads = navigator.getGamepads?.bind(navigator);
+    let hidePads = true;
+    if (readPads) {
+        navigator.getGamepads = () => {
+            if (hidePads) return [];
+            return Array.from(readPads() || [])
+                .filter(Boolean)
+                .map(pad =>
+                    typeof pad.id === 'string' && Number.isFinite(pad.index)
+                        ? pad
+                        : new Proxy(pad, { get: (t, k) => (k === 'id' ? 'Generic Pad' : k === 'index' ? 0 : t[k]) })
+                );
+        };
+    }
     canvas = document.getElementById('game-canvas');
     glMessage = text => {
         document.getElementById('gl-error-text').textContent = text;
@@ -146,4 +163,5 @@ export function setup1() {
     camera = new GameCamera(babylon);
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
+    hidePads = false;
 }

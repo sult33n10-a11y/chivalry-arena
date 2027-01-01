@@ -321,8 +321,7 @@ export function resetBlocks() {
             [8.2, 0.9, 5]
         ].forEach(c => spawnVoxelBlock(c[0], c[1], c[2]));
     if (special?.type === 'barrels')
-        for (const p of special.spots)
-            for (const dx of [-0.32, 0.32]) spawnVoxelBlock(p.x + dx, getTerrainHeight(p.x + dx, p.z) + 0.31, p.z);
+        for (const p of special.spots) for (const dx of [-0.32, 0.32]) spawnVoxelBlock(p.x + dx, getTerrainHeight(p.x + dx, p.z) + 0.31, p.z);
 }
 
 export function loadMap(id) {
