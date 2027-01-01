@@ -214,6 +214,17 @@ function openingGeo() {
     ]);
 }
 
+function windowGeo() {
+    return mergeGeos([
+        placed(new THREE.BoxGeometry(0.28, 0.34, 0.05), -0.9, 0.3, 1.26),
+        placed(new THREE.BoxGeometry(0.28, 0.34, 0.05), 0.9, 0.3, 1.26),
+        placed(new THREE.BoxGeometry(0.2, 0.26, 0.05), 0, 0.9, 1.26)
+    ]);
+}
+
+// House meshes are authored around y=0; the base sits this far below that origin.
+const HOUSE_BASE = 2.06;
+
 function ruinGeo() {
     return mergeGeos([
         placed(new THREE.BoxGeometry(2.4, 1.7, 0.55), 0, 0.85, 0),
@@ -317,7 +328,9 @@ export function buildArena() {
         const angle = (i / arcade) * Math.PI * 2;
         const r = ARENA_RADIUS + 1.15;
         const broken = hash2(i, 7) > 0.84;
-        o.position.set(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+        const x = Math.cos(angle) * r,
+            z = Math.sin(angle) * r;
+        o.position.set(x, getTerrainHeight(x, z), z);
         o.rotation.set(broken ? 0.05 : 0, -angle - Math.PI / 2, broken ? 0.04 : 0);
         o.scale.set(1, broken ? 0.72 : 0.96 + hash2(i, 2) * 0.08, 1);
     });
@@ -327,22 +340,28 @@ export function buildArena() {
         const slot = i % seatCount;
         const angle = (slot / seatCount) * Math.PI * 2 + tier * 0.03;
         const r = ARENA_RADIUS + 2.55 + tier * 1.22;
-        o.position.set(Math.cos(angle) * r, 0.55 + tier * 0.72, Math.sin(angle) * r);
+        const x = Math.cos(angle) * r,
+            z = Math.sin(angle) * r;
+        o.position.set(x, getTerrainHeight(x, z) + 0.55 + tier * 0.72, z);
         o.rotation.set(0, -angle - Math.PI / 2, 0);
         o.scale.set(0.94 + hash2(i, tier + 3) * 0.1, 1, 1);
     });
     instanced(wallSegGeo(), stonePillarMat, 22, (o, i) => {
         const angle = (i / 22) * Math.PI * 2 + 0.08;
-        const r = ARENA_RADIUS + 6.4;
+        const r = ARENA_RADIUS + 1.85;
         const fallen = hash2(i, 9) > 0.86;
-        o.position.set(Math.cos(angle) * r, fallen ? 0.4 : 0, Math.sin(angle) * r);
+        const x = Math.cos(angle) * r,
+            z = Math.sin(angle) * r;
+        o.position.set(x, getTerrainHeight(x, z) + (fallen ? 0.4 : 0), z);
         o.rotation.set(fallen ? 0.18 : 0, -angle - Math.PI / 2, fallen ? 0.12 : 0);
         o.scale.set(0.92 + hash2(i, 4) * 0.16, fallen ? 0.45 : 0.85 + hash2(i, 5) * 0.3, 1);
     });
     instanced(rubbleGeo(), stonePillarMat, 26, (o, i) => {
         const angle = (i / 26) * Math.PI * 2 + hash2(i, 6);
-        const r = ARENA_RADIUS + 1.7 + hash2(i, 8) * 4.2;
-        o.position.set(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+        const r = ARENA_RADIUS + 0.5 + hash2(i, 8) * 1.15;
+        const x = Math.cos(angle) * r,
+            z = Math.sin(angle) * r;
+        o.position.set(x, getTerrainHeight(x, z), z);
         o.rotation.set(0, hash2(i, 2) * 6, 0);
         o.scale.setScalar(0.8 + hash2(i, 3) * 0.7);
     });
@@ -379,31 +398,36 @@ export function buildArena() {
     );
     const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.055, 4.4, 8), woodMat, ringCount);
     const banners = new THREE.InstancedMesh(tatter, bannerMat, ringCount);
-    const bannerBlue = new THREE.Color(0x2a3348);
-    const bannerRed = new THREE.Color(0x5a2c28);
+    const bannerBlue = new THREE.Color(0x2456c8);
+    const bannerRed = new THREE.Color(0xdc3a32);
     let ring = 0;
     for (let i = 0; i < segments; i += 4) {
         const angle = (i / segments) * Math.PI * 2;
         const tx = Math.cos(angle) * (ARENA_RADIUS - 1.35);
         const tz = Math.sin(angle) * (ARENA_RADIUS - 1.35);
-        dummy.position.set(tx, 0, tz);
+        const gy = getTerrainHeight(tx, tz);
+        dummy.position.set(tx, gy, tz);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(1.15, 1.15, 1.15);
         dummy.updateMatrix();
         braziers.setMatrixAt(ring, dummy.matrix);
 
-        torchFlames.push({ x: tx, z: tz, baseY: 1.95, phase: Math.random() * Math.PI * 2, index: ring });
+        torchFlames.push({ x: tx, z: tz, baseY: gy + 1.95, phase: Math.random() * Math.PI * 2, index: ring });
 
         const tLight = new THREE.PointLight(0xff8a3a, 2.8, 16);
-        tLight.position.set(tx, 2.05, tz);
+        tLight.position.set(tx, gy + 2.05, tz);
         world.add(tLight);
         torchLights.push({ light: tLight, phase: Math.random() * Math.PI * 2 });
 
         dummy.scale.set(1, 1, 1);
-        dummy.position.set(Math.cos(angle) * (ARENA_RADIUS + 0.35), 3.15, Math.sin(angle) * (ARENA_RADIUS + 0.35));
+        const px = Math.cos(angle) * (ARENA_RADIUS + 0.35),
+            pz = Math.sin(angle) * (ARENA_RADIUS + 0.35);
+        dummy.position.set(px, getTerrainHeight(px, pz) + 2.2, pz);
         dummy.updateMatrix();
         poles.setMatrixAt(ring, dummy.matrix);
-        dummy.position.set(Math.cos(angle) * (ARENA_RADIUS + 0.12), 2.85, Math.sin(angle) * (ARENA_RADIUS + 0.12));
+        const bx = Math.cos(angle) * (ARENA_RADIUS + 0.12),
+            bz = Math.sin(angle) * (ARENA_RADIUS + 0.12);
+        dummy.position.set(bx, getTerrainHeight(bx, bz) + 1.9, bz);
         dummy.rotation.set(0, -angle + Math.PI / 2, 0);
         dummy.updateMatrix();
         banners.setMatrixAt(ring, dummy.matrix);
@@ -428,7 +452,9 @@ export function buildArena() {
     );
     for (let i = 0; i < ringCount; i++) {
         const angle = ((i * 4) / segments) * Math.PI * 2;
-        dummy.position.set(Math.cos(angle) * (ARENA_RADIUS - 1.35), 2.2, Math.sin(angle) * (ARENA_RADIUS - 1.35));
+        const sx = Math.cos(angle) * (ARENA_RADIUS - 1.35),
+            sz = Math.sin(angle) * (ARENA_RADIUS - 1.35);
+        dummy.position.set(sx, getTerrainHeight(sx, sz) + 2.2, sz);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.setScalar(1);
         dummy.updateMatrix();
@@ -445,7 +471,7 @@ function buildObstacles(list, stone, wood) {
     if (byKind.pillar) {
         instanced(columnGeo(), stone, byKind.pillar.length, (d, i) => {
             const o = byKind.pillar[i];
-            d.position.set(o.x, 0, o.z);
+            d.position.set(o.x, getTerrainHeight(o.x, o.z), o.z);
             d.rotation.set(0, hash2(i, 2), 0);
             d.scale.set(1.35, 0.92, 1.35);
         });
@@ -453,14 +479,14 @@ function buildObstacles(list, stone, wood) {
     if (byKind.trunk) {
         instanced(trunkGeo(), wood, byKind.trunk.length, (d, i) => {
             const o = byKind.trunk[i];
-            d.position.set(o.x, 0, o.z);
+            d.position.set(o.x, getTerrainHeight(o.x, o.z), o.z);
             d.rotation.set(0, hash2(i, 2) * 6, 0);
             d.scale.set(1.05, 0.92, 1.05);
         });
         rememberLife(
             instanced(crownGeo(), std(floorTex('grass'), 0x3a4e2c, { roughness: 0.97 }), byKind.trunk.length, (d, i) => {
                 const o = byKind.trunk[i];
-                d.position.set(o.x, 5.35, o.z);
+                d.position.set(o.x, getTerrainHeight(o.x, o.z) + 5.35, o.z);
                 d.rotation.set(hash2(i, 3) * 0.3, hash2(i, 4) * 3, 0);
                 d.scale.set(1.45, 1.2, 1.4);
             }),
@@ -471,7 +497,7 @@ function buildObstacles(list, stone, wood) {
         const sandStone = std(stoneTex, 0x8a7352, { roughness: 0.92 });
         instanced(columnGeo(), sandStone, byKind.column.length, (d, i) => {
             const o = byKind.column[i];
-            d.position.set(o.x, 0, o.z);
+            d.position.set(o.x, getTerrainHeight(o.x, o.z), o.z);
             d.rotation.set(hash2(i, 1) > 0.7 ? 0.12 : 0, hash2(i, 2), 0);
             d.scale.set(1.15, 0.72 + hash2(i, 3) * 0.2, 1.15);
         });
@@ -480,7 +506,7 @@ function buildObstacles(list, stone, wood) {
         const rock = std(stoneTex, 0x1c1a1c, { roughness: 0.78 });
         instanced(rockGeo(), rock, byKind.basalt.length, (d, i) => {
             const o = byKind.basalt[i];
-            d.position.set(o.x, 0, o.z);
+            d.position.set(o.x, getTerrainHeight(o.x, o.z), o.z);
             d.rotation.set(0, hash2(i, 2) * 6, 0);
             d.scale.set(1.15, 1.35, 1.15);
         });
@@ -489,13 +515,13 @@ function buildObstacles(list, stone, wood) {
         const carts = byKind.cart;
         instanced(new THREE.BoxGeometry(1.6, 0.55, 1.0), wood, carts.length, (d, i) => {
             const o = carts[i];
-            d.position.set(o.x, 0.75, o.z);
+            d.position.set(o.x, getTerrainHeight(o.x, o.z) + 0.75, o.z);
             d.rotation.set(0, Math.atan2(o.x, o.z) + Math.PI / 2, 0);
             d.scale.set(1, 1, 1);
         });
         instanced(new THREE.BoxGeometry(1.7, 0.1, 1.1), std(leatherTex, 0x5a3830, { roughness: 0.84 }), carts.length, (d, i) => {
             const o = carts[i];
-            d.position.set(o.x, 1.72, o.z);
+            d.position.set(o.x, getTerrainHeight(o.x, o.z) + 1.72, o.z);
             d.rotation.set(0, Math.atan2(o.x, o.z) + Math.PI / 2, 0);
             d.scale.set(1, 1, 1);
         });
@@ -503,7 +529,9 @@ function buildObstacles(list, stone, wood) {
             const o = carts[Math.floor(i / 2)];
             const turn = Math.atan2(o.x, o.z) + Math.PI / 2;
             const s = i % 2 ? 1 : -1;
-            d.position.set(o.x + Math.cos(turn) * 0.62 * s, 0.4, o.z - Math.sin(turn) * 0.62 * s);
+            const wx = o.x + Math.cos(turn) * 0.62 * s,
+                wz = o.z - Math.sin(turn) * 0.62 * s;
+            d.position.set(wx, getTerrainHeight(wx, wz) + 0.4, wz);
             d.rotation.set(0, turn, 0);
             d.scale.set(1, 1, 1);
         });
@@ -522,6 +550,56 @@ function tatterBanner() {
     return new THREE.ShapeGeometry(s);
 }
 
+// Cloth hangs on a pole whose base is the mesh origin, so the banner cannot float.
+function cityBannerGeo() {
+    const cloth = tatterBanner();
+    cloth.translate(0, 2.15, 0.02);
+    const bare = cloth.index ? cloth.toNonIndexed() : cloth;
+    return mergeGeos([bare, placed(new THREE.CylinderGeometry(0.035, 0.048, 2.7, 5), 0, 1.35, 0)]);
+}
+
+// Banks are a thin ground sheet. DoubleSide so either winding still shows from the duel camera.
+function streamBank(side, half) {
+    const width = 1.35;
+    const geo = new THREE.PlaneGeometry(ARENA_RADIUS * 2, width, 40, 1);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const along = (pos.getZ(i) / (width / 2) + 1) / 2;
+        const z = side * (half + 0.04 + along * width);
+        pos.setZ(i, z);
+        pos.setY(i, getTerrainHeight(x, z) + 0.02 + along * 0.2);
+    }
+    geo.computeVertexNormals();
+    const mat = std(floorTex('dirt'), 0x3a3024, { roughness: 1, metalness: 0, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.receiveShadow = true;
+    return mesh;
+}
+
+function waterNormalTex() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const img = g.createImageData(64, 64);
+    for (let y = 0; y < 64; y++)
+        for (let x = 0; x < 64; x++) {
+            const dx = Math.cos((x / 64) * Math.PI * 4) * 0.45;
+            const dy = Math.sin((y / 64) * Math.PI * 6) * 0.45;
+            const i = (y * 64 + x) * 4;
+            img.data[i] = (-dx * 0.5 + 0.5) * 255;
+            img.data[i + 1] = (-dy * 0.5 + 0.5) * 255;
+            img.data[i + 2] = 255;
+            img.data[i + 3] = 255;
+        }
+    g.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(8, 2);
+    return tex;
+}
+
 function bannerClothLite() {
     return new THREE.MeshStandardMaterial({ color: 0x6a3030, map: clothTex.map, roughness: 0.86, side: THREE.DoubleSide });
 }
@@ -531,7 +609,9 @@ function buildSurroundings(map, stone, wood) {
         instanced(geo, mat, count, (o, i) => {
             const a = (i / count) * Math.PI * 2,
                 r = radius + hash2(i, 11) * jitter;
-            o.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+            const x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            o.position.set(x, getTerrainHeight(x, z) + y, z);
             o.rotation.set(0, -a + hash2(i, 12) * 0.5, 0);
             o.scale.setScalar(0.8 + hash2(i, 13) * 0.45);
         });
@@ -542,18 +622,46 @@ function buildSurroundings(map, stone, wood) {
         instanced(ruinGeo(), std(stoneTex, 0x6a6458, { roughness: 0.95 }), 8, (o, i) => {
             const a = (i / 8) * Math.PI * 2 + 0.2,
                 r = ARENA_RADIUS + 0.2 + hash2(i, 11) * 0.35;
-            o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+            const x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            o.position.set(x, getTerrainHeight(x, z), z);
             o.rotation.set(0, -a + hash2(i, 12) * 0.35, 0);
             o.scale.setScalar(2.05 + hash2(i, 13) * 0.35);
         });
         ring(rubbleGeo(), std(floorTex('dirt'), 0x3a3428, { roughness: 1 }), 18, ARENA_RADIUS - 0.6, 0, 0.8);
         rememberLife(ring(bushGeo(), std(floorTex('grass'), 0x2a3c22, { roughness: 0.98 }), 20, ARENA_RADIUS - 0.35, 0, 0.7), 'tree');
-        // r128 stores hex as linear, then sRGB output lifts it. These channels land as dark forest water.
-        const waterMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.94, toneMapped: false });
-        waterMat.color.setRGB(0.012, 0.034, 0.028);
-        const water = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_RADIUS * 2, map.special.half * 2).rotateX(-Math.PI / 2), waterMat);
-        water.position.y = 0.02;
+        const waterGeo = new THREE.PlaneGeometry(ARENA_RADIUS * 2, map.special.half * 2, 48, 4);
+        waterGeo.rotateX(-Math.PI / 2);
+        const wp = waterGeo.attributes.position;
+        for (let i = 0; i < wp.count; i++) wp.setY(i, getTerrainHeight(wp.getX(i), wp.getZ(i)) + 0.05);
+        waterGeo.computeVertexNormals();
+        const waterTime = { value: 0 };
+        const waterNormal = waterNormalTex();
+        const waterMat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color().setRGB(0.045, 0.14, 0.16),
+            metalness: 0.62,
+            roughness: 0.24,
+            envMapIntensity: 1.35,
+            normalMap: waterNormal,
+            normalScale: new THREE.Vector2(0.55, 0.55),
+            transparent: true,
+            opacity: 0.92
+        });
+        waterMat.onBeforeCompile = shader => {
+            shader.uniforms.uTime = waterTime;
+            shader.vertexShader =
+                'uniform float uTime;\n' +
+                shader.vertexShader.replace(
+                    '#include <begin_vertex>',
+                    '#include <begin_vertex>\ntransformed.y += sin(position.x * 0.45 + position.z * 0.35 + uTime * 0.65) * 0.02 + sin(position.x * 0.9 - position.z * 0.55 + uTime * 0.32) * 0.012;'
+                );
+        };
+        const water = new THREE.Mesh(waterGeo, waterMat);
+        water.userData.waterTime = waterTime;
+        water.userData.waterNormal = waterNormal;
         world.add(water);
+        world.add(streamBank(1, map.special.half));
+        world.add(streamBank(-1, map.special.half));
     } else if (current === 'desert') {
         ring(
             new THREE.SphereGeometry(5.4, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.38, 1),
@@ -564,14 +672,25 @@ function buildSurroundings(map, stone, wood) {
             3
         );
         ring(ruinGeo(), std(stoneTex, 0x7a684c, { roughness: 0.94 }), 14, ARENA_RADIUS + 1.1, 0, 0.8);
-        ring(columnGeo(), std(stoneTex, 0x8a7352, { roughness: 0.92 }), 12, ARENA_RADIUS + 2.6, 0, 1);
-        ring(rubbleGeo(), std(stoneTex, 0x6e5c42, { roughness: 0.95 }), 16, ARENA_RADIUS + 1.5, 0, 1.2);
+        ring(columnGeo(), std(stoneTex, 0x8a7352, { roughness: 0.92 }), 12, ARENA_RADIUS + 1.2, 0, 0.35);
+        ring(rubbleGeo(), std(stoneTex, 0x6e5c42, { roughness: 0.95 }), 16, ARENA_RADIUS + 1.15, 0, 0.7);
         instanced(fortGeo(), std(stoneTex, 0x7a684c, { roughness: 0.94 }), 6, (o, i) => {
             const a = (i / 6) * Math.PI * 2 + 0.35,
-                r = ARENA_RADIUS + 13.5 + hash2(i, 11) * 1.4;
-            o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+                r = ARENA_RADIUS + 13.5 + hash2(i, 11) * 1.4,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            o.position.set(x, getTerrainHeight(x, z), z);
             o.rotation.set(0, -a + hash2(i, 12) * 0.3, 0);
-            o.scale.setScalar(1.9 + hash2(i, 13) * 0.4);
+            o.scale.set(1.5 + hash2(i, 5) * 0.9, 1.3 + hash2(i, 6) * 1.2, 1.5 + hash2(i, 7) * 0.8);
+        });
+        instanced(rockGeo(), std(stoneTex, 0x8a7048, { roughness: 0.96 }), 14, (o, i) => {
+            const a = (i / 14) * Math.PI * 2 + 0.5,
+                r = ARENA_RADIUS - 1.4 + hash2(i, 8) * 2.2,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            o.position.set(x, getTerrainHeight(x, z), z);
+            o.rotation.set(hash2(i, 9) * 0.4, hash2(i, 10) * 6, 0);
+            o.scale.set(0.5 + hash2(i, 3) * 1.1, 0.28 + hash2(i, 4) * 0.7, 0.5 + hash2(i, 5) * 0.9);
         });
         const dust = new THREE.InstancedMesh(
             new THREE.SphereGeometry(0.08, 5, 4),
@@ -579,7 +698,9 @@ function buildSurroundings(map, stone, wood) {
             28
         );
         for (let i = 0; i < 28; i++) {
-            dummy.position.set((hash2(i, 2) - 0.5) * 22, 0.4 + hash2(i, 3) * 1.6, (hash2(i, 4) - 0.5) * 22);
+            const x = (hash2(i, 2) - 0.5) * 22,
+                z = (hash2(i, 4) - 0.5) * 22;
+            dummy.position.set(x, getTerrainHeight(x, z) + 0.4 + hash2(i, 3) * 1.6, z);
             dummy.scale.setScalar(0.35 + hash2(i, 5) * 0.35);
             dummy.updateMatrix();
             dust.setMatrixAt(i, dummy.matrix);
@@ -588,8 +709,19 @@ function buildSurroundings(map, stone, wood) {
         rememberLife(dust, 'dust');
         world.add(dust);
     } else if (current === 'volcano') {
-        ring(rockGeo(), std(stoneTex, 0x1a1618, { roughness: 0.82 }), 20, ARENA_RADIUS + 1.7, 0, 2);
-        ring(peakGeo(), std(stoneTex, 0x1c1618, { roughness: 0.92 }), 8, ARENA_RADIUS + 20, 4.4, 5);
+        ring(rockGeo(), std(stoneTex, 0x1a1618, { roughness: 0.82 }), 20, ARENA_RADIUS + 0.85, 0, 0.7);
+        // peakGeo bottoms at local y=-5.84. No brick map: that texture reads as masonry.
+        const peakMat = new THREE.MeshStandardMaterial({ color: 0x14110e, roughness: 1, metalness: 0, envMapIntensity: 0.08 });
+        instanced(peakGeo(), peakMat, 8, (o, i) => {
+            const a = (i / 8) * Math.PI * 2,
+                r = ARENA_RADIUS + 0.15 + hash2(i, 11) * 1.05,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r,
+                s = 0.34 + hash2(i, 13) * 0.12;
+            o.position.set(x, getTerrainHeight(x, z) + 5.55 * s, z);
+            o.rotation.set(0, -a + hash2(i, 12) * 0.4, 0);
+            o.scale.setScalar(s);
+        });
         // Bright orange clips to cream under ACES + sRGB, so the lava stays untonemapped.
         lavaMat = new THREE.MeshBasicMaterial({ color: 0xff5a14, transparent: true, opacity: 0.9, toneMapped: false });
         const lavaLight = new THREE.PointLight(0xff6a28, 2.4, 22);
@@ -601,8 +733,10 @@ function buildSurroundings(map, stone, wood) {
             10
         );
         for (let i = 0; i < 10; i++) {
-            const a = (i / 10) * Math.PI * 2;
-            dummy.position.set(Math.cos(a) * (ARENA_RADIUS + 0.4), 0.6, Math.sin(a) * (ARENA_RADIUS + 0.4));
+            const a = (i / 10) * Math.PI * 2,
+                x = Math.cos(a) * (ARENA_RADIUS + 0.4),
+                z = Math.sin(a) * (ARENA_RADIUS + 0.4);
+            dummy.position.set(x, getTerrainHeight(x, z) + 0.6, z);
             dummy.rotation.set(0, 0, 0);
             dummy.scale.setScalar(1);
             dummy.updateMatrix();
@@ -611,6 +745,15 @@ function buildSurroundings(map, stone, wood) {
         smoke.userData.fx = true;
         rememberLife(smoke, 'smoke');
         world.add(smoke);
+        instanced(rockGeo(), std(stoneTex, 0x241614, { roughness: 0.8, emissive: 0x4a1608, emissiveIntensity: 0.35 }), 18, (o, i) => {
+            const a = (i / 18) * Math.PI * 2,
+                r = map.special.inner - 0.35 + hash2(i, 6) * 0.9,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            o.position.set(x, getTerrainHeight(x, z), z);
+            o.rotation.set(0, hash2(i, 7) * 6, hash2(i, 8) * 0.35);
+            o.scale.set(0.65 + hash2(i, 2) * 0.85, 0.4 + hash2(i, 3) * 0.7, 0.65 + hash2(i, 4) * 0.8);
+        });
         const lava = new THREE.Mesh(new THREE.RingGeometry(map.special.inner, ARENA_RADIUS + 1, 96, 3).rotateX(-Math.PI / 2), lavaMat);
         const pos = lava.geometry.attributes.position;
         for (let i = 0; i < pos.count; i++) pos.setY(i, getTerrainHeight(pos.getX(i), pos.getZ(i)) + 0.04);
@@ -636,35 +779,65 @@ function buildSurroundings(map, stone, wood) {
         );
         world.add(ash);
     } else {
-        const houses = (geo, mat, count, radius, y, jitter) =>
-            instanced(geo, mat, count, (o, i) => {
-                const a = (i / count) * Math.PI * 2,
-                    r = radius + hash2(i, 11) * jitter;
-                o.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
-                o.rotation.set(0, -a - Math.PI / 2, 0);
-                o.scale.setScalar(0.86 + hash2(i, 13) * 0.28);
-            });
-        houses(houseGeo(), std(stoneTex, 0x7a6c5c, { roughness: 0.92 }), 18, ARENA_RADIUS + 2.4, 2.05, 0.55);
-        houses(roofGeo(), std(woodTex, 0x6a4030, { roughness: 0.86 }), 18, ARENA_RADIUS + 2.4, 2.05, 0.55);
-        houses(openingGeo(), std(woodTex, 0x241810, { roughness: 0.8 }), 18, ARENA_RADIUS + 2.4, 2.05, 0.55);
-        houses(houseGeo(), std(stoneTex, 0x5c5046, { roughness: 0.94 }), 12, ARENA_RADIUS + 5.1, 2.15, 0.8);
-        ring(towerGeo(), std(stoneTex, 0x5a5048, { roughness: 0.93 }), 6, ARENA_RADIUS + 7.2, 0, 0.6);
-        const cityBanners = instanced(tatterBanner(), bannerClothLite(), 10, (o, i) => {
+        const placeHouse = (o, i, count, radius, jitter) => {
+            const a = (i / count) * Math.PI * 2,
+                r = radius + hash2(i, 11) * jitter,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r,
+                kind = i % 3,
+                sx = (kind === 1 ? 0.7 : kind === 2 ? 1.46 : 1) * (0.82 + hash2(i, 13) * 0.4),
+                sy = (kind === 1 ? 1.42 : kind === 2 ? 0.74 : 1) * (0.88 + hash2(i, 14) * 0.3),
+                sz = kind === 1 ? 0.82 : kind === 2 ? 1.22 : 1;
+            o.position.set(x, getTerrainHeight(x, z) + HOUSE_BASE * sy, z);
+            o.rotation.set(0, -a - Math.PI / 2, 0);
+            o.scale.set(sx, sy, sz);
+        };
+        const houses = (geo, mat, count, radius, jitter) => instanced(geo, mat, count, (o, i) => placeHouse(o, i, count, radius, jitter));
+        const glow = new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xff9a22, emissiveIntensity: 1.15, roughness: 0.4 });
+        houses(houseGeo(), std(stoneTex, 0x7a6c5c, { roughness: 0.92 }), 18, ARENA_RADIUS + 2.4, 0.55);
+        houses(roofGeo(), std(woodTex, 0x6a4030, { roughness: 0.86 }), 18, ARENA_RADIUS + 2.4, 0.55);
+        houses(openingGeo(), std(woodTex, 0x241810, { roughness: 0.8 }), 18, ARENA_RADIUS + 2.4, 0.55);
+        houses(windowGeo(), glow, 18, ARENA_RADIUS + 2.4, 0.55);
+        houses(houseGeo(), std(stoneTex, 0x5c5046, { roughness: 0.94 }), 12, ARENA_RADIUS + 5.1, 0.8);
+        houses(roofGeo(), std(woodTex, 0x5a3428, { roughness: 0.88 }), 12, ARENA_RADIUS + 5.1, 0.8);
+        houses(windowGeo(), glow, 12, ARENA_RADIUS + 5.1, 0.8);
+        instanced(towerGeo(), std(stoneTex, 0x5a5048, { roughness: 0.93 }), 6, (o, i) => {
+            const a = (i / 6) * Math.PI * 2,
+                r = ARENA_RADIUS + 7.2 + hash2(i, 11) * 0.6,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            o.position.set(x, getTerrainHeight(x, z), z);
+            o.rotation.set(0, -a, 0);
+            o.scale.setScalar(0.82 + hash2(i, 13) * 0.45);
+        });
+        const cityBanners = instanced(cityBannerGeo(), bannerClothLite(), 10, (o, i) => {
             const a = (i / 10) * Math.PI * 2;
-            o.position.set(Math.cos(a) * (ARENA_RADIUS + 1.15), 3.35, Math.sin(a) * (ARENA_RADIUS + 1.15));
+            const bx = Math.cos(a) * (ARENA_RADIUS + 1.15),
+                bz = Math.sin(a) * (ARENA_RADIUS + 1.15);
+            o.position.set(bx, getTerrainHeight(bx, bz), bz);
             o.rotation.set(0, -a + Math.PI / 2, 0);
-            o.scale.set(1.7, 1.85, 1);
+            o.scale.setScalar(1.15);
         });
         rememberLife(cityBanners, 'banner');
-        ring(new THREE.CylinderGeometry(0.045, 0.045, 2.8, 6), wood, 16, ARENA_RADIUS + 0.3, 1.4, 0);
-        ring(
-            new THREE.SphereGeometry(0.16, 8, 6),
-            new THREE.MeshStandardMaterial({ color: 0xc8a060, emissive: 0x6a4010, roughness: 0.4 }),
-            16,
-            ARENA_RADIUS + 0.3,
-            2.9,
-            0
-        );
+        const lampPost = new THREE.CylinderGeometry(0.05, 0.062, 2.7, 6);
+        lampPost.translate(0, 1.35, 0);
+        const lampBulb = new THREE.SphereGeometry(0.16, 8, 6);
+        lampBulb.translate(0, 2.62, 0);
+        const lampCap = new THREE.CylinderGeometry(0.2, 0.22, 0.08, 8);
+        lampCap.translate(0, 2.8, 0);
+        const placeLamp = (o, i) => {
+            const a = (i / 16) * Math.PI * 2,
+                r = ARENA_RADIUS + 0.3,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            o.position.set(x, getTerrainHeight(x, z), z);
+            o.rotation.set(0, -a, 0);
+            o.scale.setScalar(0.92 + hash2(i, 13) * 0.2);
+        };
+        const lampMat = new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xff9a22, emissiveIntensity: 1.2, roughness: 0.35 });
+        instanced(lampPost, wood, 16, placeLamp);
+        instanced(lampBulb, lampMat, 16, placeLamp);
+        instanced(lampCap, lampMat, 16, placeLamp);
     }
 }
 

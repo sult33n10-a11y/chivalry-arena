@@ -97,11 +97,16 @@ export function applyLook(k, look, { ffa = false, clearTeams = false, opponent =
         tabMat.side = THREE.FrontSide;
         m.material = tabMat;
     }
+    const teamMat = (k.slot === 0 ? team.main : team.alt).clone();
+    teamMat.side = THREE.DoubleSide;
+    if (k.teamMat) k.teamMat.dispose();
+    k.teamMat = teamMat;
+    for (const m of [k.lining, k.backCloth, ...(k.skirts || [])]) if (m) m.material = teamMat;
     for (const m of k.emblems) m.material = secondary;
     for (const m of k.bands) m.material = flag;
     k.plume.children[0].material = flag;
-    k.plume.visible = !own || pieces.plume !== 'none';
-    k.plume.scale.setScalar(pieces.plume === 'tall' ? 1.35 : pieces.plume === 'short' ? 0.75 : 1);
+    k.plume.visible = true;
+    k.plume.scale.setScalar(pieces.plume === 'tall' ? 1.35 : pieces.plume === 'none' ? 0.65 : pieces.plume === 'short' ? 0.75 : 1);
     for (const m of k.visor) m.visible = !['open', 'turban', 'hood'].includes(pieces.helmet);
     if (k.helmetExtra) k.head.remove(k.helmetExtra);
     k.helmetExtra = helmetPiece(pieces.helmet, { primary, secondary, metal });

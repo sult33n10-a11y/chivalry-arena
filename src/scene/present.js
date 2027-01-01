@@ -6,7 +6,7 @@ import { flash, hitArc, popup, staminaShake } from '../ui/hud.js';
 import { crowdReact } from '../match/crowd.js';
 import { TEAM } from './knight-assets.js';
 import { scene } from './renderer.js';
-import { spawnEffekseerRing, spawnSandRipple, spawnSparks } from './particles.js';
+import { clearBlood, spawnBlood, spawnEffekseerRing, spawnSandRipple, spawnSparks } from './particles.js';
 import * as arena from './arena.js';
 import { inStream, MAPS } from '../data/maps.js';
 
@@ -18,7 +18,9 @@ export function setup1() {
     world.inStream = z => inStream(world.map, z);
     on('map', id => {
         world.map = id;
+        clearBlood();
     });
+    on('blood', d => spawnBlood(d.pos, d.heavy));
     world.streamSpeed = 1;
     void MAPS;
     on('sfx', d => sfx[d.name]?.(...(d.args || [])));

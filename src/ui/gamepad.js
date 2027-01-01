@@ -5,8 +5,17 @@ import { act, input, release } from './controls.js';
 import { openMenu } from '../match/match.js';
 import { resume } from './menu.js';
 
-export const ACTION_NAMES = { side: 'ضربة جانبية', overhead: 'ضربة فوق', thrust: 'طعن', parry: 'صد', dash: 'تفادي', swap: 'تبديل التركيز', bandage: 'ضمادة' };
-export const DEFAULT_PAD = { side: 5, overhead: 7, thrust: 3, parry: 4, dash: 0, swap: 11, bandage: 12 };
+export const ACTION_NAMES = {
+    side: 'ضربة جانبية',
+    overhead: 'ضربة فوق',
+    thrust: 'طعن',
+    parry: 'صد',
+    dash: 'تفادي',
+    crouch: 'انحناء',
+    swap: 'تبديل التركيز',
+    bandage: 'ضمادة'
+};
+export const DEFAULT_PAD = { side: 5, overhead: 7, thrust: 3, parry: 4, dash: 0, crouch: 1, swap: 11, bandage: 12 };
 export const BUTTON_NAMES = ['A', 'B', 'X', 'Y', 'L1', 'R1', 'L2', 'R2', 'Select', 'Options', 'L3', 'R3', '▲', '▼', '◀', '▶'];
 const HINTS = {
     side: 'btn-side-slash',
@@ -14,6 +23,7 @@ const HINTS = {
     thrust: 'btn-thrust',
     parry: 'btn-parry',
     dash: 'btn-dash',
+    crouch: 'btn-crouch',
     swap: 'btn-swap-lock',
     bandage: 'btn-bandage'
 };

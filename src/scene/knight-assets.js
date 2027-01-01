@@ -146,15 +146,28 @@ export function setup1() {
             sheen: new THREE.Color(sheen),
             side: THREE.DoubleSide
         });
+    // Lambert, then put the team hue back. A warm sun must darken the folds without turning blue beige.
+    const shadeCloth = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+            'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+            'vec3 lit = outgoingLight / max(diffuseColor.rgb, vec3(0.04));\nfloat lambert = clamp(max(lit.r, max(lit.g, lit.b)), 0.0, 2.4);\nfloat wrap = lambert / (1.0 + lambert);\ngl_FragColor = vec4(diffuseColor.rgb * (0.34 + 0.5 * wrap), diffuseColor.a);'
+        );
+    };
+    const teamCloth = c => {
+        const m = new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });
+        m.toneMapped = false;
+        m.onBeforeCompile = shadeCloth;
+        return m;
+    };
     TEAM = {
-        blue: { main: cloth(0x2a4060, 0x1a2838), alt: cloth(0x3a5870, 0x1c303c), spark: 0xc8b48a, trail: [0.62, 0.7, 0.82], fall: '#c4a090' },
-        red: { main: cloth(0x6a3030, 0x3a1818), alt: cloth(0x7a4a28, 0x3a2414), spark: 0xd0a070, trail: [0.82, 0.52, 0.38], fall: '#d8c090' },
-        p1: { main: cloth(0x6a3030, 0x3a1818), alt: cloth(0x7a4a28, 0x3a2414), spark: 0xd0a070, trail: [0.82, 0.52, 0.38], fall: '#d8c090' },
-        p2: { main: cloth(0x3a5434, 0x1c2a18), alt: cloth(0x4e6840, 0x243420), spark: 0xb8c090, trail: [0.55, 0.72, 0.5], fall: '#b8c8a8' },
-        p3: { main: cloth(0x4a3458, 0x241828), alt: cloth(0x5c4468, 0x2c2034), spark: 0xb8a0c0, trail: [0.68, 0.55, 0.78], fall: '#c8b8d0' },
-        p4: { main: cloth(0x6a4a28, 0x342410), alt: cloth(0x7a5a30, 0x3a2a14), spark: 0xd0b070, trail: [0.82, 0.68, 0.4], fall: '#d8c090' },
-        p5: { main: cloth(0x2c5058, 0x14282c), alt: cloth(0x3a646c, 0x1c3438), spark: 0xa8c4c0, trail: [0.5, 0.72, 0.74], fall: '#b0ccc8' },
-        p6: { main: cloth(0x5c4a30, 0x2c2414), alt: cloth(0x6e5a38, 0x342818), spark: 0xc8b080, trail: [0.78, 0.7, 0.48], fall: '#d8c090' }
+        blue: { main: teamCloth(0x1d4ed8), alt: teamCloth(0x3b82f6), spark: 0xc8b48a, trail: [0.62, 0.7, 0.82], fall: '#c4a090' },
+        red: { main: teamCloth(0xdc2626), alt: teamCloth(0xea580c), spark: 0xd0a070, trail: [0.82, 0.52, 0.38], fall: '#d8c090' },
+        p1: { main: teamCloth(0xdc2626), alt: teamCloth(0xea580c), spark: 0xd0a070, trail: [0.82, 0.52, 0.38], fall: '#d8c090' },
+        p2: { main: teamCloth(0x3a5434), alt: teamCloth(0x4e6840), spark: 0xb8c090, trail: [0.55, 0.72, 0.5], fall: '#b8c8a8' },
+        p3: { main: teamCloth(0x4a3458), alt: teamCloth(0x5c4468), spark: 0xb8a0c0, trail: [0.68, 0.55, 0.78], fall: '#c8b8d0' },
+        p4: { main: teamCloth(0x6a4a28), alt: teamCloth(0x7a5a30), spark: 0xd0b070, trail: [0.82, 0.68, 0.4], fall: '#d8c090' },
+        p5: { main: teamCloth(0x2c5058), alt: teamCloth(0x3a646c), spark: 0xa8c4c0, trail: [0.5, 0.72, 0.74], fall: '#b0ccc8' },
+        p6: { main: teamCloth(0x5c4a30), alt: teamCloth(0x6e5a38), spark: 0xc8b080, trail: [0.78, 0.7, 0.48], fall: '#d8c090' }
     };
     FFA_N = 6;
 }

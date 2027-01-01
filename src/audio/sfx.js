@@ -2,6 +2,14 @@ import { camera } from '../scene/renderer.js';
 
 export let VOWELS, SoundFX, sfx;
 
+// Sounds must not draw from Math.random. Combat, the bots and the replay seed share that stream,
+// and a wall-clock gate (effort voices) would otherwise skip a different number of draws each run.
+let audioState = 0x6d2b79f5;
+function audioRand() {
+    audioState = (Math.imul(audioState, 1664525) + 1013904223) >>> 0;
+    return audioState / 4294967296;
+}
+
 export function setup1() {
     // ============================================================
     // 4. KNIGHT FACTORY (4. Subdivision Surface, 5. Feather Groom, 6. IK, 11. Quaternions)
@@ -40,12 +48,12 @@ export function setup1() {
             comp.connect(ctx.destination);
             this.noiseBuf = ctx.createBuffer(1, rate * 2, rate);
             const n = this.noiseBuf.getChannelData(0);
-            for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+            for (let i = 0; i < n.length; i++) n[i] = audioRand() * 2 - 1;
             // صدى الحلبة
             const ir = ctx.createBuffer(2, Math.floor(rate * 1.3), rate);
             for (let c = 0; c < 2; c++) {
                 const d = ir.getChannelData(c);
-                for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.4);
+                for (let i = 0; i < d.length; i++) d[i] = (audioRand() * 2 - 1) * Math.pow(1 - i / d.length, 3.4);
             }
             this.reverb = ctx.createConvolver();
             this.reverb.buffer = ir;
@@ -219,7 +227,7 @@ export function setup1() {
             s.connect(f);
             f.connect(v);
             v.connect(out);
-            s.start(t, Math.random() * 1.2, dur + 0.05);
+            s.start(t, audioRand() * 1.2, dur + 0.05);
         }
         tone(out, { at = 0, dur, type = 'sine', f0, f1 = f0, g, a = 0.003 }) {
             const t = this.ctx.currentTime + at,
@@ -263,13 +271,13 @@ export function setup1() {
             bg.gain.value = 0.35 + rough * 0.5;
             br.connect(bg);
             bg.connect(src);
-            br.start(t, Math.random(), dur + 0.05);
+            br.start(t, audioRand(), dur + 0.05);
             const growl = ctx.createGain(),
                 lfo = ctx.createOscillator(),
                 lg = ctx.createGain();
             growl.gain.value = 1 - rough * 0.4;
             lfo.type = 'square';
-            lfo.frequency.value = 38 + Math.random() * 22;
+            lfo.frequency.value = 38 + audioRand() * 22;
             lg.gain.value = rough * 0.4;
             lfo.connect(lg);
             lg.connect(growl.gain);
@@ -292,7 +300,7 @@ export function setup1() {
         }
         metal(pos, bright, g) {
             const out = this.out(pos, g, bright ? 0.42 : 0.25),
-                base = (bright ? 640 : 430) * (0.9 + Math.random() * 0.2);
+                base = (bright ? 640 : 430) * (0.9 + audioRand() * 0.2);
             [1, 1.483, 2.117, 2.93, 3.88, 5.21, 6.74].forEach((r, i) => {
                 const dur = (bright ? 1.25 : 0.42) / (1 + i * 0.32);
                 this.tone(out, { f0: base * r, f1: base * r * 0.994, dur, g: 0.2 / (1 + i * 0.35), a: 0.001 });
@@ -331,13 +339,18 @@ export function setup1() {
             this.metal(pos, true, 0.62);
             this.metal(pos, false, 0.4);
         }
+        playArmorHit(heavy = false, pos = null) {
+            if (!this.ok) return;
+            this.metal(pos, !!heavy, heavy ? 0.78 : 0.5);
+            this.playHitThud(heavy, pos);
+        }
         playHitThud(heavy = false, pos = null) {
             if (!this.ok) return;
             const out = this.out(pos, heavy ? 0.95 : 0.7, 0.14);
             this.tone(out, { f0: heavy ? 125 : 160, f1: 42, dur: heavy ? 0.26 : 0.17, g: 0.9 });
             this.noise(out, { dur: heavy ? 0.16 : 0.1, type: 'lowpass', f0: 1700, f1: 260, g: 0.85, a: 0.002 });
             this.noise(out, { at: 0.025, dur: 0.13, f0: 760, f1: 330, q: 2.6, g: 0.5 });
-            [1310, 2090, 3170].forEach(f => this.tone(out, { f0: f * (0.95 + Math.random() * 0.1), dur: 0.1, g: 0.07, a: 0.001 }));
+            [1310, 2090, 3170].forEach(f => this.tone(out, { f0: f * (0.95 + audioRand() * 0.1), dur: 0.1, g: 0.07, a: 0.001 }));
         }
         playKick(pos = null) {
             if (!this.ok) return;
@@ -353,12 +366,13 @@ export function setup1() {
             this.tone(o, { f0: f, f1: f * 0.45, dur: 0.16, g: 0.9 });
             this.noise(o, { dur: 0.09, type: 'lowpass', f0: f * 9, f1: f * 2, g: 0.7, a: 0.002 });
             this.tone(o, { f0: f * 7, dur: 0.07, g: 0.1, a: 0.001 });
+            this.metal(pos, size === 'small', size === 'large' ? 0.62 : 0.48);
         }
         // short pieces of each map's surroundings, played now and then
         playAmbient(kind) {
             if (!this.ok) return;
             const o = this.out(null, 0.22, 0.3),
-                r = Math.random;
+                r = audioRand;
             if (kind === 'birds') for (let i = 0; i < 3; i++) this.tone(o, { at: i * 0.11, f0: 2400 + r() * 1800, f1: 2000 + r() * 2200, dur: 0.08, g: 0.25 });
             else if (kind === 'wind' || kind === 'gust') this.noise(o, { dur: 2.2, f0: 320, f1: 900, q: 0.8, g: kind === 'gust' ? 0.9 : 0.4, a: 0.9 });
             else if (kind === 'lava') this.noise(o, { dur: 1.4, type: 'lowpass', f0: 220, f1: 90, g: 1, a: 0.3 });
@@ -386,16 +400,16 @@ export function setup1() {
             const now = performance.now();
             if (now - this.lastEffortAt < 240) return; // لا تتراكب الأصوات فوق بعضها
             this.lastEffortAt = now;
-            const buf = this.efforts[(Math.random() * this.efforts.length) | 0];
+            const buf = this.efforts[(audioRand() * this.efforts.length) | 0];
             const src = this.ctx.createBufferSource();
             src.buffer = buf;
-            src.playbackRate.value = 0.9 + Math.random() * 0.2;
+            src.playbackRate.value = 0.9 + audioRand() * 0.2;
             const out = this.out(k.pos, heavy ? 0.62 : 0.46, 0.14);
             src.connect(out);
             src.start();
         }
         playPain(k) {
-            const hi = Math.random() < 0.5;
+            const hi = audioRand() < 0.5;
             this.voice(k.pos, { from: hi ? 250 : 205, to: 115, dur: 0.3, g: 0.34, v0: hi ? 'a' : 'o', v1: 'u', rough: 0.55, body: k.body });
         }
         playDeath(k) {
@@ -477,12 +491,12 @@ export function setup1() {
             g.setTargetAtTime(0.05, t + (big ? 1.7 : 0.6), 0.7);
             for (let i = 0; i < (big ? 7 : 2); i++)
                 this.voice(
-                    { x: camera.position.x + Math.random() * 24 - 12, y: 4, z: camera.position.z + Math.random() * 24 - 12 },
+                    { x: camera.position.x + audioRand() * 24 - 12, y: 4, z: camera.position.z + audioRand() * 24 - 12 },
                     {
-                        at: Math.random() * 0.4,
-                        from: 200 + Math.random() * 150,
-                        to: 170 + Math.random() * 90,
-                        dur: 0.7 + Math.random() * 0.7,
+                        at: audioRand() * 0.4,
+                        from: 200 + audioRand() * 150,
+                        to: 170 + audioRand() * 90,
+                        dur: 0.7 + audioRand() * 0.7,
                         g: 0.11,
                         v0: 'e',
                         v1: 'a',

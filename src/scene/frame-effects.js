@@ -7,7 +7,7 @@ import { rayTraceUniforms, sandRipples, torchFlames, torchLights } from './arena
 import { tickLife } from './life.js';
 import { fighters } from '../combat/knight.js';
 import { GEO, blobMat } from './knight-assets.js';
-import { drawSparks, effekseerRings, particles } from './particles.js';
+import { drawSparks, effekseerRings, particles, releaseSpark, updateBlood } from './particles.js';
 import { camera, scene } from './renderer.js';
 
 let blobs = null;
@@ -28,6 +28,7 @@ function drawBlobs() {
     });
     blobs.count = fighters.length;
     blobs.instanceMatrix.needsUpdate = true;
+    blobs.visible = G.demo || (G.phase !== 'end' && G.phase !== 'over');
 }
 export function updateEffects(dt) {
     tickLife();
@@ -43,6 +44,7 @@ export function updateEffects(dt) {
         const p = particles[i];
         p.life -= dt;
         if (p.life <= 0) {
+            releaseSpark(p);
             particles.splice(i, 1);
             continue;
         }
@@ -50,6 +52,7 @@ export function updateEffects(dt) {
         p.pos.addScaledVector(p.vel, dt);
     }
     drawSparks();
+    updateBlood(dt);
     for (let i = effekseerRings.length - 1; i >= 0; i--) {
         const r = effekseerRings[i];
         r.life -= dt;

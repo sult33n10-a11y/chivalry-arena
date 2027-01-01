@@ -35,8 +35,10 @@ export function applyQuality() {
     $('btn-quality').textContent = 'الجودة: ' + q.name;
 }
 export function resize() {
-    const w = innerWidth,
-        h = innerHeight;
+    // Fixed canvas covers the camera cutout. Size the buffer from that box.
+    const box = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(box.width));
+    const h = Math.max(1, Math.round(box.height));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w < h ? 74 : 54;
@@ -99,6 +101,7 @@ export function setup1() {
         applyQuality();
     });
     addEventListener('resize', resize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
     // فقدان سياق الرسومات: نطلب استعادته، وإن لم يعد خلال ثوانٍ نطلب إعادة التحميل
     glTimer = 0;
     canvas.addEventListener('webglcontextlost', e => {

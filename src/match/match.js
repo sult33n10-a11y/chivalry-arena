@@ -20,6 +20,7 @@ import { FFA_N } from '../scene/knight-assets.js';
 import { clearInput } from '../ui/controls.js';
 import { banner, buildFFAScoreboard } from '../ui/hud.js';
 import { applyLayout, editing } from '../ui/layout.js';
+import { clearBlood } from '../scene/particles.js';
 
 // خانات المباراة: 0 و2 فريق، 1 و3 الفريق الآخر؛ فريقك يظهر عندك أزرق دائماً
 export function spawnTeams(n) {
@@ -72,7 +73,8 @@ export function resetRound() {
         f.target = isFFA() ? (f.id + 1 < fighters.length ? fighters[f.id + 1] : fighters[0]) : fighters[f.id ^ 1];
     });
     G.timer = 120;
-    G.hitStop = G.slowMo = G.shakeAmt = 0;
+    G.hitStop = G.hitVis = G.slowMo = G.shakeAmt = 0;
+    G.visHold = false;
     G.camYaw = G.player.yaw;
 }
 export function startMatch(n) {
@@ -80,6 +82,7 @@ export function startMatch(n) {
     launch(n);
 }
 export function launch(n) {
+    clearBlood();
     stopTraining();
     sfx.init();
     G.demo = false;
@@ -198,7 +201,8 @@ export function endForfeit(win) {
     finishMatch();
 }
 export function endElim() {
-    if (!net.host || !net.live || G.phase === 'over') return;
+    if (G.phase === 'over') return;
+    if (net.live && !net.host) return;
     G.phase = 'over';
     net.forfeit = false;
     sendRound();

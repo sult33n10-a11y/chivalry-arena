@@ -3,9 +3,12 @@ import { renderer, scene } from './renderer.js';
 export let skyMat, hemiLight, sunLight, fillLight, d, godRays;
 
 let envRT = null;
+let pmrem = null;
 
 function paintEnv(map) {
-    const pmrem = new THREE.PMREMGenerator(renderer);
+    // One generator for the whole session. Building another compiles a blur shader, and headless
+    // SwiftShader returns a null shader log the second time (three.js then throws on .trim()).
+    if (!pmrem) pmrem = new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
     const zenith = map?.sky?.zenith || [0.18, 0.2, 0.26];
     const horizon = map?.sky?.horizon || [0.55, 0.42, 0.3];
@@ -25,7 +28,6 @@ function paintEnv(map) {
     if (envRT) envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    pmrem.dispose();
 }
 
 // 18. HDRI Lighting (Procedural PMREMGenerator equirectangular environment map)
@@ -119,6 +121,8 @@ export function setup1() {
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
     scene.add(sunLight);
+    // No second directional light. r128 gathers every light the camera can see and applies it to
+    // every mesh, so a rim on layer 1 still washed the ground on the left of every map.
 
     // Cheap fake god-rays: one additive mesh, shown only on high quality.
     const rayMat = new THREE.MeshBasicMaterial({

@@ -2,6 +2,7 @@ import { clamp } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { $, store } from '../core/storage.js';
 import { zone } from './controls.js';
+import { CONTROL_DANGER, buttonHalf, crouchSpot } from './layout-spot.js';
 import { openSettings } from './settings.js';
 
 export let CONTROLS, editing, picked, layout, isLandscape, layoutKey, DEFAULT_SPOTS, cloneSpot, DANGER, circleOf;
@@ -12,14 +13,26 @@ export function loadLayout() {
         CONTROLS.forEach(el => {
             if (DEFAULT_SPOTS[el.id]) layout[el.id] = cloneSpot(DEFAULT_SPOTS[el.id]);
         });
+    let saved = null;
     try {
-        const v = JSON.parse(store.get(layoutKey(), '{}'));
+        saved = JSON.parse(store.get(layoutKey(), '{}'));
         for (const el of CONTROLS) {
-            const q = v && v[el.id];
+            const q = saved && saved[el.id];
             if (q && [q.x, q.y, q.s].every(Number.isFinite)) layout[el.id] = cloneSpot(q);
         }
     } catch (e) {
         /* تخطيط تالف: نستخدم الافتراضي */
+    }
+    // A save from before crouch has no btn-crouch. Put it in the free spot nearest dodge.
+    if (saved && saved['btn-dash'] && !saved['btn-crouch']) {
+        const half = {};
+        for (const el of CONTROLS) {
+            const px = el.getBoundingClientRect().width;
+            const s = layout[el.id]?.s || 1;
+            half[el.id] = px > 1 ? px / 2 / s : buttonHalf(el.id, innerWidth);
+        }
+        if (!half['btn-crouch']) half['btn-crouch'] = buttonHalf('btn-crouch', innerWidth);
+        layout['btn-crouch'] = crouchSpot(layout, half, { w: innerWidth, h: innerHeight });
     }
 }
 export function applyLayout() {
@@ -147,12 +160,13 @@ export function setup1() {
         'btn-overhead': { x: 0.845, y: 0.3979, s: 1 },
         'btn-side-slash': { x: 0.7705, y: 0.6151, s: 1 },
         'btn-thrust': { x: 0.9326, y: 0.6258, s: 1 },
-        'btn-parry': { x: 0.7764, y: 0.8548, s: 1 },
-        'btn-dash': { x: 0.8853, y: 0.8602, s: 1 }
+        'btn-parry': { x: 0.682, y: 0.858, s: 1 },
+        'btn-dash': { x: 0.792, y: 0.86, s: 1 },
+        'btn-crouch': { x: 0.902, y: 0.858, s: 1 }
     };
     cloneSpot = q => ({ x: q.x, y: q.y, s: q.s });
     // مناطق لا يُحفظ فوقها زر: أشرطة الصحة واللياقة (كل الأنماط)، المايك، ووسط الشاشة حيث يظهر سهم الخطر
-    DANGER = { x0: 0.3, x1: 0.7, y0: 0.25, y1: 0.66 };
+    DANGER = CONTROL_DANGER;
     circleOf = el => {
         const r = el.getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };

@@ -96,7 +96,7 @@ function mergeCloth(k) {
 
 export function compactKnight(k, torso = true) {
     // cloth and team marks are recolored, so they stay separate; metal can merge and is recolored afterwards
-    const keep = new Set([k.visorSlitMesh, k.blob, ...k.tabards, ...k.emblems, ...k.bands, k.plume.children[0]]);
+    const keep = new Set([k.visorSlitMesh, k.blob, k.lining, k.backCloth, ...(k.skirts || []), ...k.tabards, ...k.emblems, ...k.bands, k.plume.children[0]]);
     for (const a of k.arms) {
         keep.add(a.up);
         keep.add(a.lo);

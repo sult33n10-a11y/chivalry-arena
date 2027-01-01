@@ -23,6 +23,7 @@ import { showNet } from '../ui/online.js';
 
 const lastHit = new Map();
 const lastPos = new Map();
+const HIT_POSE = ['hit', 'hitSide', 'hitOver', 'hitThrust'];
 export let compactSlots, relTeam, r2;
 
 // ---------- المباراة ----------
@@ -267,7 +268,8 @@ export function buildKnights() {
                 (f.surge ? 32 : 0),
             f.target ? f.target.id : -1,
             r2(f.power || 1),
-            f.bandages
+            f.bandages,
+            Math.max(0, HIT_POSE.indexOf(f.hitPose))
         ]);
 }
 export function dcPosPacket(seq, f) {
@@ -364,6 +366,8 @@ export function applyKnight(pa) {
     f.hp = num(a[6], 0, 100);
     f.stam = num(a[7], 0, 100);
     f.bandages = a[17];
+    // Older clients omit this. A missing value keeps the default hit pose.
+    if (a.length > 18) f.hitPose = HIT_POSE[a[18]] || 'hit';
     const q = a[12],
         attack = AT[a[11]] || null,
         fl = a[14],

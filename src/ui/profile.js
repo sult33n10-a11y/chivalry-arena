@@ -45,7 +45,7 @@ function details(m) {
     box.append(
         el(
             'summary',
-            `${RESULT[m.result] || m.result} · ${MODE[m.mode] || ''} · ${m.online ? 'أونلاين' : 'ضد الآلي'} · ${new Date(m.date).toLocaleDateString('ar')}`
+            `${m.title ? m.title + ' · ' : ''}${RESULT[m.result] || m.result} · ${MODE[m.mode] || ''} · ${m.online ? 'أونلاين' : 'ضد الآلي'} · ${new Date(m.date).toLocaleDateString('ar')}`
         )
     );
     const lines = [
@@ -97,7 +97,7 @@ function draw() {
             `نسبة الفوز ${total ? Math.round((p.wins / total) * 100) : 0}% · الدقة (آخر 20) ${accuracy(p.recent || [])}%`,
             `أطول سلسلة ${p.longest} · الحالية ${p.streak}`,
             `أفضل سلاح: ${WEAPONS[p.bestWeapon]?.name || '—'} · وقت اللعب ${Math.round((p.time || 0) / 60)} دقيقة`,
-            `الذهب ${p.gold} · ألقاب البطولة ${p.titles || 0}`
+            `الذهب ${p.gold} · ألقاب البطولة ${p.titles || 0}${p.lastTitle ? ' · ' + p.lastTitle : ''}`
         ].map(t => el('p', t))
     );
     $('history-list').replaceChildren(...(list.length ? list.map(details) : [el('p', 'لا توجد مباريات بعد.')]));

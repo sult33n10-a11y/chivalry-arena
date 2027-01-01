@@ -1,5 +1,5 @@
 import { countOutcome } from '../match/record.js';
-import { registerHit } from './rules.js';
+import { registerHit, strikeReact } from './rules.js';
 import { G } from '../core/shared.js';
 import { PARRY, family } from '../data/combat.js';
 import { WEAPONS, blockCost } from '../data/weapons.js';
@@ -38,11 +38,14 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         }
     };
     const stop = (t, s) => {
-        if (us) {
-            G.hitStop = t;
-            shake(s);
-        }
+        if (!us) return;
+        // Online the clock does not slow: step.js only freezes the picture, so the two devices stay in step.
+        G.hitStop = Math.max(G.hitStop, t);
+        G.hitVis = Math.max(G.hitVis || 0, t);
+        shake(s);
     };
+    const react = strikeReact(type);
+    const HIT_POSE = { side: 'hitSide', overhead: 'hitOver', thrust: 'hitThrust' };
     if (G.training && kind !== 'clash') {
         if (mine) trainingEvent(kind === 'crush' ? 'guard' : kind);
         if (byMe && kind === 'hit') {
@@ -73,7 +76,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             emit('sfx', { name: 'playSwordClash', args: [mid] });
             emit('sparks', { pos: mid, color: 0xd8c090, count: 18 * G.fxScale, speed: 8 });
         }
-        stop(0.05, 0.12);
+        stop(0.06, 0.14);
         if (us) emit('popup', { raw: ['تصادم سيوف!', '#fde68a', v] });
         return;
     }
@@ -87,7 +90,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         emit('sparks', { pos: point, color: 0xd4bc78, count: 22 * G.fxScale, speed: 9 });
         emit('ring', { pos: point, color: 0xc4a45a, scale: 3.2 });
         stagger(0.8);
-        stop(0.08, 0.2);
+        stop(0.1, 0.18);
         if (us) {
             emit('sfx', { name: 'cheer', args: [] });
             emit('popup', { raw: ['هجوم مضاد!', '#fcd34d', v, true] });
@@ -99,7 +102,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         if (V) v.armor = false;
         emit('sfx', { name: 'playParryClang', args: [false, point] });
         emit('sparks', { pos: point, color: 0xc8a060, count: 10 * G.fxScale, speed: 6 });
-        stop(0.08, 0.2);
+        stop(0.08, 0.16);
         return;
     }
     if (kind === 'perfect') {
@@ -113,7 +116,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             v.parryCd = 0;
         }
         stagger(0.95);
-        stop(0.09, 0.2);
+        stop(0.1, 0.18);
         if (mine) {
             emit('flash', { color: 'rgba(96,165,250,0.35)' });
             emit('popup', { raw: ['صد مثالي!', '#93c5fd', v, true] });
@@ -123,12 +126,14 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     }
     if (kind === 'guard' || kind === 'crush') {
         if (!v.shield) emit('sfx', { name: 'playParryClang', args: [false, point] });
-        emit('sparks', { pos: point, color: 0xc8a060, count: 10 * G.fxScale, speed: 6 });
+        emit('sparks', { pos: point, color: 0xffe1a8, count: 26 * G.fxScale, speed: 9 });
         if (V) {
             v.spend(blockCost(from.loadout, v.loadout, type, from.charged));
             v.hp = Math.max(1, v.hp - dmg);
         }
-        v.shieldShake = 0.25;
+        v.blockDir = react;
+        v.shieldShake = 0.32;
+        stop(kind === 'crush' ? 0.08 : 0.05, mine ? 0.14 : 0.07);
         if (v.shield) emit('sfx', { name: 'playShieldBlock', args: [v.loadout.shield, point] });
         if (dmg > 0 && us) emit('popup', { raw: ['-' + dmg, mine ? '#f87171' : '#fde68a', v] });
         shove(v, 2.6);
@@ -146,10 +151,10 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     if (A) from.landed = true;
     if (V) v.hp = Math.max(G.training ? 1 : 0, v.hp - dmg);
     emit('sparks', { pos: point, team: v.team, count: (heavy ? 16 : 10) * G.fxScale, speed: 6 });
-    if (dmg > 9) emit('sfx', { name: 'playHitThud', args: [heavy, point] });
-    else emit('sfx', { name: 'playKick', args: [point] });
+    emit('blood', { pos: point, heavy });
+    emit('sfx', { name: 'playArmorHit', args: [heavy, point] });
     if (v.hp > 0 && dmg > 5) emit('sfx', { name: 'playPain', args: [v] });
-    stop(heavy ? 0.1 : 0.06, mine ? 0.42 : 0.22);
+    stop(heavy ? 0.15 : 0.09, mine ? (heavy ? 0.34 : 0.2) : heavy ? 0.16 : 0.1);
     if (mine) {
         emit('flash', { color: 'rgba(200,20,20,0.42)' });
         emit('hitArc', { from });
@@ -161,6 +166,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     if (v.st !== 'stun') {
         if (registerHit(v, stagger_)) {
             v.attack = null;
+            v.hitPose = HIT_POSE[react] || 'hit';
             v.set('hit', stagger_);
         }
     } else v.dur = Math.min(v.dur, v.t + 0.3);

@@ -49,4 +49,14 @@ export function setup1() {
         store.set('shake', G.shakeOn ? '1' : '0');
         showShake();
     });
+    G.bloodOn = store.get('blood', '1') !== '0';
+    const showBlood = () => {
+        $('btn-blood').textContent = G.bloodOn ? 'الدم: يعمل' : 'الدم: مغلق';
+    };
+    showBlood();
+    $('btn-blood').addEventListener('click', () => {
+        G.bloodOn = !G.bloodOn;
+        store.set('blood', G.bloodOn ? '1' : '0');
+        showBlood();
+    });
 }

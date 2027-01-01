@@ -95,6 +95,18 @@ dagger large vs longsword 44
 
 Shield rows are the one-handed weapon with a shield against a bare longsword. The mace with a large shield is the weak row (34%). Shields were not tested against each other or against every weapon.
 
+## Phase 2 visuals
+
+Phase 2 does not change combat numbers. Block drain, crouch, hit-stop, shake, and the tables above are unchanged. Blood is a picture only: it does not change a hit, a block, or any number above.
+
+## Held block and crouch (phase 1)
+
+A block still costs nothing extra until `blockGrace` (0.6 s) in `src/data/tune.js`. After that it drains stamina every second: no shield 8, small 14, medium 22, large 32 (`blockDrain`). The drain stops the block at 0 stamina. Stamina does not regenerate during a block, including after the grace, so a tap stays as cheap as before and a long hold does not refill.
+
+The crouch uses the dodge's stamina cost and the dodge's duration (`guard.dodge`, `guard.dash`). It is not a step. A left or right cut misses; overhead and thrust do not. Bots spend part of their old dodge chance on a crouch instead (`crouchShare`: easy 0.28, normal 0.35, hard 0.42), so the total chance to avoid stays the same. When the target is crouching they prefer an overhead (`punish`: easy 0.5, normal 0.8, hard 0.95), and a side wind-up can turn into that overhead. That chance is rolled once when the crouch starts. The strike pose (side, overhead, thrust, or the plain hit) is the last number in the knight packet. A packet without it still shows the plain hit.
+
+Hit-stop, in real seconds, while the offline fight runs at 6% speed: light hit 0.09, heavy hit 0.15, block 0.05, guard break 0.08, perfect parry 0.10, clash 0.06, counter 0.10, armour 0.08. Online the shared clock does not slow. Camera shake, only when the shake setting is on (it starts off if the system asks for reduced motion): light hit 0.20 on you and 0.10 on a hit you land, heavy 0.34 and 0.16, block 0.14 and 0.07.
+
 ## Parry windows (seconds)
 A normal parry lets about 10% of the damage through, and weaker cover leaks a little more. A heavy war hammer lets more through. A perfect parry lets none through. Perfect windows were narrowed. Riposte window is 1.15 s (was 0.8). The longsword keeps its extra 0.03 s perfect window. The dagger adds 0.03 s.
 

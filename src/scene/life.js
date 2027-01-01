@@ -27,6 +27,11 @@ export function tickLife() {
     if (!world) return;
     const live = G.quality > 0;
     world.traverse(mesh => {
+        if (mesh.userData.waterTime) mesh.userData.waterTime.value = G.clock;
+        if (mesh.userData.waterNormal) {
+            mesh.userData.waterNormal.offset.x = (G.clock * 0.04) % 1;
+            mesh.userData.waterNormal.offset.y = (G.clock * 0.015) % 1;
+        }
         if (!mesh.userData?.life || !mesh.userData.bases) return;
         if (mesh.userData.fx && !live) {
             mesh.visible = false;

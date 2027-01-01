@@ -1,6 +1,6 @@
 import { count, countStrike } from '../match/record.js';
 import { trainingEvent } from '../match/training.js';
-import { MORPH, canMorph, morphTiming } from './rules.js';
+import { MORPH, blockDrainThisStep, canMorph, crouchAvoids, mayRegen, morphTiming } from './rules.js';
 import { DIFF } from '../ai/ai.js';
 import { outcome, tmpQ, tmpV } from './outcome.js';
 import { breakVoxel, collide, pillarBetween } from './physics.js';
@@ -109,8 +109,11 @@ export function setup1() {
             this.bandages = 1;
             this.windT = 1;
             this.dead = 0;
+            this.layBlood = 0;
             this.target = null;
             this.hitSet = new Set();
+            this.hitPose = 'hit';
+            this.blockDir = null;
             this.ai = {
                 next: rand(0.6, 1.4),
                 side: Math.random() < 0.5 ? 1 : -1,
@@ -118,6 +121,8 @@ export function setup1() {
                 seen: 0,
                 parryAt: -1,
                 dashAt: -1,
+                crouchAt: -1,
+                crouchPunish: -1,
                 feintAt: -1,
                 release: 0,
                 stuck: 0,
@@ -276,6 +281,20 @@ export function setup1() {
             emit('ripple', { x: this.pos.x, z: this.pos.z });
             if (this === G.player && !G.demo) G.blurKick = 1;
         }
+        // Same stamina cost, same duration and the same lockout as a dodge. It does not step: it ducks.
+        crouch() {
+            const cost = this.guard.dodge;
+            if (this.alive && this.stam < cost * 0.67 && this === G.player && !G.demo) emit('stamina');
+            if (!this.alive || this.stam < cost * 0.67) return;
+            const early = this.st === 'windup' && this.t < this.dur * 0.5;
+            if (this.st !== 'idle' && this.st !== 'parry' && this.st !== 'parryEnd' && this.st !== 'heal' && !early) return;
+            this.spend(cost);
+            this.attack = null;
+            this.queued = null;
+            this.set('crouch', this.guard.dash ?? TUNE.dash);
+            emit('sfx', { name: 'playWhoosh', args: [1.35, this.pos] });
+            if (this === G.player && !G.demo) G.blurKick = 0.45;
+        }
 
         bandage() {
             if (!this.alive || this.st !== 'idle' || !this.bandages || this.hp > 94) return false;
@@ -302,7 +321,7 @@ export function setup1() {
                 ready = this.st === 'windup' && facing > 0.15;
             let kind = 'hit',
                 dmg = 0;
-            if (this.invuln > 0) kind = 'dodge';
+            if (this.invuln > 0 || (this.st === 'crouch' && crouchAvoids(type))) kind = 'dodge';
             else if (this.alive && from.alive && this.st === 'active' && this.attack && sameKindStrike(this.attack, type) && Math.random() < CLASH_CHANCE)
                 kind = 'clash';
             else if (ready && this.counter > 0 && family(type) === family(this.attack)) kind = 'counter';
@@ -344,7 +363,7 @@ export function setup1() {
         // ---------- التحديث ----------
         update(dt) {
             if (this.frozen) {
-                this.animate(dt);
+                if (!G.visHold) this.animate(dt);
                 return;
             }
             this.t += dt;
@@ -357,7 +376,7 @@ export function setup1() {
             this.poise -= dt;
             this.sinceHit += dt;
             this.glint -= dt;
-            if (this.alive && this.regenWait <= 0 && this.st !== 'parry') this.stam = Math.min(100, this.stam + this.guard.regen * dt);
+            if (this.alive && mayRegen({ st: this.st, t: this.t, regenWait: this.regenWait })) this.stam = Math.min(100, this.stam + this.guard.regen * dt);
             const a = this.attack && this.stats(this.attack);
             switch (this.st) {
                 case 'windup':
@@ -400,9 +419,22 @@ export function setup1() {
                         this.set('idle', 0);
                     }
                     break;
-                case 'parry':
+                case 'parry': {
+                    const drain = blockDrainThisStep(this.loadout.shield, this.t, dt);
+                    if (drain > 0) {
+                        this.spend(drain);
+                        if (this.stam <= 0) {
+                            this.endParry();
+                            if (this === G.player && !G.demo) {
+                                emit('stamina');
+                                emit('popup', { text: 'انقطع الصد', color: '#7dd3fc', who: this });
+                            }
+                            break;
+                        }
+                    }
                     if (this.t >= this.dur) this.endParry();
                     break;
+                }
                 case 'parryEnd':
                     if (this.queued && (this.riposte > 0 || this.t >= this.dur)) {
                         const q = this.queued;
@@ -414,6 +446,7 @@ export function setup1() {
                 case 'heal':
                     if (this.st === 'heal') this.hp = Math.min(100, this.hp + (BANDAGE.heal / BANDAGE.time) * dt);
                 case 'dash':
+                case 'crouch':
                 case 'hit':
                 case 'stun':
                     if (this.t >= this.dur) {
@@ -423,7 +456,7 @@ export function setup1() {
                     break;
             }
             this.move(dt);
-            this.animate(dt);
+            if (!G.visHold) this.animate(dt);
         }
         // النصل يعبر الأهداف زاويةً زاوية، فالضربة الجانبية تصيب من تمر به أولاً
         sweep(a) {
@@ -468,6 +501,7 @@ export function setup1() {
             else if (st === 'active') sp = 0.35;
             else if (st === 'recover') sp = 0.55;
             else if (st === 'parry') sp = 0.5;
+            else if (st === 'crouch') sp = 0.35;
             else if (st === 'stun' || st === 'hit' || st === 'dead') sp = 0;
             if (this.stuck > 0) {
                 this.stuck -= dt;
