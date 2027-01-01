@@ -1,24 +1,51 @@
 import { renderer, scene } from './renderer.js';
 
-export let skyMat, hemiLight, sunLight, d;
+export let skyMat, hemiLight, sunLight, fillLight, d, godRays;
 
-// 18. HDRI Lighting (Procedural PMREMGenerator equirectangular environment map)
-export function setupProceduralHDRI() {
+let envRT = null;
+
+function paintEnv(map) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x332920);
-    const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffe6a8 }));
-    sunSphere.position.set(20, 18, 12);
+    const zenith = map?.sky?.zenith || [0.18, 0.2, 0.26];
+    const horizon = map?.sky?.horizon || [0.55, 0.42, 0.3];
+    envScene.background = new THREE.Color().setRGB(horizon[0] * 0.45, horizon[1] * 0.4, horizon[2] * 0.35);
+    const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 16), new THREE.MeshBasicMaterial({ color: map?.sun?.color || 0xffd2a4 }));
+    sunSphere.position.set(20, 14, 12);
     envScene.add(sunSphere);
-    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 16), new THREE.MeshBasicMaterial({ color: 0x6b4f33, side: THREE.BackSide }));
+    const skyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(40, 16, 16),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...zenith), side: THREE.BackSide })
+    );
     envScene.add(skyDome);
-    const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(38, 16), new THREE.MeshBasicMaterial({ color: 0x241a10 }));
+    const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(38, 16), new THREE.MeshBasicMaterial({ color: map?.hemi?.ground || 0x241c14 }));
     groundDisc.rotation.x = -Math.PI / 2;
     groundDisc.position.y = -12;
     envScene.add(groundDisc);
-    const envRT = pmrem.fromScene(envScene, 0.04);
+    if (envRT) envRT.dispose();
+    envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
     pmrem.dispose();
+}
+
+// 18. HDRI Lighting (Procedural PMREMGenerator equirectangular environment map)
+export function setupProceduralHDRI() {
+    paintEnv(null);
+}
+
+export function applyMapLight(map) {
+    if (!map) return;
+    skyMat.uniforms.uZenith.value.setRGB(...map.sky.zenith);
+    skyMat.uniforms.uHorizon.value.setRGB(...map.sky.horizon);
+    sunLight.color.setHex(map.sun.color);
+    sunLight.intensity = map.sun.power;
+    hemiLight.color.setHex(map.hemi.sky);
+    hemiLight.groundColor.setHex(map.hemi.ground);
+    hemiLight.intensity = map.hemi.power;
+    fillLight.color.setHex(map.fill || 0x8a97a8);
+    scene.background = new THREE.Color(map.fog.color);
+    paintEnv(map);
+    if (godRays) godRays.children.forEach(m => m.material.color.setHex(map.sun.color));
 }
 
 export function setup1() {
@@ -29,10 +56,10 @@ export function setup1() {
         side: THREE.BackSide,
         depthWrite: false,
         uniforms: {
-            uSunDir: { value: new THREE.Vector3(0.55, 0.36, 0.42).normalize() },
+            uSunDir: { value: new THREE.Vector3(0.62, 0.22, 0.38).normalize() },
             uTime: { value: 0 },
-            uZenith: { value: new THREE.Color(0.1, 0.16, 0.32) },
-            uHorizon: { value: new THREE.Color(0.8, 0.52, 0.27) }
+            uZenith: { value: new THREE.Color(0.18, 0.22, 0.3) },
+            uHorizon: { value: new THREE.Color(0.62, 0.46, 0.32) }
         },
         vertexShader: `
                 varying vec3 vWorldPos;
@@ -52,37 +79,59 @@ export function setup1() {
                     float y = max(dir.y, 0.0);
                     vec3 zenith = uZenith;
                     vec3 horizon = uHorizon;
-                    vec3 rayleigh = mix(horizon, zenith, pow(y, 0.50));
+                    vec3 rayleigh = mix(horizon, zenith, pow(y, 0.62));
                     float mu = max(dot(dir, normalize(uSunDir)), 0.0);
-                    float sunDisc = smoothstep(0.9993, 0.9999, mu);
-                    float mie = pow(mu, 42.0) * 1.25 + pow(mu, 6.0) * 0.24;
-                    vec3 col = rayleigh + vec3(1.0, 0.82, 0.50) * mie;
-                    col += vec3(1.0, 0.92, 0.72) * sunDisc * 1.7;
+                    float sunDisc = smoothstep(0.9991, 0.99985, mu);
+                    float mie = pow(mu, 28.0) * 0.85 + pow(mu, 5.0) * 0.28;
+                    vec3 haze = mix(horizon, vec3(0.55, 0.5, 0.44), 0.35);
+                    vec3 col = mix(rayleigh, haze, 0.18 + (1.0 - y) * 0.22);
+                    col += vec3(1.0, 0.78, 0.48) * mie;
+                    col += vec3(1.0, 0.9, 0.7) * sunDisc * 1.35;
                     gl_FragColor = vec4(col, 1.0);
                 }
             `
     });
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyMat));
 
-    // Lighting
-    hemiLight = new THREE.HemisphereLight(0xffe8c8, 0x3a2a1c, 0.58);
+    // Lighting: warm low sun, cool fill, earth bounce
+    hemiLight = new THREE.HemisphereLight(0xd4c4aa, 0x3a3024, 0.58);
     scene.add(hemiLight);
 
-    sunLight = new THREE.DirectionalLight(0xffe6bc, 1.28);
-    const fill = new THREE.DirectionalLight(0x9eb6d4, 0.28);
-    fill.position.set(-12, 10, -8);
-    scene.add(fill);
-    sunLight.position.set(16, 26, 12);
+    sunLight = new THREE.DirectionalLight(0xffd2a4, 1.72);
+    fillLight = new THREE.DirectionalLight(0x9aa6b4, 0.42);
+    fillLight.position.set(-14, 9, -10);
+    scene.add(fillLight);
+    sunLight.position.set(18, 16, 10);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.bias = -0.00045;
+    sunLight.shadow.normalBias = 0.035;
     sunLight.shadow.camera.near = 2;
-    sunLight.shadow.camera.far = 65;
-    d = 15;
+    sunLight.shadow.camera.far = 70;
+    d = 16;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
     scene.add(sunLight);
+
+    // Cheap fake god-rays: one additive mesh, shown only on high quality.
+    const rayMat = new THREE.MeshBasicMaterial({
+        color: 0xffd2a4,
+        transparent: true,
+        opacity: 0.08,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide
+    });
+    const rayGeo = new THREE.ConeGeometry(3.4, 22, 10, 1, true);
+    godRays = new THREE.Group();
+    const ray = new THREE.Mesh(rayGeo, rayMat);
+    ray.position.set(10, 9, 6);
+    ray.lookAt(0, 1.2, 0);
+    ray.rotateX(Math.PI);
+    godRays.add(ray);
+    godRays.visible = false;
+    scene.add(godRays);
 }

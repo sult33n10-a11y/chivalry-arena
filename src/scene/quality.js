@@ -3,8 +3,10 @@ import { $, store } from '../core/storage.js';
 import { openMenu } from '../match/match.js';
 import { torchLights } from './arena.js';
 import { blobMat } from './knight-assets.js';
-import { sunLight } from './lighting.js';
-import { camera, canvas, glMessage, renderer } from './renderer.js';
+import { godRays, sunLight } from './lighting.js';
+import { camera, canvas, glMessage, renderer, scene } from './renderer.js';
+import { MAPS } from '../data/maps.js';
+import { current } from './arena.js';
 import { applyLayout, editing, layout, loadLayout, pick } from '../ui/layout.js';
 
 export let touch, QUALITY, autoQuality, FEATURES, glTimer;
@@ -26,6 +28,10 @@ export function applyQuality() {
         t.light.visible = q.torches > 0 && i % (8 / q.torches) === 0;
     });
     blobMat.opacity = q.shadow ? 0.16 : 0.4;
+    if (godRays) godRays.visible = G.quality >= 2;
+    const map = MAPS[current || 'arena'];
+    if (!q.fog) scene.fog = null;
+    else scene.fog = new THREE.FogExp2(map.fog.color, map.fog.density);
     $('btn-quality').textContent = 'الجودة: ' + q.name;
 }
 export function resize() {

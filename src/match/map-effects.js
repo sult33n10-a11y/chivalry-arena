@@ -59,7 +59,7 @@ export function mapStep(dt) {
             if (Math.random() < dt * 4) sfx.playAmbient('wind');
         }
     }
-    scene.fog.density += (density - scene.fog.density) * Math.min(1, dt * 3);
+    if (scene.fog) scene.fog.density += (density - scene.fog.density) * Math.min(1, dt * 3);
     groundHazards(dt);
     heatAll(dt, special);
     if (special?.type !== 'lava') return;

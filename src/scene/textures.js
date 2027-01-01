@@ -1,4 +1,6 @@
-export let sandTex, stoneTex, woodTex, metalTex;
+import { renderer } from './renderer.js';
+
+export let sandTex, stoneTex, woodTex, metalTex, dirtTex, grassTex, cobbleTex, ashTex, clothTex, leatherTex;
 
 // 13. Procedural Noise (Perlin/Value-style 2D noise helper)
 export function hash2(x, y) {
@@ -22,18 +24,53 @@ export function fbm(x, y) {
     return noise2D(x, y) * 0.5 + noise2D(x * 2.1, y * 2.1) * 0.3 + noise2D(x * 4.3, y * 4.3) * 0.2;
 }
 
-// 14, 15, 16. Procedural Normal, Roughness & Displacement Maps
+const heightAt = (type, u, v) => {
+    if (type === 'sand') return fbm(u * 10, v * 10);
+    if (type === 'dirt') return fbm(u * 7, v * 7) * 0.7 + fbm(u * 22, v * 22) * 0.3;
+    if (type === 'grass') return fbm(u * 9, v * 9) * 0.55 + fbm(u * 28, v * 18) * 0.45;
+    if (type === 'cobble') {
+        const gx = Math.abs(((u * 6) % 1) - 0.5),
+            gy = Math.abs(((v * 6) % 1) - 0.5);
+        return 0.35 + fbm(u * 8, v * 8) * 0.25 + (gx > 0.42 || gy > 0.42 ? -0.22 : 0.12);
+    }
+    if (type === 'ash') return fbm(u * 11, v * 11) * 0.65 + ((Math.floor(u * 5) + Math.floor(v * 5)) % 2) * 0.08;
+    if (type === 'stone') return fbm(u * 8, v * 8) * 0.75 + ((Math.floor(u * 4) + Math.floor(v * 8)) % 2) * 0.15;
+    if (type === 'wood') return fbm(u * 20, v * 3);
+    if (type === 'cloth') return fbm(u * 18, v * 18) * 0.35 + Math.abs(Math.sin(u * 40)) * 0.12;
+    if (type === 'leather') return fbm(u * 12, v * 12) * 0.55 + fbm(u * 30, v * 8) * 0.2;
+    return fbm(u * 14, v * 14) * 0.4 + 0.5;
+};
+
+const albedoAt = (type, h, u, v) => {
+    const n = (h - 0.5) * 0.22;
+    if (type === 'sand') return [0.74 + n, 0.62 + n * 0.85, 0.42 + n * 0.6];
+    if (type === 'dirt') return [0.52 + n, 0.42 + n * 0.8, 0.3 + n * 0.55];
+    if (type === 'grass') return [0.38 + n * 0.6, 0.44 + n, 0.26 + n * 0.4];
+    if (type === 'cobble') return [0.52 + n, 0.5 + n, 0.46 + n];
+    if (type === 'ash') return [0.34 + n, 0.3 + n, 0.28 + n];
+    if (type === 'stone') return [0.58 + n, 0.54 + n, 0.48 + n];
+    if (type === 'wood') return [0.32 + n, 0.22 + n * 0.7, 0.13 + n * 0.4];
+    if (type === 'cloth') return [0.55 + n, 0.52 + n, 0.48 + n];
+    if (type === 'leather') return [0.28 + n, 0.18 + n * 0.7, 0.11 + n * 0.4];
+    const wear = fbm(u * 6, v * 6) * 0.12;
+    return [0.62 + n - wear, 0.64 + n - wear, 0.66 + n - wear];
+};
+
+// 14, 15, 16. Procedural colour, normal, roughness and displacement maps
 export function createProceduralTextures(type) {
     const size = 128;
+    const colorCanvas = document.createElement('canvas');
     const dispCanvas = document.createElement('canvas');
     const normCanvas = document.createElement('canvas');
     const roughCanvas = document.createElement('canvas');
-    dispCanvas.width = normCanvas.width = roughCanvas.width = size;
-    dispCanvas.height = normCanvas.height = roughCanvas.height = size;
+    colorCanvas.width = dispCanvas.width = normCanvas.width = roughCanvas.width = size;
+    colorCanvas.height = dispCanvas.height = normCanvas.height = roughCanvas.height = size;
+    const cCtx = colorCanvas.getContext('2d');
     const dCtx = dispCanvas.getContext('2d');
     const nCtx = normCanvas.getContext('2d');
     const rCtx = roughCanvas.getContext('2d');
 
+    const cImg = cCtx.createImageData(size, size);
     const dImg = dCtx.createImageData(size, size);
     const nImg = nCtx.createImageData(size, size);
     const rImg = rCtx.createImageData(size, size);
@@ -43,18 +80,18 @@ export function createProceduralTextures(type) {
         for (let x = 0; x < size; x++) {
             const u = x / size,
                 v = y / size;
-            let h = 0.5;
-            if (type === 'sand') h = fbm(u * 10, v * 10);
-            else if (type === 'stone') h = fbm(u * 8, v * 8) * 0.75 + ((Math.floor(u * 4) + Math.floor(v * 8)) % 2) * 0.15;
-            else if (type === 'wood') h = fbm(u * 20, v * 3);
-            else if (type === 'metal') h = fbm(u * 14, v * 14) * 0.4 + 0.5;
+            const h = heightAt(type, u, v);
             heights[y * size + x] = h;
             const idx = (y * size + x) * 4;
             const dv = Math.floor(h * 255);
             dImg.data[idx] = dImg.data[idx + 1] = dImg.data[idx + 2] = dv;
             dImg.data[idx + 3] = 255;
-
-            const rv = type === 'metal' ? Math.floor((0.18 + h * 0.25) * 255) : Math.floor((0.65 + h * 0.3) * 255);
+            const [r, g, b] = albedoAt(type, h, u, v);
+            cImg.data[idx] = Math.floor(Math.min(1, Math.max(0, r)) * 255);
+            cImg.data[idx + 1] = Math.floor(Math.min(1, Math.max(0, g)) * 255);
+            cImg.data[idx + 2] = Math.floor(Math.min(1, Math.max(0, b)) * 255);
+            cImg.data[idx + 3] = 255;
+            const rv = type === 'metal' ? Math.floor((0.28 + h * 0.32) * 255) : Math.floor((0.62 + h * 0.32) * 255);
             rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv;
             rImg.data[idx + 3] = 255;
         }
@@ -75,22 +112,37 @@ export function createProceduralTextures(type) {
             nImg.data[idx + 3] = 255;
         }
     }
+    cCtx.putImageData(cImg, 0, 0);
     dCtx.putImageData(dImg, 0, 0);
     nCtx.putImageData(nImg, 0, 0);
     rCtx.putImageData(rImg, 0, 0);
+    const map = new THREE.CanvasTexture(colorCanvas);
     const dispMap = new THREE.CanvasTexture(dispCanvas);
     const normalMap = new THREE.CanvasTexture(normCanvas);
     const roughnessMap = new THREE.CanvasTexture(roughCanvas);
-    [dispMap, normalMap, roughnessMap].forEach(t => {
+    map.encoding = renderer.outputEncoding;
+    [map, dispMap, normalMap, roughnessMap].forEach(t => {
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
     });
-    return { dispMap, normalMap, roughnessMap };
+    return { map, dispMap, normalMap, roughnessMap };
 }
 
+const tiled = (tex, n) => {
+    [tex.map, tex.dispMap, tex.normalMap, tex.roughnessMap].forEach(t => t.repeat.set(n, n));
+    return tex;
+};
+
 export function setup1() {
-    sandTex = createProceduralTextures('sand');
-    [sandTex.dispMap, sandTex.normalMap, sandTex.roughnessMap].forEach(t => t.repeat.set(8, 8));
-    stoneTex = createProceduralTextures('stone');
-    woodTex = createProceduralTextures('wood');
-    metalTex = createProceduralTextures('metal');
+    sandTex = tiled(createProceduralTextures('sand'), 8);
+    dirtTex = tiled(createProceduralTextures('dirt'), 7);
+    grassTex = tiled(createProceduralTextures('grass'), 8);
+    cobbleTex = tiled(createProceduralTextures('cobble'), 9);
+    ashTex = tiled(createProceduralTextures('ash'), 8);
+    stoneTex = tiled(createProceduralTextures('stone'), 3);
+    woodTex = tiled(createProceduralTextures('wood'), 2);
+    metalTex = tiled(createProceduralTextures('metal'), 2);
+    clothTex = tiled(createProceduralTextures('cloth'), 3);
+    leatherTex = tiled(createProceduralTextures('leather'), 2);
 }
+
+export const floorTex = kind => ({ sand: sandTex, dirt: dirtTex, grass: grassTex, cobble: cobbleTex, ash: ashTex })[kind] || dirtTex;

@@ -20,14 +20,15 @@ export function setup1() {
     // 17. Soft Shadows (PCFSoftShadowMap)
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // 12. ACES Tone Mapping
+    // 12. ACES Tone Mapping + sRGB output (r128)
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.88;
+    renderer.toneMappingExposure = 1.18;
+    renderer.outputEncoding = THREE.sRGBEncoding;
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1f1913);
+    scene.background = new THREE.Color(0x2a241c);
     // 21. Volumetric Fog base layer
-    scene.fog = new THREE.FogExp2(0x2a2018, 0.019);
+    scene.fog = new THREE.FogExp2(0x3a3228, 0.02);
 
     camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 160);
 }
