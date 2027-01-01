@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01
+- Removed the comic crowd throws and on-screen splat from the arena and the city. Crowd cheers stay.
+
 ## 2026-12-31
 - Bandaging no longer slows the knight: you heal while walking at normal speed.
 - Online: a dropped player is frozen and the seat is held, then a bot takes it. After 45 seconds of 2v2 search the host can fill with bots. Impossible speed is refused. Match history compares players.
@@ -8,7 +11,7 @@
 - Weapons and shields are open from the start. Skins unlock by rank or gold. Perfect parry windows are narrower. Low health strengthens normal strikes.
 - Weapon traits, an eight-knight tournament, and a reactive crowd on the arena and in tournament bouts.
 - Normal parry lets 10% of the damage through. A heavy war hammer lets 20% through. Below 10 health, one strike deals 20% more.
-- Map effects: desert walking slows with heavier gear, forest logs and mud, volcano heat that stops at 25 health, and comic throws in the arena and the city.
+- Map effects: desert walking slows with heavier gear, forest logs and mud, and volcano heat that stops at 25 health.
 - Combat logic no longer draws, plays sound, or writes the screen itself. Those requests go through hooks.
 - `node tools/stamp.mjs` writes hashed file names into `dist/` so a new version is not mixed with an old cache.
 - Map costumes, rank reward pieces, weapon stances, mastery colour, a farther camera with the large shield, a map loading bar, and brighter lighting.

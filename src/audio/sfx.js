@@ -251,11 +251,6 @@ export function setup1() {
             const out = this.out(pos, 0.55, 0.05);
             this.tone(out, { type: 'square', f0: 140, f1: 70, dur: 0.16, g: 0.28 });
         }
-        playThrow(pos = null) {
-            if (!this.ok) return;
-            const out = this.out(pos, 0.35, 0.05);
-            this.noise(out, { dur: 0.12, f0: 900, f1: 300, q: 1.2, g: 0.4, a: 0.02 });
-        }
         playScrape(pos = null) {
             if (!this.ctx) return;
             const out = this.out(pos, 0.7, 0.1);

@@ -2103,8 +2103,6 @@ video {
     z-index: 11;
     opacity: 0;
 }
-#splat { position: fixed; inset: 0; pointer-events: none; z-index: 12; opacity: 0; background: radial-gradient(circle at 30% 40%, rgba(190,40,30,.45), transparent 28%), radial-gradient(circle at 70% 62%, rgba(210,160,40,.4), transparent 24%); }
-#splat.show { opacity: 1; }
 #surge-mark { position: fixed; z-index: 22; width: 18px; height: 18px; margin: -9px 0 0 -9px; background: #ff2a2a; transform: rotate(45deg); box-shadow: 0 0 10px #ff2a2a; pointer-events: none; }
 #surge-mark.hidden { display: none; }
 #low-hp {
