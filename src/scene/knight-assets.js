@@ -1,7 +1,7 @@
 import { renderer } from './renderer.js';
 import { clothTex, leatherTex, metalTex } from './textures.js';
 
-export let hang, GEO, steel, darkSteel, canvasTex, mailTex, mail, capeMats, capeMat, leather, brass, slit, blobMat, cloth, TEAM, FFA_N;
+export let hang, GEO, steel, darkSteel, canvasTex, mailTex, mail, leather, brass, slit, blobMat, cloth, TEAM, FFA_N;
 
 export function setup1() {
     // ---------- هندسة مشتركة بين كل الفرسان ----------
@@ -15,9 +15,10 @@ export function setup1() {
         hand: new THREE.BoxGeometry(0.088, 0.1, 0.09),
         foot: new THREE.BoxGeometry(0.13, 0.09, 0.32).translate(0, 0.045, 0.07),
         // دروع متعددة الطبقات
-        pauldron: new THREE.SphereGeometry(0.128, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52).scale(1.08, 0.7, 1.16),
-        pauldron2: new THREE.CylinderGeometry(0.136, 0.154, 0.05, 12, 1, true).scale(1.04, 1, 1.12),
-        pauldron3: new THREE.CylinderGeometry(0.146, 0.152, 0.046, 12, 1, true).scale(1, 1, 1.08),
+        pauldron: new THREE.SphereGeometry(0.15, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48).scale(1.18, 0.62, 1.22),
+        pauldron2: new THREE.CylinderGeometry(0.148, 0.168, 0.055, 12, 1, true).scale(1.06, 1, 1.14),
+        pauldron3: new THREE.CylinderGeometry(0.158, 0.17, 0.05, 12, 1, true).scale(1.02, 1, 1.1),
+        pauldron4: new THREE.CylinderGeometry(0.164, 0.172, 0.042, 12, 1, true).scale(1, 1, 1.06),
         rondel: new THREE.TorusGeometry(0.136, 0.012, 6, 18).rotateX(Math.PI / 2).scale(1.08, 1, 1.16),
         elbow: new THREE.SphereGeometry(0.078, 14, 10).scale(1, 1, 0.62),
         knee: new THREE.SphereGeometry(0.096, 14, 10).scale(1, 1, 0.64),
@@ -39,25 +40,33 @@ export function setup1() {
             ].map(p => new THREE.Vector2(p[0], p[1])),
             28
         ).scale(1, 1, 0.76),
-        skirt: new THREE.CylinderGeometry(0.2, 0.32, 0.44, 22, 1, true).scale(1, 1, 0.8),
+        // صفائح الورك من الفولاذ، بلا قماش يلتف على الظهر
+        fauld: new THREE.CylinderGeometry(0.2, 0.255, 0.22, 16, 1, true).scale(1, 1, 0.82),
+        tasset: new THREE.BoxGeometry(0.15, 0.2, 0.045),
         belt: new THREE.TorusGeometry(0.198, 0.026, 8, 28).rotateX(Math.PI / 2).scale(1, 1, 0.8),
-        // خوذة باشنيت مدببة
+        // خوذة مغلقة أقرب للباسنيت: جمجمة أطول وحافة جبين
         helmet: new THREE.LatheGeometry(
             [
-                [0.122, 0],
-                [0.136, 0.03],
-                [0.142, 0.2],
-                [0.134, 0.3],
-                [0.106, 0.338],
-                [0.001, 0.352]
+                [0.108, 0],
+                [0.126, 0.028],
+                [0.138, 0.09],
+                [0.142, 0.18],
+                [0.136, 0.27],
+                [0.118, 0.34],
+                [0.078, 0.4],
+                [0.028, 0.445],
+                [0.001, 0.46]
             ].map(p => new THREE.Vector2(p[0], p[1])),
-            16
-        ).scale(1, 1, 1.06),
-        helmBand: new THREE.CylinderGeometry(0.147, 0.147, 0.028, 16, 1, true).scale(1, 1, 1.06),
-        helmRidge: new THREE.BoxGeometry(0.022, 0.042, 0.28),
-        visor: new THREE.BoxGeometry(0.19, 0.04, 0.028),
-        visorSlit: new THREE.BoxGeometry(0.19, 0.022, 0.018),
-        nose: new THREE.BoxGeometry(0.026, 0.22, 0.02),
+            24
+        ).scale(1, 1.04, 1.16),
+        helmBand: new THREE.CylinderGeometry(0.146, 0.146, 0.028, 20, 1, true).scale(1, 1, 1.1),
+        helmRidge: new THREE.BoxGeometry(0.018, 0.042, 0.34),
+        brow: new THREE.BoxGeometry(0.25, 0.032, 0.055),
+        visor: new THREE.BoxGeometry(0.2, 0.11, 0.03),
+        visorSlit: new THREE.BoxGeometry(0.19, 0.014, 0.02),
+        nose: new THREE.BoxGeometry(0.024, 0.17, 0.024),
+        cheek: new THREE.BoxGeometry(0.04, 0.12, 0.09),
+        greave: new THREE.BoxGeometry(0.09, 0.34, 0.04),
         blade: (() => {
             const s = new THREE.Shape();
             s.moveTo(-0.046, 0);
@@ -79,27 +88,27 @@ export function setup1() {
         bootCuff: new THREE.CylinderGeometry(0.074, 0.084, 0.13, 12).translate(0, 0.055, -0.02),
         fuller: new THREE.BoxGeometry(0.016, 0.92, 0.012).translate(0, 0.6, 0.005),
         quillon: new THREE.SphereGeometry(0.03, 12, 8),
-        gorget: new THREE.CylinderGeometry(0.086, 0.102, 0.074, 14),
+        gorget: new THREE.CylinderGeometry(0.1, 0.128, 0.1, 16),
         feather: new THREE.ConeGeometry(0.016, 0.32, 5).translate(0, 0.16, 0),
         blob: new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2)
     };
     steel = new THREE.MeshStandardMaterial({
-        color: 0x8e949c,
-        metalness: 0.84,
-        roughness: 0.46,
+        color: 0x747a80,
+        metalness: 0.38,
+        roughness: 0.64,
         map: metalTex.map,
         roughnessMap: metalTex.roughnessMap,
         normalMap: metalTex.normalMap,
-        normalScale: new THREE.Vector2(0.38, 0.38),
-        envMapIntensity: 1.15
+        normalScale: new THREE.Vector2(0.62, 0.62),
+        envMapIntensity: 0.12
     });
     darkSteel = new THREE.MeshStandardMaterial({
-        color: 0x4a4e54,
-        metalness: 0.8,
-        roughness: 0.5,
+        color: 0x3e4248,
+        metalness: 0.7,
+        roughness: 0.58,
         map: metalTex.map,
         roughnessMap: metalTex.roughnessMap,
-        envMapIntensity: 1.05
+        envMapIntensity: 0.32
     });
     canvasTex = (w, h, draw) => {
         const c = document.createElement('canvas');
@@ -111,54 +120,22 @@ export function setup1() {
         return t;
     };
     mailTex = canvasTex(64, 64, g => {
-        g.fillStyle = '#2c2e32';
+        g.fillStyle = '#3a3e44';
         g.fillRect(0, 0, 64, 64);
-        g.strokeStyle = '#7a8088';
-        g.lineWidth = 2;
-        for (let y = 0; y <= 64; y += 8)
-            for (let x = 0; x <= 64; x += 10) {
+        g.strokeStyle = '#8a9098';
+        g.lineWidth = 1.2;
+        for (let y = 0; y <= 64; y += 5)
+            for (let x = 0; x <= 64; x += 6) {
                 g.beginPath();
-                g.arc(x + (y % 16 ? 5 : 0), y, 4.2, 0, Math.PI * 2);
+                g.arc(x + (y % 10 ? 3 : 0), y, 2.2, 0, Math.PI * 2);
                 g.stroke();
             }
     });
     mailTex.wrapS = mailTex.wrapT = THREE.RepeatWrapping;
     mailTex.repeat.set(3, 2);
     mail = new THREE.MeshStandardMaterial({ map: mailTex, metalness: 0.58, roughness: 0.58 });
-    capeMats = new Map();
-    capeMat = col => {
-        let m = capeMats.get(col);
-        if (m) return m;
-        const tex = canvasTex(256, 512, (g, w, h) => {
-            g.fillStyle = '#' + col.color.getHexString();
-            g.fillRect(0, 0, w, h);
-            for (let x = 0; x < w; x += 4) {
-                const v = Math.sin((x / w) * Math.PI * 7);
-                g.fillStyle = v > 0 ? `rgba(255,255,255,${v * 0.06})` : `rgba(0,0,0,${-v * 0.22})`;
-                g.fillRect(x, 0, 4, h);
-            }
-            g.strokeStyle = '#a88848';
-            g.lineWidth = 12;
-            g.strokeRect(10, 6, w - 20, h - 18);
-            g.fillStyle = '#b89858';
-            g.beginPath();
-            g.moveTo(64, 120);
-            g.lineTo(192, 120);
-            g.lineTo(192, 200);
-            g.quadraticCurveTo(186, 280, 128, 318);
-            g.quadraticCurveTo(70, 280, 64, 200);
-            g.closePath();
-            g.fill();
-            g.fillStyle = '#' + col.color.getHexString();
-            g.fillRect(116, 136, 24, 156);
-            g.fillRect(80, 176, 96, 24);
-        });
-        m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide });
-        capeMats.set(col, m);
-        return m;
-    };
     leather = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, map: leatherTex.map, roughness: 0.86, metalness: 0.04, normalMap: leatherTex.normalMap });
-    brass = new THREE.MeshStandardMaterial({ color: 0xb08a42, metalness: 0.86, roughness: 0.38, envMapIntensity: 1.25 });
+    brass = new THREE.MeshStandardMaterial({ color: 0xb08a42, metalness: 0.72, roughness: 0.48, envMapIntensity: 0.55 });
     slit = new THREE.MeshBasicMaterial({ color: 0x070605 });
     blobMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
     cloth = (c, sheen) =>

@@ -11,7 +11,7 @@ export const RANKS = [
     R('ملازم', 85, { key: 'streak', value: 3, text: 'انتصارات متتالية' }, 400, { weapons: ['maul'], shields: ['large'] }),
     R('ملازم أول', 115, { key: 'onlineWins', value: 25, text: 'انتصارات أونلاين' }, 450, { weapons: ['greatsword'] }),
     R('نقيب', 150, { key: 'morphHits', value: 30, text: 'إصابات بعد تبديل الضربة' }, 500, { weapons: ['halberd'] }),
-    R('رائد', 200, { key: 'onlineWins', value: 50, text: 'انتصارات أونلاين' }, 600, { piece: 'cape-major' }),
+    R('رائد', 200, { key: 'onlineWins', value: 50, text: 'انتصارات أونلاين' }, 600, { piece: 'crest-major' }),
     R('مقدم', 260, { key: 'perfect', value: 100, text: 'صدّات مثالية' }, 700, { piece: 'helmet-colonel' }),
     R('عقيد', 330, { key: 'ffaWins', value: 5, text: 'انتصارات حر للجميع' }, 800, { piece: 'banner' }),
     R('عميد', 420, { key: 'onlineWins', value: 100, text: 'انتصارات أونلاين' }, 900, { piece: 'shield-brigadier' }),

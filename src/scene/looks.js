@@ -1,6 +1,6 @@
 // Cosmetics (specification 6.7): colours and pieces only. Nothing here changes size, reach or hit size.
 import { CLOTHS, METALS, skinById } from '../data/cosmetics.js';
-import { TEAM, brass, capeMat, cloth, leather, slit, steel } from './knight-assets.js';
+import { TEAM, brass, cloth, leather, slit, steel } from './knight-assets.js';
 
 const cloths = new Map(),
     metals = new Map(),
@@ -89,16 +89,17 @@ export function applyLook(k, look, { ffa = false, clearTeams = false, opponent =
     const primary = (own && clothOf(look.cloth || skin.colors.cloth)) || (k.slot === 0 ? team.main : team.alt),
         secondary = (own && clothOf(look.cloth2 || skin.colors.cloth2)) || (k.slot === 0 ? team.alt : team.main),
         metal = own ? metalOf(look.metal || skin.colors.metal) : steel,
-        // outside free-for-all the cape, plume and shoulder bands always carry the team colour
+        // outside free-for-all the plume and shoulder bands always carry the team colour
         flag = ffa && own ? primary : k.slot === 0 ? team.main : team.alt;
     for (const m of k.metalMeshes) m.material = metal;
-    for (const m of [k.skirt, ...k.tabards]) m.material = primary;
+    for (const m of k.tabards) {
+        const tabMat = primary.clone();
+        tabMat.side = THREE.FrontSide;
+        m.material = tabMat;
+    }
     for (const m of k.emblems) m.material = secondary;
     for (const m of k.bands) m.material = flag;
     k.plume.children[0].material = flag;
-    k.cape.material = capeMat(flag);
-    k.cape.visible = pieces.cape !== 'none';
-    k.cape.scale.y = pieces.cape === 'short' ? 0.65 : 1;
     k.plume.visible = !own || pieces.plume !== 'none';
     k.plume.scale.setScalar(pieces.plume === 'tall' ? 1.35 : pieces.plume === 'short' ? 0.75 : 1);
     for (const m of k.visor) m.visible = !['open', 'turban', 'hood'].includes(pieces.helmet);
@@ -115,15 +116,12 @@ export function applyLook(k, look, { ffa = false, clearTeams = false, opponent =
 // High-rank reward pieces reuse parts the knight already draws, so the draw budget stays put.
 export function applyRankPieces(k, rank = 0) {
     k.rank = rank;
-    if (rank >= 11) {
-        k.cape.visible = true;
-        k.cape.scale.y = Math.max(k.cape.scale.y, 1.15);
-    }
+    if (rank >= 11) for (const a of k.arms) a.pad.scale.setScalar(Math.max(a.pad.scale.x, 1.12));
     if (rank >= 12) {
         k.plume.visible = true;
         k.plume.scale.setScalar(Math.max(k.plume.scale.x, 1.45));
     }
-    if (rank >= 13) k.cape.scale.x = 1.2;
-    else k.cape.scale.x = 1;
+    if (rank >= 13) k.tabards[0].scale.y = 1.08;
+    else if (k.tabards[0]) k.tabards[0].scale.y = 1;
     if (rank >= 14 && k.shield) k.shield.traverse(m => m.isMesh && (m.material = brass));
 }

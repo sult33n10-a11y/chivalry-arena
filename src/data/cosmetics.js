@@ -21,27 +21,27 @@ export const METALS = [
     ['goldm', 'ذهب', 0xb08a42, null] // لرتبة «لواء» فقط
 ].map(([id, name, color, price]) => ({ id, name, color, price }));
 
-export const PIECES = ['helmet', 'plume', 'armor', 'cape', 'gloves', 'shieldFace', 'weaponLook', 'emblem'];
+export const PIECES = ['helmet', 'plume', 'armor', 'gloves', 'shieldFace', 'weaponLook', 'emblem'];
 
 const S = (id, name, cloth, cloth2, metal, pieces, unlock) => ({ id, name, colors: { cloth, cloth2, metal }, pieces, unlock });
 export const SKINS = [
-    S('recruit', 'المجند', 'brown', 'ivory', 'steel', { helmet: 'open', plume: 'none', cape: 'none' }, {}),
-    S('guard', 'الحارس الأزرق', 'blue', 'grey', 'steel', { helmet: 'great', plume: 'short', cape: 'short' }, {}),
-    S('arena', 'فارس الساحة', 'crimson', 'gold', 'steel', { helmet: 'great', plume: 'tall', cape: 'long' }, { price: 300 }),
-    S('desert', 'حارس الصحراء', 'ivory', 'brown', 'bronze', { helmet: 'turban', plume: 'none', cape: 'long' }, { price: 500 }),
-    S('forest', 'صياد الغابة', 'olive', 'brown', 'iron', { helmet: 'hood', plume: 'none', cape: 'leaf' }, { price: 500 }),
-    S('lava', 'ابن الحمم', 'black', 'orange', 'iron', { helmet: 'great', plume: 'none', cape: 'none', armor: 'cracked' }, { price: 600 }),
-    S('city', 'حارس المدينة', 'grey', 'ivory', 'copper', { helmet: 'open', plume: 'short', cape: 'short', armor: 'checks' }, { price: 500 }),
-    S('falcon', 'الصقر', 'ivory', 'gold', 'steel', { helmet: 'wings', plume: 'none', cape: 'long' }, { price: 800 }),
-    S('night', 'فارس الليل', 'black', 'violet', 'iron', { helmet: 'closed', plume: 'short', cape: 'long' }, { price: 800 }),
-    S('iron', 'الدرع الحديدي', 'grey', 'black', 'iron', { helmet: 'closed', plume: 'none', cape: 'none', armor: 'heavy' }, { price: 700 }),
-    S('duelist', 'المبارز', 'teal', 'black', 'steel', { helmet: 'open', plume: 'tall', cape: 'none', gloves: 'long' }, { price: 700 }),
-    S('general', 'اللواء', 'gold', 'crimson', 'goldm', { helmet: 'wings', plume: 'tall', cape: 'long', emblem: 'banner' }, { rank: 15 })
+    S('recruit', 'المجند', 'brown', 'ivory', 'steel', { helmet: 'open', plume: 'none' }, {}),
+    S('guard', 'الحارس الأزرق', 'blue', 'grey', 'steel', { helmet: 'great', plume: 'short' }, {}),
+    S('arena', 'فارس الساحة', 'crimson', 'gold', 'steel', { helmet: 'great', plume: 'tall' }, { price: 300 }),
+    S('desert', 'حارس الصحراء', 'ivory', 'brown', 'bronze', { helmet: 'turban', plume: 'none' }, { price: 500 }),
+    S('forest', 'صياد الغابة', 'olive', 'brown', 'iron', { helmet: 'hood', plume: 'none' }, { price: 500 }),
+    S('lava', 'ابن الحمم', 'black', 'orange', 'iron', { helmet: 'great', plume: 'none', armor: 'cracked' }, { price: 600 }),
+    S('city', 'حارس المدينة', 'grey', 'ivory', 'copper', { helmet: 'open', plume: 'short', armor: 'checks' }, { price: 500 }),
+    S('falcon', 'الصقر', 'ivory', 'gold', 'steel', { helmet: 'wings', plume: 'none' }, { price: 800 }),
+    S('night', 'فارس الليل', 'black', 'violet', 'iron', { helmet: 'closed', plume: 'short' }, { price: 800 }),
+    S('iron', 'الدرع الحديدي', 'grey', 'black', 'iron', { helmet: 'closed', plume: 'none', armor: 'heavy' }, { price: 700 }),
+    S('duelist', 'المبارز', 'teal', 'black', 'steel', { helmet: 'open', plume: 'tall', gloves: 'long' }, { price: 700 }),
+    S('general', 'اللواء', 'gold', 'crimson', 'goldm', { helmet: 'wings', plume: 'tall', emblem: 'banner' }, { rank: 15 })
 ];
 export const skinById = id => SKINS.find(s => s.id === id) || SKINS[1];
 // Rank reward pieces. Cosmetic only, shown once the rank is reached.
 export const RANK_PIECES = [
-    { id: 'cape-major', rank: 11, name: 'عباءة الرائد' },
+    { id: 'crest-major', rank: 11, name: 'شارة الرائد' },
     { id: 'helmet-colonel', rank: 12, name: 'خوذة المقدم' },
     { id: 'banner', rank: 13, name: 'راية العقيد' },
     { id: 'shield-brigadier', rank: 14, name: 'ترس العميد' }

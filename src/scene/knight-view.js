@@ -10,7 +10,7 @@ import { lowHp } from '../data/low-hp.js';
 import { MODELS, buildShield, buildWeapon } from './weapon-models.js';
 import { lookParts } from './looks.js';
 import { compactKnight } from './compact.js';
-import { GEO, TEAM, blobMat, brass, capeMat, darkSteel, leather, mail, slit, steel } from './knight-assets.js';
+import { GEO, TEAM, blobMat, brass, darkSteel, leather, mail, slit, steel } from './knight-assets.js';
 import { scene } from './renderer.js';
 import { hash2 } from './textures.js';
 import { getTerrainHeight } from './arena.js';
@@ -43,48 +43,49 @@ export function setup1() {
         this.root.add(this.fall);
         this.fall.add(this.torso);
         add(this.torso, GEO.chest, steel);
-        this.skirt = add(this.torso, GEO.skirt, col, 0, -0.17, 0);
+        add(this.torso, GEO.fauld, steel, 0, -0.08, 0);
+        for (const s of [-1, 0, 1]) {
+            const plate = add(this.torso, GEO.tasset, steel, s * 0.12, -0.22, 0.16);
+            plate.rotation.x = 0.18;
+        }
         add(this.torso, GEO.belt, leather, 0, 0.015, 0, false);
-        // رداء قتال (تبارد) بشعار الفريق، أمامي وخلفي
+        // رداء أمامي ضيق فقط؛ الظهر صفائح فولاذ بلا قماش
         const tabardGeo = (() => {
             const sh = new THREE.Shape();
-            sh.moveTo(-0.17, 0);
-            sh.lineTo(0.17, 0);
-            sh.lineTo(0.265, -0.72);
-            sh.lineTo(-0.265, -0.72);
+            sh.moveTo(-0.13, 0);
+            sh.lineTo(0.13, 0);
+            sh.lineTo(0.15, -0.52);
+            sh.lineTo(-0.15, -0.52);
             sh.closePath();
-            return new THREE.ShapeGeometry(sh, 8);
+            return new THREE.ShapeGeometry(sh, 6);
         })();
         const tabF = new THREE.Mesh(tabardGeo, col);
         this.tabards = [tabF];
-        tabF.position.set(0, 0.56, 0.235);
+        tabF.position.set(0, 0.5, 0.248);
         this.torso.add(tabF);
-        const tabB = new THREE.Mesh(tabardGeo, col);
-        this.tabards.push(tabB);
-        tabB.position.set(0, 0.56, -0.235);
-        this.torso.add(tabB);
-        const emblem = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.125, 24), col2);
-        emblem.position.set(0, 0.18, 0.25);
+        const emblem = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.13, 24), col2);
+        emblem.position.set(0, 0.2, 0.252);
         this.torso.add(emblem);
-        const emblemCore = new THREE.Mesh(new THREE.CircleGeometry(0.048, 20), col2);
-        emblemCore.position.set(0, 0.18, 0.258);
+        const emblemCore = new THREE.Mesh(new THREE.CircleGeometry(0.052, 20), col2);
+        emblemCore.position.set(0, 0.2, 0.26);
         this.torso.add(emblemCore);
-        this.emblems = [emblem, emblemCore];
         add(this.torso, GEO.gorget, brass, 0, 0.56, 0, false);
         const sides = this.team === 'blue' ? 4 : this.team === 'red' ? 24 : 2 + +this.team.slice(1); // square, circle, or one shape each
-        const mark = new THREE.Mesh(new THREE.CircleGeometry(0.11, sides, Math.PI / 4), brass);
+        const mark = new THREE.Mesh(new THREE.CircleGeometry(0.15, sides, Math.PI / 4), col2);
         mark.position.set(0, 0.3, -0.33);
         mark.rotation.y = Math.PI;
         this.torso.add(mark);
+        this.emblems = [emblem, emblemCore, mark];
         this.head = new THREE.Group();
         this.head.position.set(0, 0.59, 0.01);
         this.torso.add(this.head);
         add(this.head, GEO.helmet, steel);
-        this.visor = [add(this.head, GEO.visor, brass, 0, 0.228, 0.148, false)];
-        add(this.head, GEO.helmBand, brass, 0, 0.035, 0, false);
-        add(this.head, GEO.helmRidge, brass, 0, 0.342, 0, false);
-        this.visorSlitMesh = add(this.head, GEO.visorSlit, slit, 0, 0.2, 0.158, false);
-        this.visor.push(add(this.head, GEO.nose, brass, 0, 0.11, 0.162, false));
+        this.visor = [add(this.head, GEO.visor, steel, 0, 0.18, 0.132, false)];
+        add(this.head, GEO.helmBand, steel, 0, 0.04, 0, false);
+        add(this.head, GEO.helmRidge, steel, 0, 0.39, 0, false);
+        add(this.head, GEO.brow, steel, 0, 0.24, 0.128, false);
+        this.visorSlitMesh = add(this.head, GEO.visorSlit, slit, 0, 0.185, 0.154, false);
+        this.visor.push(add(this.head, GEO.nose, steel, 0, 0.1, 0.15, false));
         this.helmetExtra = null;
         // 5. ريش الخوذة
         this.plume = new THREE.Group();
@@ -96,18 +97,11 @@ export function setup1() {
             const k = i / 25;
             o.position.set((hash2(i, 3) - 0.5) * 0.05, 0, 0.09 - k * 0.2);
             o.rotation.set(0.15 - k * 1.9, 0, (hash2(i, 9) - 0.5) * 0.4);
-            o.scale.setScalar(0.75 + hash2(i, 4) * 0.45);
+            o.scale.setScalar(0.55 + hash2(i, 4) * 0.28);
             o.updateMatrix();
             strands.setMatrixAt(i, o.matrix);
         }
         this.plume.add(strands);
-        // العباءة المطوية
-        this.cape = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.02, 8, 10).translate(0, -0.51, 0), capeMat(col));
-        this.cape.position.set(0, 0.53, -0.255);
-        this.cape.castShadow = true;
-        this.cape.frustumCulled = false;
-        this.torso.add(this.cape);
-        this.capeRest = this.cape.geometry.attributes.position.array.slice();
         this.arms = [-1, 1].map(s => ({
             s,
             sh: new THREE.Vector3(s * 0.265, 0.47, 0),
@@ -127,6 +121,9 @@ export function setup1() {
             const p3 = new THREE.Mesh(GEO.pauldron3, steel);
             p3.position.set(0, -0.07, 0);
             a.pad.add(p3);
+            const p4 = new THREE.Mesh(GEO.pauldron4, steel);
+            p4.position.set(0, -0.115, 0);
+            a.pad.add(p4);
             // shoulder band in the team colour
             const band = new THREE.Mesh(GEO.rondel, col);
             band.position.y = -0.045;
@@ -156,10 +153,16 @@ export function setup1() {
             const k = new THREE.Mesh(GEO.knee, steel);
             k.position.set(0, 0.02, 0.07);
             l.lo.add(k);
+            const greave = new THREE.Mesh(GEO.shin, steel);
+            greave.scale.set(1.08, 0.92, 1.08);
+            l.lo.add(greave);
+            const plate = new THREE.Mesh(GEO.greave, steel);
+            plate.position.set(0, -0.2, 0.055);
+            l.lo.add(plate);
         });
         this.sword = new THREE.Group();
         this.torso.add(this.sword);
-        this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.9, roughness: 0.32, envMapIntensity: 1.35, emissive: 0x000000 });
+        this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xa8adb4, metalness: 0.7, roughness: 0.42, envMapIntensity: 0.45, emissive: 0x000000 });
         this.shield = null;
         this.mountWeapon();
         this.blob = new THREE.Mesh(GEO.blob, blobMat);
@@ -215,7 +218,6 @@ export function setup1() {
         scene.remove(this.trail);
         this.trail.geometry.dispose();
         this.trail.material.dispose();
-        this.cape.geometry.dispose();
         this.bladeMat.dispose();
     };
     K.prototype.animate = function animate(dt) {
@@ -265,6 +267,7 @@ export function setup1() {
         this.torso.position.set(0, hipY, 0);
         this.lean = lerp(this.lean || 0, this.st === 'windup' && this.charged ? -0.2 : 0, 1 - Math.exp(-12 * dt)); // ميل للخلف أثناء شحن الضربة الثقيلة
         this.torso.rotation.set(P.ln + this.lean + clamp(lz * 0.022, -0.1, 0.12), P.tw, clamp(-lx * 0.02, -0.1, 0.1));
+        if (this.tabards?.[0] && G.quality > 0) this.tabards[0].rotation.x = Math.sin(G.clock * 3.1 + this.slot) * 0.07;
         this.head.rotation.set(-P.ln * 0.7, -P.tw * 0.85, 0);
         this.plume.rotation.set(Math.sin(G.clock * 5.2 + this.slot) * 0.06 - clamp(lz * 0.05, -0.25, 0.3), 0, Math.sin(G.clock * 3.7 + this.slot * 2) * 0.09);
 
@@ -309,20 +312,6 @@ export function setup1() {
             l.boot.position.y -= 0.09;
             l.boot.rotation.set(pitch, l.s * 0.18, 0);
         }
-        // العباءة
-        const cp = this.cape.geometry.attributes.position,
-            r = this.capeRest;
-        const blow = 0.1 + clamp(lz * 0.09, -0.05, 0.42);
-        for (let i = 0; i < cp.count; i++) {
-            const y = r[i * 3 + 1],
-                q = -y / 1.0;
-            const fold = Math.sin(r[i * 3] * 7.0) * 0.055 + Math.sin(r[i * 3] * 14.0 + 1.3) * 0.028;
-            cp.array[i * 3] = r[i * 3] * (0.82 + q * 0.45) - lx * 0.03 * q;
-            cp.array[i * 3 + 1] = y + blow * q * q * 0.3;
-            cp.array[i * 3 + 2] = fold - (blow * q + Math.sin(G.clock * 4 + q * 4 + r[i * 3] * 5) * 0.035 * q) - 0.05;
-        }
-        cp.needsUpdate = true;
-        this.cape.geometry.computeVertexNormals();
         if (this.dead) {
             this.dead = Math.min(1, this.dead + dt * 1.7);
             const q = this.dead * this.dead;
