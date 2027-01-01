@@ -6,6 +6,7 @@ import { WEAPONS, blockCost } from '../data/weapons.js';
 import { trainingEvent } from '../match/training.js';
 import { shake } from '../match/state.js';
 import { emit } from './hooks.js';
+import { Quaternion, Vector3 } from '../core/vec.js';
 
 export let tmpQ, tmpV, tmpV2, ikHand, ikHip, ikTmp2, KNEE;
 
@@ -173,11 +174,11 @@ export function outcome(v, from, kind, dmg, heavy, type) {
 }
 
 export function setup1() {
-    tmpQ = new THREE.Quaternion();
-    tmpV = new THREE.Vector3();
-    tmpV2 = new THREE.Vector3();
-    ikHand = new THREE.Vector3();
-    ikHip = new THREE.Vector3();
-    ikTmp2 = new THREE.Vector3();
-    KNEE = new THREE.Vector3(0, 0, 1);
+    tmpQ = new Quaternion();
+    tmpV = new Vector3();
+    tmpV2 = new Vector3();
+    ikHand = new Vector3();
+    ikHip = new Vector3();
+    ikTmp2 = new Vector3();
+    KNEE = new Vector3(0, 0, 1);
 }

@@ -96,7 +96,7 @@ function mergeCloth(k) {
 
 export function compactKnight(k, torso = true) {
     // cloth and team marks are recolored, so they stay separate; metal can merge and is recolored afterwards
-    const keep = new Set([k.visorSlitMesh, k.blob, k.lining, k.backCloth, ...(k.skirts || []), ...k.tabards, ...k.emblems, ...k.bands, k.plume.children[0]]);
+    const keep = new Set([k.visorSlitMesh, k.blob, k.lining, ...(k.skirts || []), ...k.tabards, ...k.emblems, ...k.bands, k.plume.children[0]]);
     for (const a of k.arms) {
         keep.add(a.up);
         keep.add(a.lo);
@@ -119,9 +119,16 @@ export function compactKnight(k, torso = true) {
             if (mesh.isMesh && !mesh.isInstancedMesh) foldChildren(mesh);
         });
         for (const a of k.arms) a.joint.visible = false;
-        for (const l of k.legs) l.joint.visible = false;
+        for (const l of k.legs) {
+            l.joint.visible = false;
+            for (const child of l.boot.children) child.visible = false;
+        }
         k.visorSlitMesh.visible = false;
-        for (const a of k.arms) for (const m of a.pad.children) if (m.material === brass) m.visible = false;
+        k.blob.visible = false;
+        for (const a of k.arms) for (const m of a.pad.children) m.visible = false;
+        if (k.emblems?.[1]) k.emblems[1].visible = false;
+        if (k.visor?.[1]) k.visor[1].visible = false;
+        for (const s of k.skirts || []) s.visible = false;
         mergeCloth(k);
     }
     compact(k.sword, new Set());

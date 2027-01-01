@@ -1,3 +1,4 @@
+import './scene/three.js';
 import { pollGamepad } from './ui/gamepad.js';
 // Startup order and the game loop.
 import { G } from './core/shared.js';

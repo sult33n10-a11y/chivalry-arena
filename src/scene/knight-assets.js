@@ -7,18 +7,18 @@ export function setup1() {
     // ---------- هندسة مشتركة بين كل الفرسان ----------
     hang = (geo, len) => geo.translate(0, -len / 2, 0);
     GEO = {
-        upperArm: hang(new THREE.CylinderGeometry(0.072, 0.06, 0.36, 10), 0.36),
-        foreArm: hang(new THREE.CylinderGeometry(0.078, 0.05, 0.36, 10), 0.36),
-        thigh: hang(new THREE.CylinderGeometry(0.1, 0.074, 0.46, 10), 0.46),
-        shin: hang(new THREE.CylinderGeometry(0.086, 0.05, 0.46, 10), 0.46),
+        upperArm: hang(new THREE.CylinderGeometry(0.068, 0.058, 0.36, 14), 0.36),
+        foreArm: hang(new THREE.CylinderGeometry(0.07, 0.052, 0.36, 14), 0.36),
+        thigh: hang(new THREE.CylinderGeometry(0.092, 0.07, 0.46, 14), 0.46),
+        shin: hang(new THREE.CylinderGeometry(0.078, 0.052, 0.46, 14), 0.46),
         joint: new THREE.OctahedronGeometry(0.07, 1),
-        hand: new THREE.BoxGeometry(0.088, 0.1, 0.09),
-        foot: new THREE.BoxGeometry(0.13, 0.09, 0.32).translate(0, 0.045, 0.07),
+        hand: new THREE.BoxGeometry(0.07, 0.09, 0.08),
+        foot: new THREE.SphereGeometry(0.09, 12, 8).scale(0.85, 0.55, 1.7).translate(0, 0.04, 0.08),
         // دروع متعددة الطبقات
-        pauldron: new THREE.SphereGeometry(0.15, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48).scale(1.18, 0.62, 1.22),
-        pauldron2: new THREE.CylinderGeometry(0.148, 0.168, 0.055, 12, 1, true).scale(1.06, 1, 1.14),
-        pauldron3: new THREE.CylinderGeometry(0.158, 0.17, 0.05, 12, 1, true).scale(1.02, 1, 1.1),
-        pauldron4: new THREE.CylinderGeometry(0.164, 0.172, 0.042, 12, 1, true).scale(1, 1, 1.06),
+        pauldron: new THREE.SphereGeometry(0.17, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52).scale(1.22, 0.7, 1.28),
+        pauldron2: new THREE.CylinderGeometry(0.16, 0.185, 0.06, 16, 1, true).scale(1.08, 1, 1.16),
+        pauldron3: new THREE.CylinderGeometry(0.17, 0.188, 0.052, 16, 1, true).scale(1.04, 1, 1.12),
+        pauldron4: new THREE.CylinderGeometry(0.176, 0.19, 0.044, 16, 1, true).scale(1, 1, 1.08),
         rondel: new THREE.TorusGeometry(0.136, 0.012, 6, 18).rotateX(Math.PI / 2).scale(1.08, 1, 1.16),
         elbow: new THREE.SphereGeometry(0.078, 14, 10).scale(1, 1, 0.62),
         knee: new THREE.SphereGeometry(0.096, 14, 10).scale(1, 1, 0.64),
@@ -26,20 +26,20 @@ export function setup1() {
         chest: new THREE.LatheGeometry(
             [
                 [0.001, 0],
-                [0.168, 0],
-                [0.198, 0.04],
-                [0.228, 0.14],
-                [0.242, 0.26],
-                [0.248, 0.36],
-                [0.232, 0.44],
-                [0.182, 0.5],
-                [0.162, 0.55],
-                [0.176, 0.6],
-                [0.118, 0.64],
+                [0.15, 0],
+                [0.19, 0.05],
+                [0.22, 0.16],
+                [0.236, 0.28],
+                [0.24, 0.38],
+                [0.22, 0.46],
+                [0.17, 0.52],
+                [0.15, 0.56],
+                [0.16, 0.6],
+                [0.1, 0.64],
                 [0.001, 0.65]
             ].map(p => new THREE.Vector2(p[0], p[1])),
-            28
-        ).scale(1, 1, 0.76),
+            32
+        ).scale(1.02, 1, 0.78),
         // صفائح الورك من الفولاذ، بلا قماش يلتف على الظهر
         fauld: new THREE.CylinderGeometry(0.2, 0.255, 0.22, 16, 1, true).scale(1, 1, 0.82),
         tasset: new THREE.BoxGeometry(0.15, 0.2, 0.045),
@@ -47,26 +47,26 @@ export function setup1() {
         // خوذة مغلقة أقرب للباسنيت: جمجمة أطول وحافة جبين
         helmet: new THREE.LatheGeometry(
             [
-                [0.108, 0],
-                [0.126, 0.028],
-                [0.138, 0.09],
-                [0.142, 0.18],
-                [0.136, 0.27],
-                [0.118, 0.34],
-                [0.078, 0.4],
-                [0.028, 0.445],
-                [0.001, 0.46]
+                [0.1, 0],
+                [0.122, 0.03],
+                [0.136, 0.1],
+                [0.14, 0.2],
+                [0.132, 0.3],
+                [0.11, 0.37],
+                [0.07, 0.43],
+                [0.024, 0.47],
+                [0.001, 0.49]
             ].map(p => new THREE.Vector2(p[0], p[1])),
-            24
-        ).scale(1, 1.04, 1.16),
+            28
+        ).scale(1.02, 1.08, 1.2),
         helmBand: new THREE.CylinderGeometry(0.146, 0.146, 0.028, 20, 1, true).scale(1, 1, 1.1),
         helmRidge: new THREE.BoxGeometry(0.018, 0.042, 0.34),
         brow: new THREE.BoxGeometry(0.25, 0.032, 0.055),
-        visor: new THREE.BoxGeometry(0.2, 0.11, 0.03),
-        visorSlit: new THREE.BoxGeometry(0.19, 0.014, 0.02),
-        nose: new THREE.BoxGeometry(0.024, 0.17, 0.024),
-        cheek: new THREE.BoxGeometry(0.04, 0.12, 0.09),
-        greave: new THREE.BoxGeometry(0.09, 0.34, 0.04),
+        visor: new THREE.SphereGeometry(0.12, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1.05, 0.7, 0.55),
+        visorSlit: new THREE.BoxGeometry(0.16, 0.016, 0.02),
+        nose: new THREE.BoxGeometry(0.028, 0.16, 0.03),
+        cheek: new THREE.BoxGeometry(0.05, 0.13, 0.1),
+        greave: new THREE.CylinderGeometry(0.07, 0.062, 0.34, 12).scale(1, 1, 0.72),
         blade: (() => {
             const s = new THREE.Shape();
             s.moveTo(-0.046, 0);
@@ -84,8 +84,8 @@ export function setup1() {
         guard: new THREE.BoxGeometry(0.32, 0.034, 0.042).translate(0, 0.075, 0),
         grip: new THREE.CylinderGeometry(0.02, 0.022, 0.28, 8).translate(0, -0.07, 0),
         pommel: new THREE.SphereGeometry(0.04, 12, 8).translate(0, -0.23, 0),
-        gauntlet: new THREE.BoxGeometry(0.098, 0.064, 0.14).translate(0, 0, 0.028),
-        bootCuff: new THREE.CylinderGeometry(0.074, 0.084, 0.13, 12).translate(0, 0.055, -0.02),
+        gauntlet: new THREE.CylinderGeometry(0.055, 0.048, 0.16, 10).rotateX(Math.PI / 2).translate(0, 0, 0.03),
+        bootCuff: new THREE.CylinderGeometry(0.07, 0.08, 0.12, 12).translate(0, 0.05, -0.01),
         fuller: new THREE.BoxGeometry(0.016, 0.92, 0.012).translate(0, 0.6, 0.005),
         quillon: new THREE.SphereGeometry(0.03, 12, 8),
         gorget: new THREE.CylinderGeometry(0.1, 0.128, 0.1, 16),

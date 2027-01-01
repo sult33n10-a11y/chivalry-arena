@@ -25,7 +25,8 @@ test('easy and normal wins stop counting, and a loss never lowers the rank', () 
     assert.equal(p.rank, 6);
 });
 test('daily limits, forfeits, repeats and forged results', () => {
-    const p = emptyProfile(), date = Date.UTC(2027, 0, 1);
+    const p = emptyProfile(),
+        date = Date.UTC(2027, 0, 1);
     for (let i = 0; i < 8; i++) applyMatch(p, win({ online: true, opponents: ['B'], date }));
     assert.equal(p.wins, 5, 'five per day against the same player');
     for (let i = 0; i < 40; i++) applyMatch(p, win({ date }));

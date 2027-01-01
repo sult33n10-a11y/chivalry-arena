@@ -113,12 +113,8 @@ export function setup1() {
         lining.userData.keep = true;
         this.lining = lining;
         this.torso.add(lining);
-        const backCloth = new THREE.Mesh(wrap(chestShape(), -1), col);
-        backCloth.position.set(0, 0.46, -0.2);
-        backCloth.userData.keep = true;
-        this.backCloth = backCloth;
-        this.torso.add(backCloth);
-        this.skirts = [-1, 1].map(side => {
+        this.backCloth = null;
+        this.skirts = [1].map(side => {
             const skirt = new THREE.Mesh(wrap(skirtShape(), side), col);
             skirt.position.set(0, -0.02, side * 0.16);
             skirt.userData.keep = true;
@@ -132,12 +128,7 @@ export function setup1() {
         emblemCore.position.set(0, 0.2, 0.26);
         this.torso.add(emblemCore);
         add(this.torso, GEO.gorget, brass, 0, 0.56, 0, false);
-        const sides = this.team === 'blue' ? 4 : this.team === 'red' ? 24 : 2 + +this.team.slice(1); // square, circle, or one shape each
-        const mark = new THREE.Mesh(new THREE.CircleGeometry(0.15, sides, Math.PI / 4), col2);
-        mark.position.set(0, 0.3, -0.33);
-        mark.rotation.y = Math.PI;
-        this.torso.add(mark);
-        this.emblems = [emblem, emblemCore, mark];
+        this.emblems = [emblem, emblemCore];
         this.head = new THREE.Group();
         this.head.position.set(0, 0.59, 0.01);
         this.torso.add(this.head);
@@ -384,7 +375,6 @@ export function setup1() {
             const sway = Math.sin(G.clock * 3.1 + this.slot) * 0.07;
             this.tabards[0].rotation.x = sway;
             if (this.lining) this.lining.rotation.x = sway * 0.35;
-            if (this.backCloth) this.backCloth.rotation.x = -sway * 0.2;
             if (this.skirts) for (const s of this.skirts) s.rotation.x = sway * 0.15;
         }
         this.head.rotation.set(-P.ln * 0.7, -P.tw * 0.85, 0);

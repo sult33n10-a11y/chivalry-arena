@@ -5,7 +5,8 @@
 - Forest mud no longer stops a knight. Forest logs still knock a light knight down during a dash.
 - Hit blood is a deep red, including the drops and the mark on the ground.
 - The crouch (`انحناء`) action is removed: button, key X, gamepad mapping, bot use, and the network state.
-- The offline cache is `fursan-v7`, so a saved copy is not mixed with this update. A stamped build still fills the file list.
+- Rendering uses Babylon.js 9.40.0. Knights have a shaped helmet, pauldrons, breastplate, gauntlets, greaves, and sabatons, with a front tabard and no back cape. They stand more upright in guard.
+- The offline cache is `fursan-v8`, so a saved copy is not mixed with this update. A stamped build still fills the file list.
 - The extra rim light is gone: in this Three.js build it lit every mesh, so the left of the ground went white on every map. The forest floor, banks, and river take light again, with grass shadows, a soft wave, and a reflection. The end camera faces the winner; the loser lies flat behind them and the blood sits under the body. Fight buttons, the target ring, and the name tag hide for that scene. Volcano peaks are dark rock. A crouch drops the hips and the head. Team cloth keeps its colour and takes shading. Bracket names are larger and the last line meets the cup.
 - An old button layout puts crouch in the free spot nearest dodge, checked against every button. The end scene follows the match result, including a team win and a draw. Blood clears when a match, rematch, or tournament bout starts. Losing a bout shows the bracket, then the defeat screen. The team-cloth material is freed when a knight changes look or leaves.
 - The tournament draws a classic bracket with every name. A winner slides along the line and a loser is struck out. Winning it opens a page with the champion, «بطولة الساحة», and the cup, and saves «بطل بطولة الساحة» on that match in السجل.

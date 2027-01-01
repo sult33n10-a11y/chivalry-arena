@@ -7,7 +7,14 @@ setup1();
 const knight = o => ({ st: 'windup', morphed: false, armor: false, counter: 0, t: 0.1, dur: 0.46, attack: 'right', stam: 50, ...o });
 
 test('all six switches are allowed early in the windup', () => {
-    for (const [from, to] of [['right', 'overhead'], ['right', 'thrust'], ['overhead', 'left'], ['overhead', 'thrust'], ['thrust', 'right'], ['thrust', 'overhead']])
+    for (const [from, to] of [
+        ['right', 'overhead'],
+        ['right', 'thrust'],
+        ['overhead', 'left'],
+        ['overhead', 'thrust'],
+        ['thrust', 'right'],
+        ['thrust', 'overhead']
+    ])
         assert.ok(canMorph(knight({ attack: from }), to), `${from} to ${to}`);
 });
 
@@ -15,7 +22,8 @@ test('limits of switching', () => {
     assert.ok(!canMorph(knight(), 'left'), 'right and left are the same family');
     assert.ok(canMorph(knight({ t: MORPH.window * 0.46 }), 'thrust'));
     assert.ok(!canMorph(knight({ t: 0.29 }), 'thrust'), 'after 60%');
-    for (const o of [{ morphed: true }, { armor: true }, { counter: 0.2 }, { stam: 7 }, { st: 'active' }]) assert.ok(!canMorph(knight(o), 'thrust'), JSON.stringify(o));
+    for (const o of [{ morphed: true }, { armor: true }, { counter: 0.2 }, { stam: 7 }, { st: 'active' }])
+        assert.ok(!canMorph(knight(o), 'thrust'), JSON.stringify(o));
 });
 
 test('at least 0.30 s is left after a switch and the new windup is never shorter', () => {

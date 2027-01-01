@@ -101,7 +101,7 @@ export function applyLook(k, look, { ffa = false, clearTeams = false, opponent =
     teamMat.side = THREE.DoubleSide;
     if (k.teamMat) k.teamMat.dispose();
     k.teamMat = teamMat;
-    for (const m of [k.lining, k.backCloth, ...(k.skirts || [])]) if (m) m.material = teamMat;
+    for (const m of [k.lining, ...(k.skirts || [])]) if (m) m.material = teamMat;
     for (const m of k.emblems) m.material = secondary;
     for (const m of k.bands) m.material = flag;
     k.plume.children[0].material = flag;

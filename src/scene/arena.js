@@ -1,3 +1,4 @@
+import './three.js';
 import { MAPS, mapId } from '../data/maps.js';
 import { G } from '../core/shared.js';
 import { applyMapLight } from './lighting.js';

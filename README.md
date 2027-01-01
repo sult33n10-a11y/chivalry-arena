@@ -25,7 +25,7 @@
 تُرسل الإصابات مع موضع الخصم كما رآه المهاجم (إعادة لفترة محدودة حتى 200ms) فتُحسم على جهاز صاحب الضحية دون ضرر مزدوج. يُقاس البينغ لكل لاعب ويظهر بجانب اسمه، ويُؤخَّر الأسرع قليلاً (بسقف 100ms) لتقارب أزمنة الاستجابة.
 
 ## الاستضافة
-ملفات ثابتة بالكامل (`index.html` و`src/` و`sounds/` و`sw.js` و`three.min.js` والأيقونات) بدون خطوة بناء، تُنشر على GitHub Pages مباشرة. السيرفر الاختياري للحسابات والأصدقاء: انظر [server/README.md](server/README.md). المزيد: [ARCHITECTURE](docs/ARCHITECTURE.md)، [PROTOCOL](docs/PROTOCOL.md)، [BALANCE](docs/BALANCE.md)، [CONTRIBUTING](CONTRIBUTING.md).
+ملفات ثابتة بالكامل (`index.html` و`src/` و`sounds/` و`sw.js` و`babylon.js` والأيقونات) بدون خطوة بناء، تُنشر على GitHub Pages مباشرة. السيرفر الاختياري للحسابات والأصدقاء: انظر [server/README.md](server/README.md). المزيد: [ARCHITECTURE](docs/ARCHITECTURE.md)، [PROTOCOL](docs/PROTOCOL.md)، [BALANCE](docs/BALANCE.md)، [CONTRIBUTING](CONTRIBUTING.md).
 
 ## الصوت المباشر 🎤
 في المباريات الأونلاين يوجد صوت مباشر (WebRTC عبر نفس وسيط MQTT) بين كل اللاعبين. الميكروفون مغلق عند كل فتح للعبة؛ زره أعلى اليسار تحت بطاقة اللاعب، وكتم كل لاعب ومستوى صوته من قائمة المباراة. في 2 ضد 2 الصوت للفريق فقط.
