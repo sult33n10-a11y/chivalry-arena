@@ -159,7 +159,7 @@ export function setup1() {
         });
         this.sword = new THREE.Group();
         this.torso.add(this.sword);
-        this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, metalness: 1.0, roughness: 0.15, envMapIntensity: 2.4, emissive: 0x000000 });
+        this.bladeMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.9, roughness: 0.32, envMapIntensity: 1.35, emissive: 0x000000 });
         this.shield = null;
         this.mountWeapon();
         this.blob = new THREE.Mesh(GEO.blob, blobMat);
@@ -186,6 +186,7 @@ export function setup1() {
             })
         );
         this.trail.frustumCulled = false;
+        this.trail.visible = false;
         this.trailPts = [];
         scene.add(this.root);
         scene.add(this.trail);
@@ -206,7 +207,7 @@ export function setup1() {
         });
         compactKnight(this, false);
         const level = this.mastery || 1;
-        if (level >= 4) this.bladeMat.color.setHex(level >= 5 ? 0xf0d48a : 0xd5dde6);
+        if (level >= 4) this.bladeMat.color.setHex(level >= 5 ? 0xc4b07a : 0xb0b6bc);
         if (level >= 5) this.bladeMat.emissive.setRGB(0.12, 0.1, 0.02);
     };
     K.prototype.dispose = function dispose() {

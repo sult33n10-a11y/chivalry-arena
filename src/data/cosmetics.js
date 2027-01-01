@@ -1,24 +1,24 @@
 // Specification 6.7. Visual only: nothing here changes health, damage, range or hit size.
 export const CLOTHS = [
-    ['blue', 'أزرق ملكي', 0x12348c],
-    ['crimson', 'قرمزي', 0x9c1010],
-    ['olive', 'زيتوني', 0x4b5a1e],
-    ['gold', 'ذهبي', 0xb8862b],
-    ['violet', 'بنفسجي', 0x4a2470],
-    ['orange', 'برتقالي', 0xb4521a],
-    ['teal', 'فيروزي', 0x14706e],
-    ['ivory', 'عاجي', 0xd8cbb0],
-    ['brown', 'بني', 0x4a2f1c],
-    ['grey', 'رمادي', 0x5b6068],
-    ['black', 'أسود', 0x17181b],
-    ['rose', 'وردي داكن', 0x8e2f52]
+    ['blue', 'أزرق ملكي', 0x2a4060],
+    ['crimson', 'قرمزي', 0x6a3030],
+    ['olive', 'زيتوني', 0x4a5430],
+    ['gold', 'ذهبي', 0x8a6a32],
+    ['violet', 'بنفسجي', 0x4a3458],
+    ['orange', 'برتقالي', 0x7a4a28],
+    ['teal', 'فيروزي', 0x2c5058],
+    ['ivory', 'عاجي', 0xc8bca4],
+    ['brown', 'بني', 0x4a3424],
+    ['grey', 'رمادي', 0x5a5c60],
+    ['black', 'أسود', 0x1c1c1e],
+    ['rose', 'وردي داكن', 0x6a3a48]
 ].map(([id, name, color], i) => ({ id, name, color, price: i < 6 ? 0 : 100 }));
 export const METALS = [
-    ['steel', 'فولاذ', 0xb9c0c8, 0],
-    ['iron', 'حديد داكن', 0x4d5258, 0],
-    ['copper', 'نحاس', 0xb0643c, 200],
-    ['bronze', 'برونز', 0x8c6a32, 200],
-    ['goldm', 'ذهب', 0xd4af37, null] // لرتبة «لواء» فقط
+    ['steel', 'فولاذ', 0x8e949c, 0],
+    ['iron', 'حديد داكن', 0x4a4e54, 0],
+    ['copper', 'نحاس', 0x8a5438, 200],
+    ['bronze', 'برونز', 0x7a6234, 200],
+    ['goldm', 'ذهب', 0xb08a42, null] // لرتبة «لواء» فقط
 ].map(([id, name, color, price]) => ({ id, name, color, price }));
 
 export const PIECES = ['helmet', 'plume', 'armor', 'cape', 'gloves', 'shieldFace', 'weaponLook', 'emblem'];
