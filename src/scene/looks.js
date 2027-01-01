@@ -30,8 +30,16 @@ export function applyLook(k, look, { clearTeams = false, opponent = false } = {}
     const metalId = look?.metal || skin?.colors.metal || 'steel';
     const metal = METALS.find(m => m.id === metalId) || METALS[0];
     for (const mesh of k.metalMeshes || []) {
-        const cloth = /primitive0|skin/i.test(mesh.name);
-        tint(mesh, cloth ? team.spark : metal.color, cloth ? 0.08 : 0.86, cloth ? 0.78 : 0.36);
+        if (mesh.material?.albedoTexture) {
+            mesh.material.metallic = 0.42;
+            mesh.material.roughness = 0.46;
+            mesh.material.environmentIntensity = 1.1;
+            continue;
+        }
+        const cloth = /primitive2|skin|mail|fauld|coif/i.test(mesh.name);
+        tint(mesh, cloth ? 0x3a4048 : metal.color, cloth ? 0.22 : 0.9, cloth ? 0.58 : 0.3);
+        if (mesh.material) mesh.material.environmentIntensity = cloth ? 0.85 : 1.35;
+        void team;
     }
     for (const tab of k.tabards || []) tint(tab, team.spark, 0, 0.88);
     if (k.helmetExtra) k.helmetExtra.dispose();
