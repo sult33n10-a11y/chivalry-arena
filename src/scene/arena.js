@@ -1,8 +1,8 @@
 import { MAPS, mapId } from '../data/maps.js';
 import { G } from '../core/shared.js';
-import { applyMapLight } from './lighting.js';
+import { applyMapEnvironment, applyMapLight } from './lighting.js';
 import { scene } from './renderer.js';
-import { fbm, floorTex, stoneTex } from './textures.js';
+import { barkTex, fbm, floorTex, stoneTex, woodTex } from './textures.js';
 import { clearLife, rememberLife } from './life.js';
 import { emit } from '../combat/hooks.js';
 import { glow, shadowGen } from './lighting.js';
@@ -23,7 +23,8 @@ export let ARENA_RADIUS,
     voxelBlocks,
     obstaclePillars,
     rayTraceUniforms,
-    rayPoolMat;
+    rayPoolMat,
+    fireSystems;
 
 export function getTerrainHeight(x, z) {
     const r = Math.hypot(x, z);
@@ -40,27 +41,53 @@ function pbr(name, tex, color, roughness = 0.9, metallic = 0.02) {
     const tint = tex?.map ? 0xffffff : hex;
     m.albedoColor = new (B().Color3)(((tint >> 16) & 255) / 255, ((tint >> 8) & 255) / 255, (tint & 255) / 255);
     if (tex?.map) m.albedoTexture = tex.map;
-    if (tex?.normalMap) m.bumpTexture = tex.normalMap;
+    if (tex?.normalMap) {
+        m.bumpTexture = tex.normalMap;
+        m.bumpTexture.level = 0.85;
+    }
     m.metallic = metallic;
     m.roughness = roughness;
+    m.environmentIntensity = 0.7;
     return m;
 }
 
 function addMesh(mesh, shadow = true) {
     mesh.parent = world;
     mesh.receiveShadows = true;
-    if (shadow && shadowGen) shadowGen.addShadowCaster(mesh);
+    if (shadow && shadowGen && mesh.getTotalVertices() > 24) shadowGen.addShadowCaster(mesh);
     return mesh;
 }
 
+function stamp(source, spots) {
+    const clones = spots.map((s, i) => {
+        const mesh = source.clone(source.name + i);
+        mesh.position.set(s.x, s.y, s.z);
+        mesh.rotation.y = s.yaw || 0;
+        mesh.scaling.set(s.sx || 1, s.sy || 1, s.sz || 1);
+        mesh.setEnabled(true);
+        return mesh;
+    });
+    source.dispose();
+    if (!clones.length) return null;
+    const merged = B().Mesh.MergeMeshes(clones, true, true, undefined, false, false);
+    if (!merged) return null;
+    merged.parent = world;
+    merged.receiveShadows = true;
+    if (shadowGen) shadowGen.addShadowCaster(merged);
+    return merged;
+}
+
 function ground(map) {
-    const size = (ARENA_RADIUS + 4) * 2;
-    const floor = B().MeshBuilder.CreateGround('floor', { width: size, height: size, subdivisions: 48 }, scene);
+    const size = (ARENA_RADIUS + 10) * 2;
+    const floor = B().MeshBuilder.CreateGround('floor', { width: size, height: size, subdivisions: 40 }, scene);
     const pos = floor.getVerticesData(B().VertexBuffer.PositionKind);
     for (let i = 0; i < pos.length; i += 3) pos[i + 1] = getTerrainHeight(pos[i], pos[i + 2]);
     floor.updateVerticesData(B().VertexBuffer.PositionKind, pos);
     floor.createNormals(true);
     floor.material = pbr('floor', floorTex(map.floor), map.ground, 0.94, 0.02);
+    if (map.floor === 'sand') floor.material.albedoColor = new (B().Color3)(1.25, 1.12, 0.88);
+    if (map.floor === 'ash') floor.material.albedoColor = new (B().Color3)(0.72, 0.62, 0.58);
+    if (map.floor === 'grass') floor.material.albedoColor = new (B().Color3)(0.85, 1.05, 0.7);
     floor.receiveShadows = true;
     floor.parent = world;
 }
@@ -72,41 +99,87 @@ function ring(count, radius, make) {
     }
 }
 
+function flameTexture() {
+    const tex = new (B().DynamicTexture)('flameTex', { width: 64, height: 64 }, scene, false);
+    const ctx = tex.getContext();
+    const g = ctx.createRadialGradient(32, 40, 2, 32, 32, 28);
+    g.addColorStop(0, 'rgba(255,240,180,1)');
+    g.addColorStop(0.35, 'rgba(255,140,40,0.85)');
+    g.addColorStop(1, 'rgba(80,10,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    tex.update();
+    tex.hasAlpha = true;
+    return tex;
+}
+
+let fireTex = null;
+
 function brazier(x, z) {
     const y = getTerrainHeight(x, z);
-    const stand = B().MeshBuilder.CreateCylinder('brazier', { height: 1.05, diameterTop: 0.18, diameterBottom: 0.28 }, scene);
-    stand.position.set(x, y + 0.52, z);
-    stand.material = pbr('iron', stoneTex, 0x3a342e, 0.55, 0.55);
+    const iron = pbr('iron', stoneTex, 0x3a342e, 0.42, 0.72);
+    const stand = B().MeshBuilder.CreateCylinder('brazier', { height: 0.95, diameterTop: 0.16, diameterBottom: 0.34, tessellation: 8 }, scene);
+    stand.position.set(x, y + 0.48, z);
+    stand.material = iron;
     addMesh(stand);
-    const bowl = B().MeshBuilder.CreateCylinder('bowl', { height: 0.22, diameterTop: 0.72, diameterBottom: 0.38 }, scene);
-    bowl.position.set(x, y + 1.12, z);
-    bowl.material = stand.material;
+    const bowl = B().MeshBuilder.CreateCylinder('bowl', { height: 0.2, diameterTop: 0.78, diameterBottom: 0.36, tessellation: 10 }, scene);
+    bowl.position.set(x, y + 1.05, z);
+    bowl.material = iron;
     addMesh(bowl);
-    const flame = B().MeshBuilder.CreateSphere('flame', { diameter: 0.38, segments: 6 }, scene);
-    flame.position.set(x, y + 1.42, z);
+    const rim = B().MeshBuilder.CreateTorus('rim', { diameter: 0.78, thickness: 0.06, tessellation: 12 }, scene);
+    rim.position.set(x, y + 1.14, z);
+    rim.material = iron;
+    addMesh(rim, false);
+    const flame = B().MeshBuilder.CreateSphere('flame', { diameter: 0.28, segments: 6 }, scene);
+    flame.position.set(x, y + 1.32, z);
     const fm = new (B().StandardMaterial)('flame', scene);
     fm.disableLighting = true;
-    fm.emissiveColor = new (B().Color3)(1, 0.55, 0.16);
+    fm.emissiveColor = new (B().Color3)(1, 0.48, 0.12);
     flame.material = fm;
     flame.parent = world;
     glow?.addIncludedOnlyMesh(flame);
-    const light = new (B().PointLight)('torch', new (B().Vector3)(x, y + 1.5, z), scene);
+    if (G.quality > 0) {
+        if (!fireTex) fireTex = flameTexture();
+        const ps = new (B().ParticleSystem)('fire', G.quality > 1 ? 28 : 14, scene);
+        ps.particleTexture = fireTex;
+        ps.emitter = new (B().Vector3)(x, y + 1.22, z);
+        ps.minEmitBox = new (B().Vector3)(-0.08, 0, -0.08);
+        ps.maxEmitBox = new (B().Vector3)(0.08, 0.05, 0.08);
+        ps.color1 = new (B().Color4)(1, 0.72, 0.22, 0.9);
+        ps.color2 = new (B().Color4)(1, 0.28, 0.05, 0.7);
+        ps.colorDead = new (B().Color4)(0.2, 0.02, 0, 0);
+        ps.minSize = 0.12;
+        ps.maxSize = 0.34;
+        ps.minLifeTime = 0.25;
+        ps.maxLifeTime = 0.55;
+        ps.emitRate = G.quality > 1 ? 36 : 18;
+        ps.blendMode = B().ParticleSystem.BLENDMODE_ADD;
+        ps.gravity = new (B().Vector3)(0, 1.4, 0);
+        ps.direction1 = new (B().Vector3)(-0.2, 1.2, -0.2);
+        ps.direction2 = new (B().Vector3)(0.2, 2.1, 0.2);
+        ps.minEmitPower = 0.4;
+        ps.maxEmitPower = 0.9;
+        ps.updateSpeed = 0.02;
+        ps.start();
+        fireSystems.push(ps);
+    }
+    const light = new (B().PointLight)('torch', new (B().Vector3)(x, y + 1.45, z), scene);
     light.diffuse = new (B().Color3)(1, 0.55, 0.22);
-    light.intensity = 1.4;
-    light.range = 10;
+    light.intensity = 1.55;
+    light.range = 11;
     light.shadowEnabled = false;
     torchLights.push({ light, phase: Math.random() * 6 });
-    torchFlames.push({ mesh: flame, phase: Math.random() * 6, baseY: y + 1.42 });
+    torchFlames.push({ mesh: flame, phase: Math.random() * 6, baseY: y + 1.32 });
 }
 
 function banner(x, z, color) {
     const y = getTerrainHeight(x, z);
-    const pole = B().MeshBuilder.CreateCylinder('pole', { height: 4.2, diameter: 0.08 }, scene);
-    pole.position.set(x, y + 2.1, z);
-    pole.material = pbr('wood', stoneTex, 0x4a3424, 0.8, 0.02);
+    const pole = B().MeshBuilder.CreateCylinder('pole', { height: 4.4, diameter: 0.07, tessellation: 6 }, scene);
+    pole.position.set(x, y + 2.2, z);
+    pole.material = pbr('wood', woodTex, 0x4a3424, 0.78, 0.04);
     addMesh(pole, false);
-    const cloth = B().MeshBuilder.CreatePlane('banner', { width: 0.9, height: 1.6 }, scene);
-    cloth.position.set(x, y + 2.6, z);
+    const cloth = B().MeshBuilder.CreatePlane('banner', { width: 0.85, height: 1.7 }, scene);
+    cloth.position.set(x + 0.42, y + 2.7, z);
     const m = new (B().PBRMaterial)('banner', scene);
     m.albedoColor = new (B().Color3)(((color >> 16) & 255) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255);
     m.metallic = 0;
@@ -117,102 +190,150 @@ function banner(x, z, color) {
     rememberLife(cloth, 'banner');
 }
 
+function columnSource() {
+    const mesh = B().MeshBuilder.CreateCylinder('columnSrc', { height: 4.4, diameterTop: 0.62, diameterBottom: 0.78, tessellation: 10 }, scene);
+    mesh.material = pbr('stone', stoneTex, 0x8a7a62, 0.86, 0.04);
+    return mesh;
+}
+
 function column(x, z, h = 4.2) {
     const y = getTerrainHeight(x, z);
-    const mesh = B().MeshBuilder.CreateCylinder('column', { height: h, diameter: 0.7, tessellation: 10 }, scene);
+    const mesh = B().MeshBuilder.CreateCylinder('column', { height: h, diameterTop: 0.58, diameterBottom: 0.74, tessellation: 10 }, scene);
     mesh.position.set(x, y + h / 2, z);
-    mesh.material = pbr('stone', stoneTex, 0x8a7a62, 0.88, 0.04);
+    mesh.material = pbr('stone', stoneTex, 0x8a7a62, 0.86, 0.04);
     addMesh(mesh);
 }
 
 function buildArenaMap() {
-    ring(16, ARENA_RADIUS + 1.2, (x, z, a, i) => {
-        column(x, z, 3.6 + (i % 3) * 0.3);
-        if (i % 2 === 0) banner(x * 0.92, z * 0.92, i < 8 ? 0x8a3030 : 0x2a4a8a);
-        const wall = B().MeshBuilder.CreateBox('arcade', { width: 2.4, height: 1.1, depth: 0.45 }, scene);
-        wall.position.set(x * 1.08, getTerrainHeight(x, z) + 3.4, z * 1.08);
-        wall.rotation.y = -a;
-        wall.material = pbr('arcade', stoneTex, 0x7a6a58, 0.9, 0.03);
-        addMesh(wall);
+    const stone = pbr('fortStone', stoneTex, 0x8a7a62, 0.88, 0.03);
+    const wallSrc = B().MeshBuilder.CreateBox('wallSrc', { width: 3.3, height: 2.6, depth: 0.7 }, scene);
+    wallSrc.material = stone;
+    const merlonSrc = B().MeshBuilder.CreateBox('merlonSrc', { width: 0.7, height: 0.7, depth: 0.55 }, scene);
+    merlonSrc.material = stone;
+    const col = columnSource();
+    const walls = [],
+        merlons = [],
+        cols = [];
+    ring(16, ARENA_RADIUS + 1.6, (x, z, a, i) => {
+        const y = getTerrainHeight(x, z);
+        walls.push({ x: x * 1.12, y: y + 1.3, z: z * 1.12, yaw: -a });
+        merlons.push({ x: x * 1.12, y: y + 2.9, z: z * 1.12, yaw: -a });
+        cols.push({ x, y: y + 2.2, z });
+        if (i % 2 === 0) banner(x * 0.9, z * 0.9, i < 8 ? 0x8a3030 : 0x2a4a8a);
     });
-    ring(8, ARENA_RADIUS - 1.4, (x, z) => brazier(x, z));
-    for (const side of [-1, 1]) {
-        const wall = B().MeshBuilder.CreateBox('wall', { width: 8, height: 2.4, depth: 0.6 }, scene);
-        wall.position.set(side * 10.5, 1.2, side * 8);
-        wall.material = pbr('ruin', stoneTex, 0x6a6258, 0.9, 0.03);
-        addMesh(wall);
-    }
+    stamp(wallSrc, walls);
+    stamp(merlonSrc, merlons);
+    stamp(col, cols);
+    ring(6, ARENA_RADIUS - 1.6, (x, z) => brazier(x, z));
+    // مدرجات خلف السور: حلقة مفتوحة حتى لا تغطي أرض الحلبة
+    const standSrc = B().MeshBuilder.CreateBox('standSrc', { width: 4.2, height: 1.15, depth: 1.6 }, scene);
+    standSrc.material = stone;
+    const stands = [];
+    ring(18, ARENA_RADIUS + 4.6, (x, z, a) => stands.push({ x, y: getTerrainHeight(x, z) + 0.4, z, yaw: -a }));
+    stamp(standSrc, stands);
 }
 
 function buildForest() {
-    ring(18, ARENA_RADIUS + 2.2, (x, z, a, i) => {
+    const trunk = B().MeshBuilder.CreateCylinder('trunkSrc', { height: 6.2, diameterTop: 0.32, diameterBottom: 0.62, tessellation: 8 }, scene);
+    trunk.material = pbr('bark', barkTex, 0x3a2a1c, 0.92, 0.02);
+    const crown = B().MeshBuilder.CreateSphere('crownSrc', { diameter: 3.4, segments: 6 }, scene);
+    crown.material = pbr('leaf', null, 0x2c4324, 0.95, 0);
+    const crownB = B().MeshBuilder.CreateSphere('crownSrcB', { diameter: 2.6, segments: 6 }, scene);
+    crownB.material = pbr('leafB', null, 0x3a5230, 0.95, 0);
+    const trunks = [],
+        crowns = [],
+        crownsB = [];
+    ring(16, ARENA_RADIUS + 2.4, (x, z, a, i) => {
         const y = getTerrainHeight(x, z);
-        const trunk = B().MeshBuilder.CreateCylinder('trunk', { height: 5.5, diameterTop: 0.35, diameterBottom: 0.6 }, scene);
-        trunk.position.set(x, y + 2.7, z);
-        trunk.material = pbr('bark', stoneTex, 0x3a2a1c, 0.9, 0.02);
-        addMesh(trunk);
-        const crown = B().MeshBuilder.CreateSphere('crown', { diameter: 3.2, segments: 6 }, scene);
-        crown.position.set(x, y + 5.4, z);
-        crown.scaling.y = 0.55;
-        crown.material = pbr('leaf', null, i % 2 ? 0x2f4426 : 0x3a5230, 0.95, 0);
-        addMesh(crown);
-        rememberLife(crown, 'tree');
+        trunks.push({ x, y: y + 3.1, z, yaw: a });
+        (i % 2 ? crowns : crownsB).push({ x, y: y + 4.7, z, yaw: a, sy: 0.9, sx: 1.15, sz: 1.15 });
     });
-    const stream = B().MeshBuilder.CreateGround('stream', { width: ARENA_RADIUS * 2, height: 1.8 }, scene);
-    stream.position.y = -0.04;
+    stamp(trunk, trunks);
+    stamp(crown, crowns);
+    stamp(crownB, crownsB);
+    // أطلال
+    const ruin = pbr('ruin', stoneTex, 0x6a6258, 0.9, 0.03);
+    for (const [x, z, h] of [
+        [-9.5, 6.2, 2.4],
+        [9.2, -6.4, 1.8]
+    ]) {
+        const wall = B().MeshBuilder.CreateBox('ruin', { width: 3.2, height: h, depth: 0.55 }, scene);
+        wall.position.set(x, getTerrainHeight(x, z) + h / 2, z);
+        wall.rotation.y = 0.4;
+        wall.material = ruin;
+        addMesh(wall);
+    }
+    const stream = B().MeshBuilder.CreateGround('stream', { width: ARENA_RADIUS * 2.1, height: 1.9 }, scene);
+    stream.position.y = -0.03;
     const water = new (B().PBRMaterial)('water', scene);
-    water.albedoColor = new (B().Color3)(0.12, 0.28, 0.32);
-    water.metallic = 0.2;
-    water.roughness = 0.15;
-    water.alpha = 0.72;
+    water.albedoColor = new (B().Color3)(0.1, 0.26, 0.3);
+    water.metallic = 0.15;
+    water.roughness = 0.12;
+    water.alpha = 0.74;
+    water.environmentIntensity = 1.2;
     stream.material = water;
     stream.parent = world;
     for (const log of [
         [2.4, 1.6],
         [-2.4, -1.6]
     ]) {
-        const mesh = B().MeshBuilder.CreateCylinder('log', { height: 1.6, diameter: 0.45 }, scene);
+        const mesh = B().MeshBuilder.CreateCylinder('log', { height: 1.7, diameter: 0.42, tessellation: 8 }, scene);
         mesh.rotation.z = Math.PI / 2;
         mesh.position.set(log[0], getTerrainHeight(log[0], log[1]) + 0.22, log[1]);
-        mesh.material = pbr('log', stoneTex, 0x4a3424, 0.88, 0.02);
+        mesh.material = pbr('log', barkTex, 0x4a3424, 0.88, 0.02);
         addMesh(mesh);
     }
 }
 
 function buildDesert() {
-    ring(6, ARENA_RADIUS + 6, (x, z) => {
-        const fort = B().MeshBuilder.CreateBox('fort', { width: 2.2, height: 4.5, depth: 2.2 }, scene);
-        fort.position.set(x, 2.2, z);
-        fort.material = pbr('fort', stoneTex, 0x8a7352, 0.9, 0.03);
-        addMesh(fort);
+    const fortMat = pbr('fort', stoneTex, 0x8a7352, 0.9, 0.03);
+    const fort = B().MeshBuilder.CreateBox('fortSrc', { width: 2.6, height: 5.2, depth: 2.6 }, scene);
+    fort.material = fortMat;
+    const cap = B().MeshBuilder.CreateBox('fortCap', { width: 3.1, height: 0.45, depth: 3.1 }, scene);
+    cap.material = fortMat;
+    const forts = [],
+        caps = [];
+    ring(6, ARENA_RADIUS + 7.5, (x, z, a) => {
+        forts.push({ x, y: 2.5, z, yaw: a });
+        caps.push({ x, y: 5.2, z, yaw: a });
     });
-    ring(8, ARENA_RADIUS + 1.5, (x, z) => column(x, z, 3.2));
+    stamp(fort, forts);
+    stamp(cap, caps);
+    const col = columnSource();
+    const cols = [];
+    ring(8, ARENA_RADIUS + 1.6, (x, z) => cols.push({ x, y: getTerrainHeight(x, z) + 2.1, z }));
+    stamp(col, cols);
+    const dune = B().MeshBuilder.CreateSphere('duneSrc', { diameter: 8, segments: 6 }, scene);
+    dune.material = pbr('dune', floorTex('sand'), 0xe0c8a0, 0.96, 0);
+    const dunes = [];
+    ring(8, ARENA_RADIUS + 12, (x, z, a, i) => dunes.push({ x, y: -1.6, z, yaw: a, sx: 1.4 + (i % 3) * 0.2, sy: 0.28, sz: 1.1 }));
+    stamp(dune, dunes);
 }
 
 function buildVolcano() {
-    ring(10, ARENA_RADIUS + 1.4, (x, z, a, i) => {
-        const rock = B().MeshBuilder.CreatePolyhedron('rock', { type: 1, size: 1.4 + (i % 3) * 0.4 }, scene);
-        rock.position.set(x, getTerrainHeight(x, z) + 1.1, z);
-        rock.material = pbr('basalt', stoneTex, 0x1a1618, 0.86, 0.04);
-        addMesh(rock);
+    const rock = B().MeshBuilder.CreatePolyhedron('rockSrc', { type: 1, size: 1.5 }, scene);
+    rock.material = pbr('basalt', ashTexSafe(), 0x1a1618, 0.82, 0.06);
+    const rocks = [];
+    ring(10, ARENA_RADIUS + 1.6, (x, z, a, i) => {
+        rocks.push({ x, y: getTerrainHeight(x, z) + 1.05, z, yaw: a, sx: 1 + (i % 3) * 0.25, sy: 0.9 + (i % 2) * 0.3, sz: 1 });
     });
-    const lava = B().MeshBuilder.CreateTorus('lava', { diameter: 24, thickness: 2.2, tessellation: 32 }, scene);
-    lava.position.y = 0.05;
+    stamp(rock, rocks);
+    const lava = B().MeshBuilder.CreateTorus('lava', { diameter: 25, thickness: 2.4, tessellation: 36 }, scene);
+    lava.position.y = 0.02;
     lavaMat = new (B().StandardMaterial)('lava', scene);
     lavaMat.disableLighting = true;
-    lavaMat.emissiveColor = new (B().Color3)(0.85, 0.28, 0.05);
-    lavaMat.alpha = 0.85;
+    lavaMat.emissiveColor = new (B().Color3)(0.95, 0.28, 0.04);
     lava.material = lavaMat;
     lava.parent = world;
     glow?.addIncludedOnlyMesh(lava);
     const positions = [];
-    for (let i = 0; i < 80; i++) positions.push((Math.random() - 0.5) * 24, Math.random() * 8, (Math.random() - 0.5) * 24);
+    for (let i = 0; i < 70; i++) positions.push((Math.random() - 0.5) * 24, Math.random() * 8, (Math.random() - 0.5) * 24);
     ash = {
         positions,
         geometry: {
             attributes: {
                 position: {
-                    count: 80,
+                    count: 70,
                     getY: i => positions[i * 3 + 1],
                     setY: (i, y) => {
                         positions[i * 3 + 1] = y;
@@ -223,12 +344,11 @@ function buildVolcano() {
         },
         mesh: null
     };
-    const pcs = new (B().PointsCloudSystem)('ash', 4, scene);
-    pcs.addPoints(80, (particle, i) => {
+    const pcs = new (B().PointsCloudSystem)('ash', 3, scene);
+    pcs.addPoints(70, (particle, i) => {
         particle.position.set(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
-        particle.color = new (B().Color4)(0.7, 0.55, 0.4, 0.7);
+        particle.color = new (B().Color4)(0.55, 0.42, 0.32, 0.65);
     });
-    ash.mesh = pcs.buildMeshAsync ? null : null;
     pcs.buildMeshAsync().then(mesh => {
         ash.mesh = mesh;
         mesh.parent = world;
@@ -236,22 +356,30 @@ function buildVolcano() {
     ash.system = pcs;
 }
 
+function ashTexSafe() {
+    return floorTex('ash');
+}
+
 function buildCity() {
-    ring(12, ARENA_RADIUS + 2.4, (x, z, a, i) => {
-        const h = 3.2 + (i % 4);
-        const house = B().MeshBuilder.CreateBox('house', { width: 2.4, height: h, depth: 2.2 }, scene);
-        house.position.set(x, h / 2, z);
-        house.rotation.y = -a;
-        house.material = pbr('house', stoneTex, 0x6a5a4a, 0.9, 0.03);
-        addMesh(house);
-        if (i % 3 === 0) banner(x * 0.86, z * 0.86, 0x6a3030);
+    const house = B().MeshBuilder.CreateBox('houseSrc', { width: 2.5, height: 3.4, depth: 2.3 }, scene);
+    house.material = pbr('house', stoneTex, 0x6a5a4a, 0.9, 0.03);
+    const roof = B().MeshBuilder.CreateCylinder('roofSrc', { height: 2.6, diameter: 2.2, tessellation: 4 }, scene);
+    roof.material = pbr('roof', woodTex, 0x5a3024, 0.82, 0.02);
+    const tower = B().MeshBuilder.CreateCylinder('towerSrc', { height: 7.2, diameterTop: 1.6, diameterBottom: 2, tessellation: 10 }, scene);
+    tower.material = pbr('tower', stoneTex, 0x5a5248, 0.86, 0.03);
+    const houses = [],
+        roofs = [],
+        towers = [];
+    ring(12, ARENA_RADIUS + 2.6, (x, z, a, i) => {
+        const h = 3.1 + (i % 4) * 0.35;
+        houses.push({ x, y: h / 2, z, yaw: -a, sy: h / 3.4 });
+        roofs.push({ x, y: h + 0.7, z, yaw: -a + Math.PI / 4 });
+        if (i % 3 === 0) banner(x * 0.84, z * 0.84, 0x6a3030);
     });
-    ring(4, ARENA_RADIUS + 0.6, (x, z) => {
-        const tower = B().MeshBuilder.CreateCylinder('tower', { height: 7, diameter: 1.8 }, scene);
-        tower.position.set(x, 3.5, z);
-        tower.material = pbr('tower', stoneTex, 0x5a5248, 0.88, 0.03);
-        addMesh(tower);
-    });
+    ring(4, ARENA_RADIUS + 0.8, (x, z, a) => towers.push({ x, y: 3.6, z, yaw: a }));
+    stamp(house, houses);
+    stamp(roof, roofs);
+    stamp(tower, towers);
 }
 
 export function buildArena() {
@@ -260,13 +388,14 @@ export function buildArena() {
     for (const o of map.obstacles) {
         if (o.kind === 'pillar' || o.kind === 'column') column(o.x, o.z, 3.4);
         else if (o.kind === 'trunk') {
-            const trunk = B().MeshBuilder.CreateCylinder('obs', { height: 5, diameter: 0.8 }, scene);
-            trunk.position.set(o.x, 2.5, o.z);
-            trunk.material = pbr('obs', stoneTex, 0x3a2a1c, 0.9, 0.02);
+            const trunk = B().MeshBuilder.CreateCylinder('obs', { height: 5.2, diameterTop: 0.55, diameterBottom: 0.85, tessellation: 8 }, scene);
+            trunk.position.set(o.x, 2.6, o.z);
+            trunk.material = pbr('obs', barkTex, 0x3a2a1c, 0.9, 0.02);
             addMesh(trunk);
         } else {
-            const rock = B().MeshBuilder.CreateBox('obs', { width: 1.4, height: 1.1, depth: 1.2 }, scene);
+            const rock = B().MeshBuilder.CreateBox('obs', { width: 1.5, height: 1.15, depth: 1.25 }, scene);
             rock.position.set(o.x, 0.55, o.z);
+            rock.rotation.y = o.x * 0.2;
             rock.material = pbr('obs', stoneTex, 0x4a4038, 0.9, 0.03);
             addMesh(rock);
         }
@@ -290,9 +419,9 @@ export function syncBlockMesh() {
 export function spawnVoxelBlock(x, y, z) {
     const barrel = MAPS[current]?.special?.type === 'barrels';
     const mesh = barrel
-        ? B().MeshBuilder.CreateCylinder('barrel', { height: 0.62, diameter: 0.6 }, scene)
+        ? B().MeshBuilder.CreateCylinder('barrel', { height: 0.62, diameter: 0.6, tessellation: 10 }, scene)
         : B().MeshBuilder.CreateBox('crate', { size: 0.58 }, scene);
-    mesh.material = pbr('crate', stoneTex, 0x5a3c24, 0.86, 0.02);
+    mesh.material = pbr('crate', woodTex, 0x5a3c24, 0.84, 0.02);
     mesh.parent = world;
     const block = {
         position: { x, y, z },
@@ -314,6 +443,11 @@ function clearBlocks() {
     voxelBlocks.splice(0).forEach(b => b.dispose());
 }
 
+function clearFires() {
+    for (const ps of fireSystems) ps.dispose();
+    fireSystems.length = 0;
+}
+
 export function resetBlocks() {
     clearBlocks();
     const special = MAPS[current].special;
@@ -330,17 +464,21 @@ export function resetBlocks() {
         for (const p of special.spots) for (const dx of [-0.32, 0.32]) spawnVoxelBlock(p.x + dx, getTerrainHeight(p.x + dx, p.z) + 0.31, p.z);
 }
 
+function showLoad(on, pct) {
+    const bar = document.getElementById('map-load'),
+        fill = document.getElementById('map-load-bar');
+    if (!bar) return;
+    bar.classList.toggle('hidden', !on);
+    if (fill && pct != null) fill.style.width = pct + '%';
+}
+
 export function loadMap(id) {
     const next = mapId(id);
     if (next === current) return;
-    const bar = document.getElementById('map-load'),
-        fill = document.getElementById('map-load-bar');
-    if (bar) {
-        bar.classList.remove('hidden');
-        if (fill) fill.style.width = '35%';
-    }
+    showLoad(true, 20);
     if (world) {
-        world.dispose();
+        clearFires();
+        world.dispose(false, true);
         clearLife();
     }
     current = next;
@@ -353,10 +491,15 @@ export function loadMap(id) {
     obstaclePillars.splice(0, obstaclePillars.length, ...map.obstacles.map(o => ({ x: o.x, y: 0, z: o.z, r: o.r })));
     scene.fog = G.quality === 0 ? null : { color: map.fog.color, density: map.fog.density };
     applyMapLight(map);
+    showLoad(true, 55);
+    const hdr = applyMapEnvironment(next);
     buildArena();
     resetBlocks();
-    if (fill) fill.style.width = '100%';
-    if (bar) requestAnimationFrame(() => bar.classList.add('hidden'));
+    showLoad(true, 85);
+    const done = () => showLoad(false, 100);
+    if (!hdr || hdr.isReady?.()) done();
+    else hdr.onLoadObservable.addOnce(done);
+    setTimeout(done, 1200);
 }
 
 export function setup1() {
@@ -366,6 +509,7 @@ export function setup1() {
     sandRipples = [];
     voxelBlocks = [];
     obstaclePillars = [];
+    fireSystems = [];
     rayTraceUniforms = { uTime: { value: 0 } };
     rayPoolMat = null;
     barrelMat = crateMat = null;

@@ -31,8 +31,10 @@ function moveCamera(dt, rate) {
     camLook.lerp(tmpV2, k);
     camera.position.copy(camPos);
     if (G.shakeAmt > 0.002) {
-        camera.position.x += (Math.random() - 0.5) * G.shakeAmt * 0.4;
-        camera.position.y += (Math.random() - 0.5) * G.shakeAmt * 0.4;
+        const punch = G.hitVis > 0 ? 1.35 : 1;
+        camera.position.x += (Math.random() - 0.5) * G.shakeAmt * 0.55 * punch;
+        camera.position.y += (Math.random() - 0.5) * G.shakeAmt * 0.42 * punch;
+        camera.position.z += (Math.random() - 0.5) * G.shakeAmt * 0.28 * punch;
     }
     camera.lookAt(camLook);
 }

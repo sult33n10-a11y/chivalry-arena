@@ -72,18 +72,27 @@ class GameCamera {
 class GameRenderer {
     constructor(canvasEl) {
         this.domElement = canvasEl;
-        this.toneMappingExposure = 1.25;
+        this.toneMappingExposure = 1.02;
         this._pixelRatio = 1;
+        this._dynScale = 1;
         this._engine = new (B().Engine)(canvasEl, true, { preserveDrawingBuffer: true, stencil: true, powerPreference: 'high-performance' });
+    }
+    applyScale() {
+        this._engine.setHardwareScalingLevel(this._dynScale / this._pixelRatio);
     }
     setPixelRatio(v) {
         this._pixelRatio = v;
-        this._engine.setHardwareScalingLevel(1 / v);
+        this.applyScale();
+    }
+    setDynamicScale(v) {
+        this._dynScale = v;
+        this.applyScale();
     }
     setSize(w, h) {
         this.domElement.style.width = w + 'px';
         this.domElement.style.height = h + 'px';
         this._engine.setSize(w * this._pixelRatio, h * this._pixelRatio);
+        this.applyScale();
     }
     render(targetScene, targetCamera) {
         const babylon = targetScene._babylon || targetScene;

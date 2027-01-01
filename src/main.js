@@ -3,7 +3,7 @@ import { pollGamepad } from './ui/gamepad.js';
 import { G } from './core/shared.js';
 import { startDemo } from './match/match.js';
 import { step } from './match/step.js';
-import { applyQuality, autoQuality } from './scene/quality.js';
+import { applyQuality, autoQuality, tickResolution } from './scene/quality.js';
 import { camera, renderer, scene } from './scene/renderer.js';
 import * as sceneRenderer from './scene/renderer.js';
 import * as sceneTextures from './scene/textures.js';
@@ -63,6 +63,7 @@ export function loop(now) {
     }
     if (G.preview) G.preview.tick();
     renderer.render(G.preview?.scene || scene, G.preview?.camera || camera);
+    tickResolution(real);
     frames++;
     fpsT += real;
     if (fpsT >= 1) {

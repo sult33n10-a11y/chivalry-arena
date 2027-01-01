@@ -3566,6 +3566,55 @@ button:active {
     justify-items: center;
     text-align: center;
 }
+#rotate-guard {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    background: rgba(12, 8, 4, 0.92);
+    color: #f6e2b0;
+    text-align: center;
+    padding: 24px;
+}
+#rotate-guard.hidden {
+    display: none;
+}
+#rotate-guard strong {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+#hud,
+#start-overlay,
+#result-overlay {
+    transition: opacity 0.22s ease;
+}
+#map-load {
+    transition: opacity 0.2s ease;
+}
+@media (min-width: 1000px) and (min-height: 700px) {
+    #hud-top .medieval-panel {
+        padding: 10px 14px;
+    }
+    #joystick-zone {
+        width: 168px;
+        height: 168px;
+    }
+    #hud .combat-btn {
+        width: 88px;
+        height: 88px;
+    }
+    #start-overlay h1 {
+        font-size: 52px;
+    }
+}
+@media (min-width: 1280px) and (min-height: 900px) {
+    #hud .combat-btn {
+        width: 96px;
+        height: 96px;
+    }
+}
 #tw-champ {
     font-size: 32px;
     margin: 0;

@@ -2,7 +2,7 @@ import { scene } from './renderer.js';
 
 const B = () => globalThis.BABYLON;
 
-export let skyMat, hemiLight, sunLight, fillLight, d, godRays, shadowGen, glow;
+export let skyMat, hemiLight, sunLight, fillLight, d, godRays, shadowGen, glow, skybox;
 
 function rgb(hex) {
     return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
@@ -17,6 +17,29 @@ export function applyMapLight(map) {
     sunLight.intensity = map.sun.power * 0.85;
     fillLight.diffuse = new (B().Color3)(...rgb(map.fill || 0x8a97a8));
     scene.clearColor = new (B().Color4)(...rgb(map.fog.color), 1);
+}
+
+const ENV = {
+    arena: 'assets/env/sky_1k.hdr',
+    forest: 'assets/env/forest_1k.hdr',
+    desert: 'assets/env/desert_1k.hdr',
+    volcano: 'assets/env/volcano_1k.hdr',
+    city: 'assets/env/city_1k.hdr'
+};
+
+export function applyMapEnvironment(id) {
+    const url = ENV[id] || ENV.arena;
+    const hdr = new (B().HDRCubeTexture)(url, scene, 128, false, true, false, true);
+    const ready = () => {
+        scene.environmentTexture = hdr;
+        scene.environmentIntensity = id === 'volcano' ? 0.55 : 0.92;
+        if (skybox) skybox.dispose();
+        skybox = scene.createDefaultSkybox(hdr, true, 900, id === 'forest' ? 0.4 : 0.18, false);
+        if (skybox) skybox.infiniteDistance = true;
+    };
+    if (hdr.isReady?.()) ready();
+    else hdr.onLoadObservable.addOnce(ready);
+    return hdr;
 }
 
 export function setup1() {
@@ -44,10 +67,7 @@ export function setup1() {
     shadowGen.bias = 0.004;
     shadowGen.darkness = 0.35;
 
-    const hdr = new (B().HDRCubeTexture)('assets/env/sky_1k.hdr', scene, 128, false, true, false, true);
-    scene.environmentTexture = hdr;
-    scene.environmentIntensity = 0.9;
-    scene.environment = hdr;
+    applyMapEnvironment('arena');
 
     glow = new (B().GlowLayer)('glow', scene, { blurKernelSize: 32 });
     glow.intensity = 0.45;

@@ -34,15 +34,25 @@ function stopAll(k) {
     k.blend = null;
 }
 
-function playOne(k, name, loop, speedRatio = 1) {
+function playOne(k, name, loop, speedRatio = 1, restart = false) {
     const next = groupNamed(k, name);
     if (!next) return false;
-    if (k.clip === name && next.isPlaying) {
+    if (!restart && k.clip === name && next.isPlaying) {
         next.speedRatio = speedRatio;
         return true;
     }
-    stopAll(k);
+    for (const g of k.groups) {
+        if (g === next) continue;
+        if (g.isPlaying) {
+            g.enableBlending = true;
+            g.blendingSpeed = 0.16;
+            g.stop();
+        }
+    }
+    next.enableBlending = true;
+    next.blendingSpeed = 0.18;
     next.start(loop, speedRatio);
+    if (restart) next.goToFrame(next.from);
     k.clip = name;
     k.blend = null;
     return true;
@@ -86,17 +96,24 @@ function blendClips(k, weights, speedRatio) {
 
 function weaponFamily(k) {
     const id = k.loadout?.weapon;
-    if (id === 'spear' || id === 'halberd') return 'spear';
-    if ((WEAPONS[id]?.hands || 1) === 2) return '2h';
+    if (id === 'spear' || id === 'halberd') return 'pole';
+    if (id === 'axe' || id === 'maul' || id === 'greatsword' || id === 'longsword') return '2h';
+    if (id === 'dagger') return 'dagger';
     return '1h';
 }
 
 function attackClip(k) {
     const family = weaponFamily(k);
     const type = k.attack || 'right';
-    if (family !== '1h') {
+    if (family === 'pole') {
         if (type === 'thrust') return '2H_Melee_Attack_Stab';
         if (type === 'overhead') return '2H_Melee_Attack_Chop';
+        return type === 'left' ? '2H_Melee_Attack_Spin' : '2H_Melee_Attack_Slice';
+    }
+    if (family === '2h') {
+        if (type === 'thrust') return '2H_Melee_Attack_Stab';
+        if (type === 'overhead') return '2H_Melee_Attack_Chop';
+        if (k.charged) return '2H_Melee_Attack_Spinning';
         return '2H_Melee_Attack_Slice';
     }
     if (type === 'thrust') return '1H_Melee_Attack_Stab';
@@ -127,9 +144,13 @@ function combatClip(k) {
     if (k.st === 'stun') return { name: 'Hit_B', loop: false, sync: true };
     if (k.st === 'hit') return { name: hitClip(k), loop: false, sync: true };
     if (k.st === 'heal') return { name: 'Use_Item', loop: false, sync: true };
-    if (k.st === 'parry') return { name: k.t <= (k.guard?.perfect || 0.2) ? 'Block_Hit' : 'Blocking', loop: k.t > 0.18, sync: false };
+    if (k.st === 'parry') {
+        const perfect = k.t <= (k.guard?.perfect || 0.28);
+        return { name: perfect ? 'Block_Hit' : 'Blocking', loop: !perfect, sync: false };
+    }
     if (k.st === 'parryEnd') return { name: 'Block', loop: false, sync: true };
-    if (k.st === 'windup' || k.st === 'active' || k.st === 'recover') return { name: attackClip(k), loop: false, sync: true };
+    if (k.st === 'windup' || k.st === 'active' || k.st === 'recover')
+        return { name: attackClip(k), loop: false, sync: true, restart: k.st === 'windup' && k.t < 0.05 };
     return null;
 }
 
@@ -282,7 +303,7 @@ export function setup1() {
             const g = groupNamed(this, combat.name);
             const span = Math.max(0.08, g ? (g.to - g.from) / 24 : 0.8);
             const ratio = combat.sync ? span / Math.max(0.08, this.dur || span) : 1;
-            playOne(this, combat.name, combat.loop || LOOP.test(combat.name), ratio);
+            playOne(this, combat.name, combat.loop || LOOP.test(combat.name), ratio, !!combat.restart);
             this.lastYaw = this.yaw;
             return;
         }
@@ -294,7 +315,8 @@ export function setup1() {
                 playOne(this, turn > 0 ? 'Running_Strafe_Left' : 'Running_Strafe_Right', true, clamp(Math.abs(turn) / Math.max(dt, 0.001) / 4, 0.6, 1.4));
                 return;
             }
-            playOne(this, this.target ? 'Blocking' : 'Idle', true, 1);
+            const idle = weaponFamily(this) === '1h' || weaponFamily(this) === 'dagger' ? 'Idle' : '2H_Melee_Idle';
+            playOne(this, this.target ? 'Blocking' : idle, true, 1);
             return;
         }
         const run = move.speed > 2.15;

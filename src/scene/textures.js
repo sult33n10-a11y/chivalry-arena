@@ -1,6 +1,6 @@
 const B = () => globalThis.BABYLON;
 
-export let sandTex, stoneTex, woodTex, metalTex, dirtTex, grassTex, cobbleTex, ashTex, clothTex, leatherTex;
+export let sandTex, stoneTex, woodTex, metalTex, dirtTex, grassTex, cobbleTex, ashTex, barkTex, clothTex, leatherTex;
 
 export function hash2(x, y) {
     const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -28,18 +28,27 @@ function fileTex(url, scene, repeat = 8) {
     tex.uScale = repeat;
     tex.vScale = repeat;
     tex.wrapU = tex.wrapV = B().Texture.WRAP_ADDRESSMODE;
+    tex.anisotropicFilteringLevel = 4;
     return tex;
+}
+
+function pack(scene, diff, nor, repeat) {
+    return {
+        map: fileTex(diff, scene, repeat),
+        normalMap: nor ? fileTex(nor, scene, repeat) : null
+    };
 }
 
 export function setup1() {
     const scene = globalThis.BABYLON.EngineStore.LastCreatedScene;
-    sandTex = { map: fileTex('assets/tex/sand_diff.jpg', scene, 18), normalMap: fileTex('assets/tex/sand_nor.jpg', scene, 18) };
-    grassTex = { map: fileTex('assets/tex/grass_diff.jpg', scene, 16), normalMap: null };
-    cobbleTex = { map: fileTex('assets/tex/cobble_diff.jpg', scene, 14), normalMap: null };
-    ashTex = { map: fileTex('assets/tex/rock_diff.jpg', scene, 12), normalMap: null };
-    dirtTex = { map: fileTex('assets/tex/sand_diff.jpg', scene, 10), normalMap: sandTex.normalMap };
-    stoneTex = { map: fileTex('assets/tex/rock_diff.jpg', scene, 3), normalMap: null };
-    woodTex = { map: fileTex('assets/tex/rock_diff.jpg', scene, 2), normalMap: null };
+    sandTex = pack(scene, 'assets/tex/sand_diff.jpg', 'assets/tex/sand_nor.jpg', 16);
+    grassTex = pack(scene, 'assets/tex/grass_diff.jpg', 'assets/tex/grass_nor.jpg', 14);
+    cobbleTex = pack(scene, 'assets/tex/cobble_diff.jpg', 'assets/tex/cobble_nor.jpg', 12);
+    ashTex = pack(scene, 'assets/tex/rock_diff.jpg', 'assets/tex/rock_nor.jpg', 10);
+    dirtTex = pack(scene, 'assets/tex/dirt_diff.jpg', 'assets/tex/sand_nor.jpg', 12);
+    stoneTex = pack(scene, 'assets/tex/stone_diff.jpg', 'assets/tex/stone_nor.jpg', 2);
+    woodTex = pack(scene, 'assets/tex/wood_diff.jpg', 'assets/tex/wood_nor.jpg', 2);
+    barkTex = pack(scene, 'assets/tex/bark_diff.jpg', 'assets/tex/bark_nor.jpg', 2);
     metalTex = { map: null, normalMap: null };
     clothTex = { map: null };
     leatherTex = { map: null };
