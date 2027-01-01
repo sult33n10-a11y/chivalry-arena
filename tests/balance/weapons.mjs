@@ -23,7 +23,7 @@ const duels = (a, b, n, seed) =>
             })()`),
         [a, b, n, seed]
     );
-const weapons = ['longsword', 'sword', 'falchion', 'axe', 'spear', 'mace', 'dagger', 'maul', 'greatsword', 'halberd'];
+const weapons = ['longsword', 'sword', 'falchion', 'shamshir', 'mace', 'khopesh', 'rapier', 'axe', 'warpick', 'spear', 'javelin', 'dagger', 'flail', 'glaive', 'greatsword', 'halberd', 'zweihander', 'maul'];
 const bare = w => ({ weapon: w, shield: 'none' });
 const table = Object.fromEntries(weapons.map(w => [w, {}]));
 for (let i = 0; i < weapons.length; i++)

@@ -1,10 +1,14 @@
 # Asset licenses
 
-Every third-party file in this rebuild is CC0. No game rips.
+Knight bodies are CC BY 4.0 and need credit. Other third-party files below are CC0. No game rips.
+
+Credit: "Plate Armour Knight", "Black Knight", "Great Helm Knight", "Brigandine Knight" and "Chain Mail Knight" by vinish.dev (https://vinish.dev/free-3d-models/knights), CC BY 4.0. Modified: built-in shields, straps, hip swords and the brigandine mace removed; combat clips added; armour and plumes recolored in game.
 
 | File | Source | License |
 |---|---|---|
-| `assets/knights/knight.glb` | KayKit Adventurers Knight by Kay Lousberg. Cape and pack weapons are hidden in game. License text: `assets/knights/KAYKIT-LICENSE.txt`. | CC0 1.0 |
+| `assets/knights/vinish/*.glb` | vinish.dev knight set. Each GLB keeps the credit in `asset.copyright`. Meshopt compressed, with a lower LOD. | CC BY 4.0 |
+| `assets/knights/meshopt_decoder.mjs` | meshoptimizer decoder by Arseny Kapoulkine | MIT |
+| `assets/knights/knight.glb` | KayKit Adventurers Knight by Kay Lousberg. Kept as the animation reference used while authoring clips. Not loaded in play. | CC0 1.0 |
 | `assets/env/sky_1k.hdr` | Poly Haven, `syferfontein_1d_clear_puresky` 1K HDR | CC0 1.0 |
 | `assets/env/forest_1k.hdr`, `desert_1k.hdr`, `volcano_1k.hdr`, `city_1k.hdr` | Poly Haven 1K HDR environments used per map | CC0 1.0 |
 | `assets/tex/sand_diff.jpg`, `sand_nor.jpg` | Poly Haven, `aerial_sand` 1K | CC0 1.0 |

@@ -43,6 +43,17 @@ function markFinale() {
 }
 export function updateCamera(dt) {
     markFinale();
+    if (G.killcam) {
+        const frame = G.killcam.frames[Math.min(G.killcam.frames.length - 1, Math.floor(G.killcam.i))];
+        const who = frame?.knights.find(k => k.id === G.killcam.victim) || frame?.knights[0];
+        if (who) {
+            const fx = Math.sin(who.yaw),
+                fz = Math.cos(who.yaw);
+            tmpV.set(who.x - fx * 3.4 + fz * 2.2, who.y + 1.7, who.z - fz * 3.4 - fx * 2.2);
+            tmpV2.set(who.x, who.y + 1.15, who.z);
+            return moveCamera(dt, 6);
+        }
+    }
     if (G.demo) {
         const a = G.clock * 0.13;
         camera.position.set(Math.sin(a) * 7.6, 2.9, Math.cos(a) * 7.6);
@@ -87,7 +98,7 @@ export function updateCamera(dt) {
     tmpV.set(who.pos.x - s * back - c * side, who.pos.y + up + Math.max(0, 4.1 - back) * 0.45, who.pos.z - c * back + s * side);
     const ahead = d * (tall ? 0.55 : 0.6);
     tmpV2.set(who.pos.x + s * ahead, who.pos.y + (tall ? 0.8 : 1.05), who.pos.z + c * ahead);
-    moveCamera(dt, me.alive ? 11 : 3);
+    moveCamera(dt, me.alive ? 14 : 3.4);
 }
 export function updateMarkers() {
     markFinale();

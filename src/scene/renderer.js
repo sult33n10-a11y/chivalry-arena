@@ -9,13 +9,13 @@ class GameCamera {
     constructor(babylonScene) {
         this._cam = new (B().FreeCamera)('cam', new (B().Vector3)(0, 2.6, -6), babylonScene);
         this._cam.minZ = 0.1;
-        this._cam.maxZ = 180;
+        this._cam.maxZ = 72;
         this._cam.fov = (56 * Math.PI) / 180;
         this.position = new Vector3(0, 2.6, -6);
         this.fov = 56;
         this.aspect = 1;
         this.near = 0.1;
-        this.far = 180;
+        this.far = 72;
         this.matrixWorldInverse = new Matrix4();
         this.projectionMatrix = new Matrix4();
         this._target = new Vector3(0, 1, 0);
@@ -75,7 +75,13 @@ class GameRenderer {
         this.toneMappingExposure = 1.02;
         this._pixelRatio = 1;
         this._dynScale = 1;
-        this._engine = new (B().Engine)(canvasEl, true, { preserveDrawingBuffer: true, stencil: true, powerPreference: 'high-performance' });
+        this._engine = new (B().Engine)(canvasEl, true, {
+            preserveDrawingBuffer: false,
+            stencil: false,
+            antialias: true,
+            powerPreference: 'high-performance',
+            doNotHandleContextLost: false
+        });
     }
     applyScale() {
         this._engine.setHardwareScalingLevel(this._dynScale / this._pixelRatio);

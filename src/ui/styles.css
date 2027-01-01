@@ -2682,6 +2682,27 @@ html.finale #banner {
 #start-overlay {
     overflow-y: auto;
 }
+#btn-play,
+#select-1v1,
+#select-4v4,
+#select-ffa,
+#btn-tourney,
+#btn-gear,
+#btn-online {
+    min-height: 48px;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+#btn-play:active,
+#select-1v1:active,
+#select-4v4:active,
+#select-ffa:active,
+#btn-tourney:active {
+    transform: scale(0.97);
+    filter: brightness(1.08);
+}
+#result-overlay.won .medieval-panel {
+    box-shadow: 0 0 40px rgba(232, 197, 107, 0.35);
+}
 #start-overlay,
 #start-overlay * {
     touch-action: pan-y;

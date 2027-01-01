@@ -7,6 +7,7 @@ export const BOTS_OFFER_MS = 45000;
 export function rankWindow(waited) {
     return waited < 15000 ? 2 : waited < 30000 ? 5 : Infinity;
 }
+// Same widening window for every mode, so a lobby still fills after a wait.
 const compatible = (a, b) => !a.members.some(m => b.blocked.includes(m.id)) && !b.members.some(m => a.blocked.includes(m.id));
 const rankOf = t => Math.max(...t.members.map(m => m.rank || 1));
 
@@ -18,7 +19,7 @@ export function findMatch(mode, tickets, now) {
         let size = first.members.length;
         for (const t of tickets) {
             if (t === first || size + t.members.length > cap || !group.every(g => compatible(g, t))) continue;
-            if (mode === 1 && Math.abs(rankOf(first) - rankOf(t)) > Math.max(rankWindow(now - first.since), rankWindow(now - t.since))) continue;
+            if (Math.abs(rankOf(first) - rankOf(t)) > Math.max(rankWindow(now - first.since), rankWindow(now - t.since))) continue;
             // two parties of two can face each other, or a party and two singles
             group.push(t);
             size += t.members.length;
@@ -30,15 +31,21 @@ export function findMatch(mode, tickets, now) {
 }
 // Team 0 takes slots 0 and 2, team 1 takes slots 1 and 3: a party stays together.
 export function assignSlots(mode, group) {
-    const slots = Array(6).fill(null);
-    if (mode !== 2) {
+    const slots = Array(8).fill(null);
+    if (mode !== 2 && mode !== 4) {
         group.flatMap(t => t.members).forEach((m, i) => (slots[i] = m.id));
         return slots;
     }
-    const free = [
-        [0, 2],
-        [1, 3]
-    ];
+    const free =
+        mode === 4
+            ? [
+                  [0, 2, 4, 6],
+                  [1, 3, 5, 7]
+              ]
+            : [
+                  [0, 2],
+                  [1, 3]
+              ];
     for (const t of [...group].sort((a, b) => b.members.length - a.members.length)) {
         const team = free[0].length >= free[1].length ? 0 : 1;
         for (const m of t.members) slots[(free[team].length ? free[team] : free[1 - team]).shift()] = m.id;

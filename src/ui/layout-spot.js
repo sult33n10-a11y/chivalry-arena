@@ -20,7 +20,8 @@ export function buttonHalf(id, screenW) {
         'btn-side-slash': sm ? 72 : 62,
         'btn-thrust': sm ? 72 : 62,
         'btn-parry': sm ? 70 : 60,
-        'btn-dash': sm ? 64 : 56
+        'btn-dash': sm ? 64 : 56,
+        'btn-crouch': sm ? 64 : 56
     };
     return (px[id] || 60) / 2;
 }

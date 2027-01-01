@@ -1,37 +1,38 @@
 // Rigged knight view. Combat state stays in combat/knight.js.
-// Model: KayKit Adventurers Knight, CC0. Cape and the pack weapons stay hidden.
+// Bodies: vinish.dev knight set, CC BY 4.0. Built-in shields and hip weapons are removed.
 import { Knight, fighters } from '../combat/knight.js';
+import { emit } from '../combat/hooks.js';
 import { angDiff, clamp } from '../core/math.js';
 import { G } from '../core/shared.js';
-import { WEAPONS } from '../data/weapons.js';
+import { knightById } from '../data/cosmetics.js';
 import { TUNE } from '../data/tune.js';
+import { gearWeight } from '../data/weapons.js';
+import { sfx } from '../audio/sfx.js';
 import { sceneVerdict, sceneWinner } from '../match/verdict.js';
 import { TEAM, steel } from './knight-assets.js';
 import { scene } from './renderer.js';
 import { getTerrainHeight } from './arena.js';
 import { shadowGen } from './lighting.js';
 import { buildShield, buildWeapon } from './weapon-models.js';
+import { spawnSandRipple } from './particles.js';
+
+function emitRipple(k) {
+    if (G.quality === 0) return;
+    spawnSandRipple(k.pos.x, k.pos.z);
+}
 import { applyLook } from './looks.js';
 
 const B = () => globalThis.BABYLON;
-let container = null;
-const SCALE = 0.78;
-const WALK_MPS = 0.65;
-const RUN_MPS = 2.82;
+const containers = new Map();
+const loading = new Map();
+const SCALE = 1;
+const WALK_MPS = 1.35;
+const RUN_MPS = 3.4;
 const LOOP = /Idle|Walk|Run|Block|Cheer|Lie_Idle/;
-const HIDE = /Cape|Icosphere|1H_Sword|2H_Sword|Shield|Badge/;
+const HIDE = /Shield|Wood_Shaft|Cape/;
 
 function groupNamed(k, name) {
     return k.groups?.find(g => g.name === name || g.name.startsWith(name + '-')) || null;
-}
-
-function stopAll(k) {
-    if (!k.groups) return;
-    for (const g of k.groups) {
-        g.stop();
-        g.setWeightForAllAnimatables?.(1);
-    }
-    k.blend = null;
 }
 
 function playOne(k, name, loop, speedRatio = 1, restart = false) {
@@ -45,12 +46,12 @@ function playOne(k, name, loop, speedRatio = 1, restart = false) {
         if (g === next) continue;
         if (g.isPlaying) {
             g.enableBlending = true;
-            g.blendingSpeed = 0.16;
+            g.blendingSpeed = 0.12;
             g.stop();
         }
     }
     next.enableBlending = true;
-    next.blendingSpeed = 0.18;
+    next.blendingSpeed = 0.14;
     next.start(loop, speedRatio);
     if (restart) next.goToFrame(next.from);
     k.clip = name;
@@ -70,10 +71,8 @@ function localMove(k) {
 
 function blendClips(k, weights, speedRatio) {
     const key = weights.map(w => w[0] + w[1].toFixed(2)).join();
+    for (const g of k.groups) g.setWeightForAllAnimatables?.(0);
     let lead = null;
-    for (const g of k.groups) {
-        g.setWeightForAllAnimatables?.(0);
-    }
     for (const [name, w] of weights) {
         if (w < 0.04) continue;
         const g = groupNamed(k, name);
@@ -85,10 +84,6 @@ function blendClips(k, weights, speedRatio) {
         g.setWeightForAllAnimatables?.(w);
         if (!lead || w > (lead.w || 0)) lead = { g, w };
     }
-    if (lead && k.lead && k.lead !== lead.g && k.lead.isPlaying) {
-        const frame = k.lead.animatables?.[0]?.masterFrame ?? lead.g.from;
-        lead.g.goToFrame(frame);
-    }
     k.lead = lead?.g || null;
     k.blend = 'loco';
     k.clip = key;
@@ -96,9 +91,9 @@ function blendClips(k, weights, speedRatio) {
 
 function weaponFamily(k) {
     const id = k.loadout?.weapon;
-    if (id === 'spear' || id === 'halberd') return 'pole';
-    if (id === 'axe' || id === 'maul' || id === 'greatsword' || id === 'longsword') return '2h';
-    if (id === 'dagger') return 'dagger';
+    if (id === 'spear' || id === 'halberd' || id === 'glaive' || id === 'javelin') return 'pole';
+    if (id === 'axe' || id === 'maul' || id === 'greatsword' || id === 'longsword' || id === 'zweihander') return '2h';
+    if (id === 'dagger' || id === 'rapier') return 'dagger';
     return '1h';
 }
 
@@ -141,6 +136,7 @@ function combatClip(k) {
     if ((G.phase === 'end' || G.phase === 'over') && winner === k) return { name: 'Cheer', loop: true, sync: false };
     if (!k.alive || k.st === 'dead') return { name: 'Death_A', loop: false, sync: true };
     if (k.st === 'dash') return { name: dodgeClip(k), loop: false, sync: true };
+    if (k.st === 'crouch') return { name: 'Idle', loop: true, sync: false };
     if (k.st === 'stun') return { name: 'Hit_B', loop: false, sync: true };
     if (k.st === 'hit') return { name: hitClip(k), loop: false, sync: true };
     if (k.st === 'heal') return { name: 'Use_Item', loop: false, sync: true };
@@ -155,8 +151,10 @@ function combatClip(k) {
 }
 
 function bone(root, name) {
-    return root.getChildTransformNodes?.(false).find(n => n.name === name || n.name.startsWith(name + '-')) || null;
+    const nodes = root.getChildTransformNodes?.(false) || [];
+    return nodes.find(n => n.name === name || n.name.startsWith(name + '-')) || null;
 }
+
 function fitToBone(node, boneNode) {
     if (!boneNode) return;
     boneNode.computeWorldMatrix(true);
@@ -164,13 +162,27 @@ function fitToBone(node, boneNode) {
     node.scaling.setAll(1 / Math.max(s, 0.001));
 }
 
+function gripWeapon(sword) {
+    // Hand_R local +Y points back along the forearm. Flip the blade so it
+    // leaves the fist forward, with the crossguard seated in the gauntlet.
+    sword.rotationQuaternion = null;
+    sword.rotation.set(Math.PI, 0, 0);
+    sword.position.set(0.01, -0.03, 0.02);
+}
+
+function mountShield(shield) {
+    // LowerArm_L: the shield face looks out from the vambrace, gauntlet behind it.
+    shield.rotationQuaternion = null;
+    shield.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    shield.position.set(0.02, 0.02, 0.18);
+}
+
 function attachGear(k) {
-    const hand = bone(k.model, 'handslot.r') || bone(k.model, 'hand.r');
-    const arm = bone(k.model, 'hand.l') || bone(k.model, 'lowerarm.l');
+    const hand = bone(k.model, 'Hand_R');
+    const arm = bone(k.model, 'LowerArm_L') || bone(k.model, 'Hand_L');
     k.sword = new (B().TransformNode)('sword', scene);
     k.sword.parent = hand || k.model;
-    // Blade is built along +Y; pitch it up out of the fist so the guard sits in the hand.
-    k.sword.rotation.set(Math.PI / 2, 0, 0);
+    gripWeapon(k.sword);
     fitToBone(k.sword, hand);
     buildWeapon(k.loadout.weapon, k.sword);
     if (k.loadout.shield !== 'none') {
@@ -179,10 +191,91 @@ function attachGear(k) {
         mount.parent = arm || k.model;
         fitToBone(mount, arm);
         k.shield.parent = mount;
-        k.shield.rotation.set(Math.PI / 2, 0, 0);
-        k.shield.position.set(0, 0.02, 0.04);
+        mountShield(k.shield);
         k.shieldMount = mount;
     }
+}
+
+function skinFile(k) {
+    const id = k.pendingLook?.look?.knight || k.knightId || 'plate';
+    const file = knightById(id).file;
+    const lod = G.quality === 0 ? '-lod' : '';
+    return { id, file: file + lod };
+}
+
+export function preloadSkin(file) {
+    return loadSkin(file);
+}
+
+function loadSkin(file) {
+    if (containers.has(file)) return Promise.resolve(containers.get(file));
+    if (loading.has(file)) return loading.get(file);
+    const job = B()
+        .SceneLoader.LoadAssetContainerAsync('assets/knights/vinish/', file + '.glb', scene)
+        .then(c => {
+            containers.set(file, c);
+            loading.delete(file);
+            return c;
+        })
+        .catch(err => {
+            loading.delete(file);
+            console.error(err);
+        });
+    loading.set(file, job);
+    return job;
+}
+
+function dress(k, container) {
+    if (k.model) {
+        k.model.dispose();
+        k.model = null;
+    }
+    k.teamRing?.dispose();
+    k.teamRing = null;
+    k.sword = null;
+    k.shield = null;
+    k.shieldMount = null;
+    k.plumeMesh = null;
+    const inst = container.instantiateModelsToScene(n => n + '-' + k.id + '-' + k.slot, false);
+    k.model = inst.rootNodes[0];
+    k.model.parent = k.root;
+    k.model.scaling.setAll(SCALE);
+    k.model.rotation.y = 0;
+    k.groups = inst.animationGroups;
+    for (const g of k.groups) {
+        g.stop();
+        g.enableBlending = true;
+        g.blendingSpeed = 0.08;
+    }
+    k.metalMeshes = [];
+    for (const mesh of k.model.getChildMeshes()) {
+        const matName = mesh.material?.name || '';
+        if (HIDE.test(mesh.name) || HIDE.test(matName)) {
+            mesh.setEnabled(false);
+            continue;
+        }
+        mesh.receiveShadows = true;
+        if (shadowGen && mesh.getTotalVertices() > 40) shadowGen.addShadowCaster(mesh);
+        if (mesh.material) mesh.material = mesh.material.clone(mesh.material.name + k.slot);
+        k.metalMeshes.push(mesh);
+    }
+    attachGear(k);
+    const ring = B().MeshBuilder.CreateTorus('team-ring', { diameter: 0.9, thickness: 0.045, tessellation: 20 }, scene);
+    const ringMat = new (B().PBRMaterial)('team-ring-mat', scene);
+    const spark = (TEAM[k.team] || TEAM.blue).spark;
+    ringMat.albedoColor = new (B().Color3)(((spark >> 16) & 255) / 255, ((spark >> 8) & 255) / 255, (spark & 255) / 255);
+    ringMat.emissiveColor = ringMat.albedoColor.scale(0.45);
+    ringMat.metallic = 0.1;
+    ringMat.roughness = 0.5;
+    ring.material = ringMat;
+    ring.parent = k.root;
+    ring.position.y = 0.03;
+    k.teamRing = ring;
+    k.tabards = [];
+    k.ready = true;
+    k.lookKey = '';
+    const pending = k.pendingLook;
+    applyLook(k, pending?.look ?? null, pending || {});
 }
 
 export function setup1() {
@@ -205,65 +298,58 @@ export function setup1() {
         this.arms = [-1, 1].map(() => ({ pad: { scale: { x: 1 } } }));
         this.plume = { visible: true, scale: { x: 1 } };
         this.helmetExtra = null;
-        const place = () => {
-            if (!container) return;
-            const inst = container.instantiateModelsToScene(n => n + '-' + this.id + '-' + this.slot, false);
-            this.model = inst.rootNodes[0];
-            this.model.parent = this.root;
-            this.model.scaling.setAll(SCALE);
-            this.model.rotation.y = 0;
-            this.groups = inst.animationGroups;
-            for (const g of this.groups) {
-                g.stop();
-                g.enableBlending = true;
-                g.blendingSpeed = 0.08;
-            }
-            for (const mesh of this.model.getChildMeshes()) {
-                if (HIDE.test(mesh.name)) {
-                    mesh.setEnabled(false);
-                    continue;
-                }
-                mesh.receiveShadows = true;
-                if (shadowGen && mesh.getTotalVertices() > 40) shadowGen.addShadowCaster(mesh);
-                if (mesh.material) {
-                    mesh.material = mesh.material.clone(mesh.material.name + this.slot);
-                    if (mesh.material.metallic !== undefined) {
-                        mesh.material.metallic = 0.55;
-                        mesh.material.roughness = 0.42;
-                        mesh.material.environmentIntensity = 1.05;
-                    }
-                }
-                this.metalMeshes.push(mesh);
-            }
-            attachGear(this);
-            const tab = B().MeshBuilder.CreatePlane('tabard', { width: 0.34, height: 0.48 }, scene);
-            const cloth = new (B().PBRMaterial)('tab', scene);
-            const spark = (TEAM[this.team] || TEAM.blue).spark;
-            cloth.albedoColor = new (B().Color3)(((spark >> 16) & 255) / 255, ((spark >> 8) & 255) / 255, (spark & 255) / 255);
-            cloth.metallic = 0;
-            cloth.roughness = 0.88;
-            cloth.backFaceCulling = false;
-            tab.material = cloth;
-            const torso = bone(this.model, 'chest') || this.model;
-            const tabMount = new (B().TransformNode)('tabard-mount', scene);
-            tabMount.parent = torso;
-            fitToBone(tabMount, torso);
-            tab.parent = tabMount;
-            tab.position.set(0, -0.18, 0.22);
-            this.tabards = [tab];
-            this.ready = true;
-            const pending = this.pendingLook;
-            applyLook(this, pending?.look ?? null, pending || {});
-        };
-        if (container) place();
-        else
-            B()
-                .SceneLoader.LoadAssetContainerAsync('assets/knights/', 'knight.glb', scene)
-                .then(c => {
-                    container = c;
-                    place();
-                })
-                .catch(err => console.error(err));
+        this.knightId = 'plate';
+        const want = skinFile(this);
+        this.knightId = want.id;
+        loadSkin(want.file).then(container => {
+            if (container && this.root) dress(this, container);
+        });
+    };
+    K.prototype.wear = function wear(knightId) {
+        const next = knightById(knightId).id;
+        if (this.knightId === next && this.model) return;
+        this.knightId = next;
+        this.ready = false;
+        const want = skinFile(this);
+        loadSkin(want.file).then(container => {
+            if (container && this.root) dress(this, container);
+        });
+    };
+    K.prototype.restoreGear = function restoreGear() {
+        if (this.shield) this.shield.setEnabled(true);
+        if (this.shieldMount) this.shieldMount.setEnabled(true);
+        for (const mesh of this.helmMeshes || []) mesh.setEnabled(true);
+        if (this.plumeMesh && this.plume?.visible !== false) this.plumeMesh.setEnabled(true);
+        this.shieldCrack?.dispose();
+        this.shieldCrack = null;
+    };
+    K.prototype.showGearWear = function showGearWear(kind) {
+        if (kind === 'crack' && this.shield && !this.shieldCrack) {
+            const crack = B().MeshBuilder.CreateBox('shield-crack', { width: 0.04, height: 0.28, depth: 0.02 }, scene);
+            const mat = new (B().StandardMaterial)('crack', scene);
+            mat.disableLighting = true;
+            mat.emissiveColor = new (B().Color3)(0.08, 0.05, 0.03);
+            crack.material = mat;
+            crack.parent = this.shield;
+            crack.position.set(0.04, 0.02, 0.03);
+            crack.rotation.z = 0.5;
+            this.shieldCrack = crack;
+        }
+        if (kind === 'break') {
+            this.shield?.setEnabled(false);
+            this.shieldMount?.setEnabled(false);
+        }
+        if (kind === 'helmet') {
+            this.helmMeshes = (this.metalMeshes || []).filter(mesh => {
+                const key = (mesh.name || '') + (mesh.material?.name || '');
+                if (/Face_|Skin_|Hair_|Plume/i.test(key)) return false;
+                mesh.computeWorldMatrix?.(true);
+                const y = mesh.getBoundingInfo?.().boundingBox.centerWorld.y ?? 0;
+                return y > (this.root?.position.y || 0) + 1.42;
+            });
+            for (const mesh of this.helmMeshes) mesh.setEnabled(false);
+            this.plumeMesh?.setEnabled(false);
+        }
     };
     K.prototype.mountWeapon = function mountWeapon() {
         if (!this.sword) return;
@@ -273,14 +359,13 @@ export function setup1() {
         this.shield = null;
         if (this.loadout.shield !== 'none') {
             this.shield = buildShield(this.loadout.shield);
-            const arm = this.model && (bone(this.model, 'hand.l') || bone(this.model, 'lowerarm.l') || this.model);
+            const arm = this.model && (bone(this.model, 'LowerArm_L') || bone(this.model, 'Hand_L') || this.model);
             this.shieldMount?.dispose();
             const mount = new (B().TransformNode)('shield-mount', scene);
             mount.parent = arm;
             fitToBone(mount, arm);
             this.shield.parent = mount;
-            this.shield.rotation.set(Math.PI / 2, 0, 0);
-            this.shield.position.set(0, 0.02, 0.04);
+            mountShield(this.shield);
             this.shieldMount = mount;
         }
     };
@@ -298,6 +383,30 @@ export function setup1() {
             this.root.position.y += 0.15;
         } else this.root.rotation.x = 0;
         if (!this.ready) return;
+        const load = gearWeight(this.loadout, this.knightId);
+        const stride = TUNE.weight.lightStride + (TUNE.weight.heavyStride - TUNE.weight.lightStride) * load;
+        if (this.model) {
+            const duck = this.st === 'crouch' ? Math.sin(Math.min(1, this.t / Math.max(0.08, this.dur)) * Math.PI) : 0;
+            this.model.position.y += ((duck ? -0.34 : 0) - this.model.position.y) * (1 - Math.exp(-14 * dt));
+            this.model.rotation.x += ((duck ? 0.22 : 0) - this.model.rotation.x) * (1 - Math.exp(-14 * dt));
+        }
+        const speed = Math.hypot(this.vel.x, this.vel.z);
+        const wind = Math.sin(G.clock * 1.15 + this.slot) * 0.5 + Math.sin(G.clock * 2.4) * 0.25;
+        const sway = wind * 0.16 + Math.min(0.28, speed * 0.06);
+        if (this.plumeMesh) {
+            this.plumeMesh.rotation.z = sway;
+            this.plumeMesh.rotation.x = -0.28 - Math.min(0.22, speed * 0.05);
+        }
+        if (this.tabard) this.tabard.rotation.x = 0.08 + sway * 0.7 + Math.min(0.2, speed * 0.04);
+        this.stepAcc = (this.stepAcc || 0) + Math.hypot(this.vel.x, this.vel.z) * dt;
+        const strideLen = 0.72 + load * 0.28;
+        if (this.stepAcc > strideLen && this.alive) {
+            this.stepAcc = 0;
+            const gain = TUNE.weight.lightStep + (TUNE.weight.heavyStep - TUNE.weight.lightStep) * load;
+            sfx.playStep?.(this.pos, gain);
+            emit('dust', { pos: this.pos, strength: 0.45 + load, dir: this.vel });
+            if (load > 0.45) emitRipple(this);
+        }
         const combat = combatClip(this);
         if (combat) {
             const g = groupNamed(this, combat.name);
@@ -321,7 +430,7 @@ export function setup1() {
         }
         const run = move.speed > 2.15;
         const mps = run ? RUN_MPS : WALK_MPS;
-        const speedRatio = clamp(move.speed / mps, 0.7, 2.4);
+        const speedRatio = clamp((move.speed / mps) * stride, 0.55, 2.4);
         const fwd = move.fwd / move.speed;
         const side = move.side / move.speed;
         const weights = [];

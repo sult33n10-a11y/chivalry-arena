@@ -38,8 +38,10 @@ export function applyQuality() {
         const size = q.shadow;
         if (shadowGen.mapSize !== size) shadowGen.mapSize = size;
     }
-    torchLights.forEach((t, i) => t.light.setEnabled(q.torches > 0 && i % Math.max(1, Math.floor(8 / Math.max(1, q.torches))) === 0));
-    if (glow) glow.intensity = G.quality >= 2 ? 0.5 : G.quality === 1 ? 0.22 : 0;
+    torchLights.forEach((t, i) => t.light.setEnabled(t.lava ? G.quality > 0 : q.torches > 0 && i % Math.max(1, Math.floor(8 / Math.max(1, q.torches))) === 0));
+    if (glow) glow.intensity = G.quality >= 2 ? 0.62 : G.quality === 1 ? 0.22 : 0;
+    scene.imageProcessingConfiguration.toneMappingEnabled = true;
+    scene.imageProcessingConfiguration.exposure = G.quality >= 2 ? 1.08 : 1.02;
     const map = MAPS[current || 'arena'];
     if (!q.fog) scene.fog = null;
     else scene.fog = { color: map.fog.color, density: map.fog.density };
@@ -54,9 +56,9 @@ export function tickResolution(dt) {
     const fps = dynFrames / dynAcc;
     dynAcc = 0;
     dynFrames = 0;
-    const floor = G.quality === 0 ? 1.55 : G.quality === 1 ? 1.35 : 1.2;
-    if (fps < 48) dyn = Math.min(floor, dyn + 0.06);
-    else if (fps > 57) dyn = Math.max(1, dyn - 0.03);
+    const floor = G.quality === 0 ? 1.7 : G.quality === 1 ? 1.45 : 1.25;
+    if (fps < 54) dyn = Math.min(floor, dyn + 0.08);
+    else if (fps >= 59) dyn = Math.max(1, dyn - 0.04);
     renderer.setDynamicScale(dyn);
 }
 
@@ -89,9 +91,9 @@ export function setup1() {
     touch = matchMedia('(pointer: coarse)').matches;
     deviceTier = detectTier();
     QUALITY = [
-        { name: 'خفيفة', pr: 1, shadow: 0, torches: 0, fx: 0.45, fog: false },
-        { name: 'متوسطة', pr: 1.25, shadow: 1024, torches: 2, fx: 0.8, fog: true },
-        { name: 'فائقة', pr: 1.75, shadow: 2048, torches: 4, fx: 1, fog: true }
+        { name: 'خفيفة', pr: 1, shadow: 0, torches: 0, fx: 0.45, fog: false, sparks: 6, lights: 2, dust: 4 },
+        { name: 'متوسطة', pr: 1.25, shadow: 1024, torches: 2, fx: 0.8, fog: true, sparks: 10, lights: 3, dust: 7 },
+        { name: 'فائقة', pr: 1.75, shadow: 2048, torches: 4, fx: 1, fog: true, sparks: 16, lights: 5, dust: 10 }
     ];
     const saved = store.get('quality', '');
     G.quality = saved === '' ? deviceTier : +saved;

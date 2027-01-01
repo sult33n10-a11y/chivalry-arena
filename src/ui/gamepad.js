@@ -11,10 +11,11 @@ export const ACTION_NAMES = {
     thrust: 'طعن',
     parry: 'صد',
     dash: 'تفادي',
+    crouch: 'انحناء',
     swap: 'تبديل التركيز',
     bandage: 'ضمادة'
 };
-export const DEFAULT_PAD = { side: 5, overhead: 7, thrust: 3, parry: 4, dash: 0, swap: 11, bandage: 12 };
+export const DEFAULT_PAD = { side: 5, overhead: 7, thrust: 3, parry: 4, dash: 0, crouch: 1, swap: 11, bandage: 12 };
 export const BUTTON_NAMES = ['A', 'B', 'X', 'Y', 'L1', 'R1', 'L2', 'R2', 'Select', 'Options', 'L3', 'R3', '▲', '▼', '◀', '▶'];
 const HINTS = {
     side: 'btn-side-slash',
@@ -22,6 +23,7 @@ const HINTS = {
     thrust: 'btn-thrust',
     parry: 'btn-parry',
     dash: 'btn-dash',
+    crouch: 'btn-crouch',
     swap: 'btn-swap-lock',
     bandage: 'btn-bandage'
 };

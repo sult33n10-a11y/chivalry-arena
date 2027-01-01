@@ -4,8 +4,9 @@ import { flush } from './profile.js';
 import { setSelfId } from './transport.js';
 import { showRecovery } from '../ui/account.js';
 import { voice, voiceRoute } from '../audio/voice.js';
+import { G } from '../core/shared.js';
 import { $, store } from '../core/storage.js';
-import { hideResult, startDemo } from '../match/match.js';
+import { abandonMatch, hideResult, startDemo } from '../match/match.js';
 import { capOf } from '../match/state.js';
 import { cleanName, net, netFail, netMsg, num, send } from './common.js';
 import { utf8 } from './mqtt.js';
@@ -231,6 +232,7 @@ export function leaveRoom(keepMsg, keepRecord) {
     if (!room) return;
     net.unsub.forEach(f => f());
     const was = net.live;
+    if (was && G.phase !== 'over') abandonMatch('quit');
     if (was) {
         voice.stop();
         try {

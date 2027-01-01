@@ -6,7 +6,6 @@ import { angDiff, clamp, rand } from '../core/math.js';
 import { G } from '../core/shared.js';
 import { net } from '../net/common.js';
 import { current, obstaclePillars, voxelBlocks } from '../scene/arena.js';
-import { MAPS } from '../data/maps.js';
 
 export let DIFF;
 
@@ -49,15 +48,21 @@ export function think(k, dt) {
         ai.seen = key;
         if (switched) {
             if (Math.random() >= D.reread) continue; // لم ينتبه للتبديل: يبقى توقيته القديم
-            ai.parryAt = ai.dashAt = -1;
+            ai.parryAt = ai.dashAt = ai.crouchAt = -1;
         }
         const eta = e.dur - e.t + 0.08,
             roll = Math.random(),
             // A short windup is harder to read, so a fast light weapon lands more of its weaker hits.
             read = clamp(0.62 + 0.38 * WEAPONS[e.loadout.weapon].windup, 0.72, 1.12),
             parry = D.parry * read;
-        if (roll < parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
-        else if (roll < parry + D.dodge) ai.dashAt = Math.max(0.12, eta - 0.1);
+        const side = e.attack === 'left' || e.attack === 'right';
+        const lead = Math.random() < D.perfect ? rand(0.04, 0.09) : rand(0.1, 0.2);
+        if (roll < parry + D.dodge) {
+            if (side) ai.crouchAt = Math.max(0.06, eta - lead);
+            else if (e.attack === 'overhead') ai.dashAt = Math.max(0.06, eta - lead);
+            else if (k.shieldBroken) ai.dashAt = Math.max(0.06, eta - lead);
+            else ai.parryAt = Math.max(0.06, eta - lead);
+        }
     }
     if (ai.parryAt >= 0 && (ai.parryAt -= dt) < 0) {
         ai.parryAt = -1;
@@ -70,6 +75,10 @@ export function think(k, dt) {
         ai.dashAt = -1;
         k.dash(-dx / dist + (dz / dist) * ai.side, -dz / dist - (dx / dist) * ai.side);
     }
+    if (ai.crouchAt >= 0 && (ai.crouchAt -= dt) < 0) {
+        ai.crouchAt = -1;
+        k.crouch();
+    }
     if (k.st === 'parry' && (ai.release -= dt) < 0) k.endParry();
     if (k.st === 'windup' && ai.morphAt > 0 && k.t > ai.morphAt) {
         ai.morphAt = -1;
@@ -78,7 +87,8 @@ export function think(k, dt) {
     }
     if (k.st === 'windup' && ai.feintAt > 0 && k.t > ai.feintAt) {
         ai.feintAt = -1;
-        k.parry();
+        if (k.shieldBroken) k.dash(-dx / dist, -dz / dist);
+        else k.parry();
         ai.next = 0.12;
     }
 
@@ -89,7 +99,10 @@ export function think(k, dt) {
     if (k.st === 'idle' && ai.next <= 0 && !crowd && !opening && ai.parryAt < 0) {
         if (dist < 2.45 * reach && k.stam > 26) {
             const r = Math.random();
-            k.strike(T.st === 'stun' ? 'overhead' : r < 0.27 ? 'right' : r < 0.54 ? 'left' : r < 0.77 ? 'overhead' : 'thrust');
+            const sig = WEAPONS[k.loadout.weapon].signature;
+            const pick = sig === 'thrust' ? 'thrust' : sig === 'overhead' ? 'overhead' : r < 0.5 ? 'right' : 'left';
+            const press = T.shieldBroken ? 0.78 : 0.62;
+            k.strike(T.st === 'stun' ? 'overhead' : r < press ? pick : r < 0.86 ? 'right' : r < 0.93 ? 'overhead' : 'thrust');
             k.holding = Math.random() < D.heavy ? k.attack : null;
             ai.feintAt = Math.random() < D.feint ? k.dur * 0.55 : -1;
             ai.morphAt = Math.random() < D.morph ? k.dur * rand(0.2, 0.55) : -1;
@@ -126,12 +139,6 @@ export function think(k, dt) {
     };
     obstaclePillars.forEach(p => avoid(p.x, p.z, 2.4));
     voxelBlocks.forEach(b => avoid(b.position.x, b.position.z, 1.5));
-    // stay off the lava
-    const out = Math.hypot(k.pos.x, k.pos.z);
-    if (G.effects !== false && MAPS[current].special?.type === 'lava' && out > MAPS[current].special.inner - 1) {
-        mx -= (k.pos.x / out) * 1.5;
-        mz -= (k.pos.z / out) * 1.5;
-    }
     const l = Math.hypot(mx, mz);
     if (l > 1) {
         mx /= l;

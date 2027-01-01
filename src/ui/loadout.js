@@ -2,7 +2,7 @@
 import { Knight } from '../combat/knight.js';
 import { G } from '../core/shared.js';
 import { $, store } from '../core/storage.js';
-import { CLOTHS, METALS, SKINS, owns, priceOf } from '../data/cosmetics.js';
+import { CLOTHS, KNIGHTS, METALS, PLUMES, SKINS, owns, priceOf } from '../data/cosmetics.js';
 import { mastery } from '../data/progression.js';
 import { RANKS, rankNeeding, unlockedShields, unlockedWeapons } from '../data/ranks.js';
 import { SHIELDS, WEAPONS, guardOf, rawDamage, strikeStats } from '../data/weapons.js';
@@ -65,7 +65,7 @@ function tryOrBuy(kind, id, key) {
     const p = localProfile();
     if (owns(p, kind, id)) {
         trial = null;
-        chooseLook(key === 'skin' ? { skin: id, cloth: null } : { ...p.look, [key]: id });
+        chooseLook(key === 'skin' ? { ...p.look, skin: id, cloth: null } : { ...p.look, [key]: id });
         sync();
         return draw();
     }
@@ -84,22 +84,22 @@ function draw() {
     $('gear-gold').textContent = `الذهب: ${p.gold}`;
     $('gear-weapons').replaceChildren(
         ...Object.entries(WEAPONS).map(([id, w]) => {
-            const locked = !unlockedWeapons().includes(id);
+            const locked = !unlockedWeapons(p).includes(id);
             return chip(`${w.name}${locked ? ' 🔒' : ' · ' + mastery(p, id)}`, {
                 pressed: now.weapon === id,
                 locked,
-                run: () => (locked ? say(lockText('weapons', id)) : (chooseLoadout({ ...now, weapon: id }), sync(), draw()))
+                run: () => (locked ? tryOrBuy('weapon', id, 'weapon') : (chooseLoadout({ ...now, weapon: id }), sync(), draw()))
             });
         })
     );
     const twoHands = WEAPONS[now.weapon].hands === 2;
     $('gear-shields').replaceChildren(
         ...['none', ...Object.keys(SHIELDS)].map(id => {
-            const locked = id !== 'none' && !unlockedShields().includes(id);
+            const locked = id !== 'none' && !unlockedShields(p).includes(id);
             const b = chip((id === 'none' ? 'بلا درع' : SHIELDS[id].name) + (locked ? ' 🔒' : ''), {
                 pressed: now.shield === id,
                 locked,
-                run: () => (locked ? say(lockText('shields', id)) : (chooseLoadout({ ...now, shield: id }), sync(), draw()))
+                run: () => (locked ? tryOrBuy('shield', id, 'shield') : (chooseLoadout({ ...now, shield: id }), sync(), draw()))
             });
             b.disabled = twoHands && id !== 'none';
             return b;
@@ -108,6 +108,32 @@ function draw() {
     $('gear-two').classList.toggle('hidden', !twoHands);
     bars(now);
     $('gear-trait').textContent = WEAPONS[now.weapon].trait || '';
+    $('gear-knights').replaceChildren(
+        ...KNIGHTS.map(k =>
+            chip(k.name + (owns(p, 'knight', k.id) ? '' : ' 🔒'), {
+                pressed: (look.knight || 'plate') === k.id,
+                locked: !owns(p, 'knight', k.id),
+                run: () => tryOrBuy('knight', k.id, 'knight')
+            })
+        )
+    );
+    $('gear-plumes').replaceChildren(
+        ...PLUMES.map(c => {
+            const b = chip('', {
+                pressed: (look.plume || 'crimson') === c.id,
+                run: () => {
+                    trial = null;
+                    chooseLook({ ...p.look, plume: c.id });
+                    sync();
+                    draw();
+                }
+            });
+            b.className = 'swatch';
+            b.style.background = '#' + c.color.toString(16).padStart(6, '0');
+            b.setAttribute('aria-label', c.name);
+            return b;
+        })
+    );
     $('gear-skins').replaceChildren(
         ...SKINS.map(s =>
             chip(s.name + (owns(p, 'skin', s.id) ? '' : ' 🔒'), {
@@ -167,7 +193,9 @@ function randomize() {
         skin: any(SKINS.filter(s => owns(p, 'skin', s.id))).id,
         cloth: any(CLOTHS.filter(c => owns(p, 'cloth', c.id))).id,
         cloth2: any(CLOTHS.filter(c => owns(p, 'cloth', c.id))).id,
-        metal: any(METALS.filter(c => owns(p, 'metal', c.id))).id
+        metal: any(METALS.filter(c => owns(p, 'metal', c.id))).id,
+        knight: any(KNIGHTS).id,
+        plume: any(PLUMES).id
     });
     trial = null;
     sync();

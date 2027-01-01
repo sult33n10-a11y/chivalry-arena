@@ -326,6 +326,19 @@ function buildVolcano() {
     lava.material = lavaMat;
     lava.parent = world;
     glow?.addIncludedOnlyMesh(lava);
+    if (G.quality > 0) {
+        for (const [x, z] of [
+            [ARENA_RADIUS + 1.2, 0],
+            [-(ARENA_RADIUS + 1.2), 0]
+        ]) {
+            const light = new (B().PointLight)('lavaLight', new (B().Vector3)(x, 0.8, z), scene);
+            light.diffuse = new (B().Color3)(1, 0.32, 0.06);
+            light.intensity = 1.4;
+            light.range = 9;
+            light.shadowEnabled = false;
+            torchLights.push({ light, phase: Math.random() * 6, lava: true });
+        }
+    }
     const positions = [];
     for (let i = 0; i < 70; i++) positions.push((Math.random() - 0.5) * 24, Math.random() * 8, (Math.random() - 0.5) * 24);
     ash = {
@@ -405,6 +418,89 @@ export function buildArena() {
     else if (current === 'desert') buildDesert();
     else if (current === 'volcano') buildVolcano();
     else buildCity();
+    encloseArena();
+    plantGrass(map);
+}
+
+// Closed fighting ring. Walls sit just outside the play radius so the horizon is stone, trees or rock, not an open backdrop.
+function encloseArena() {
+    const theme = {
+        arena: { wall: 0x8a7a62, cap: 0x6e624e, h: 4.6, tex: stoneTex },
+        forest: { wall: 0x4a5340, cap: 0x2c4324, h: 5.2, tex: stoneTex },
+        desert: { wall: 0x9a7d55, cap: 0x7a6244, h: 5.4, tex: stoneTex },
+        volcano: { wall: 0x2a2426, cap: 0x1a1618, h: 5.8, tex: stoneTex },
+        city: { wall: 0x5a5248, cap: 0x3e3832, h: 6.2, tex: stoneTex }
+    }[current] || { wall: 0x8a7a62, cap: 0x6e624e, h: 4.6, tex: stoneTex };
+    const wallMat = pbr('ringWall', theme.tex, theme.wall, 0.9, 0.03);
+    const capMat = pbr('ringCap', theme.tex, theme.cap, 0.88, 0.03);
+    const wallSrc = B().MeshBuilder.CreateBox('ringWallSrc', { width: 3.6, height: theme.h, depth: 1.15 }, scene);
+    wallSrc.material = wallMat;
+    const capSrc = B().MeshBuilder.CreateBox('ringCapSrc', { width: 3.8, height: 0.42, depth: 1.35 }, scene);
+    capSrc.material = capMat;
+    const walls = [],
+        caps = [];
+    ring(22, ARENA_RADIUS + 2.2, (x, z, a) => {
+        const y = getTerrainHeight(x, z);
+        walls.push({ x, y: y + theme.h / 2, z, yaw: -a });
+        caps.push({ x, y: y + theme.h + 0.15, z, yaw: -a });
+    });
+    stamp(wallSrc, walls);
+    stamp(capSrc, caps);
+    if (current === 'forest') {
+        const trunk = B().MeshBuilder.CreateCylinder('ringTrunk', { height: 7.4, diameterTop: 0.28, diameterBottom: 0.55, tessellation: 7 }, scene);
+        trunk.material = pbr('ringBark', barkTex, 0x3a2a1c, 0.92, 0.02);
+        const crown = B().MeshBuilder.CreateSphere('ringCrown', { diameter: 3.1, segments: 5 }, scene);
+        crown.material = pbr('ringLeaf', null, 0x2a4022, 0.95, 0);
+        const trunks = [],
+            crowns = [];
+        ring(18, ARENA_RADIUS + 3.6, (x, z, a) => {
+            const y = getTerrainHeight(x, z);
+            trunks.push({ x, y: y + 3.7, z, yaw: a });
+            crowns.push({ x, y: y + 6.3, z, yaw: a });
+        });
+        stamp(trunk, trunks);
+        stamp(crown, crowns);
+    }
+    if (current === 'arena') {
+        const body = B().MeshBuilder.CreateBox('crowdSrc', { width: 0.28, height: 0.7, depth: 0.22 }, scene);
+        body.material = pbr('crowd', null, 0x6a4038, 0.9, 0);
+        const people = [];
+        const n = G.quality === 0 ? 18 : 36;
+        ring(n, ARENA_RADIUS + 3.5, (x, z, a, i) => people.push({ x, y: getTerrainHeight(x, z) + 1.55, z, yaw: -a, sy: 0.85 + (i % 3) * 0.08 }));
+        stamp(body, people);
+    }
+    if (current === 'volcano' && lavaMat) {
+        const lip = B().MeshBuilder.CreateTorus('craterLip', { diameter: (ARENA_RADIUS + 2.2) * 2, thickness: 0.35, tessellation: 28 }, scene);
+        lip.position.y = 0.2;
+        lip.material = lavaMat;
+        lip.parent = world;
+    }
+}
+
+function plantGrass(map) {
+    if (map.floor !== 'grass' && current !== 'arena' && current !== 'city') return;
+    const count = G.quality === 0 ? 70 : G.quality === 1 ? 180 : 320;
+    const blade = B().MeshBuilder.CreatePlane('grass', { width: 0.18, height: 0.55 }, scene);
+    const mat = new (B().PBRMaterial)('grass', scene);
+    mat.albedoColor = current === 'forest' ? new (B().Color3)(0.28, 0.46, 0.2) : new (B().Color3)(0.42, 0.5, 0.24);
+    mat.metallic = 0;
+    mat.roughness = 0.95;
+    mat.backFaceCulling = false;
+    blade.material = mat;
+    blade.parent = world;
+    const matrices = [];
+    for (let i = 0; i < count; i++) {
+        const a = i * 2.399;
+        const r = 8.6 + (i % 17) * 0.42;
+        const x = Math.cos(a) * r,
+            z = Math.sin(a) * r;
+        const m = B().Matrix.Compose(new (B().Vector3)(1, 0.8 + (i % 5) * 0.08, 1), B().Quaternion.RotationYawPitchRoll(a, 0, 0), new (B().Vector3)(x, getTerrainHeight(x, z) + 0.22, z));
+        matrices.push(m);
+    }
+    const buf = new Float32Array(matrices.length * 16);
+    matrices.forEach((m, i) => m.copyToArray(buf, i * 16));
+    blade.thinInstanceSetBuffer('matrix', buf, 16, true);
+    rememberLife(blade, 'grass');
 }
 
 export function syncBlockMesh() {
@@ -489,7 +585,7 @@ export function loadMap(id) {
     torchFlames.length = 0;
     ash = lavaMat = null;
     obstaclePillars.splice(0, obstaclePillars.length, ...map.obstacles.map(o => ({ x: o.x, y: 0, z: o.z, r: o.r })));
-    scene.fog = G.quality === 0 ? null : { color: map.fog.color, density: map.fog.density };
+    scene.fog = G.quality === 0 ? { color: map.fog.color, density: map.fog.density * 0.7 } : { color: map.fog.color, density: map.fog.density };
     applyMapLight(map);
     showLoad(true, 55);
     const hdr = applyMapEnvironment(next);

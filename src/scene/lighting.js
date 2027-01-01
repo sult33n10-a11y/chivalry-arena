@@ -2,7 +2,7 @@ import { scene } from './renderer.js';
 
 const B = () => globalThis.BABYLON;
 
-export let skyMat, hemiLight, sunLight, fillLight, d, godRays, shadowGen, glow, skybox;
+export let skyMat, hemiLight, sunLight, fillLight, rimLight, d, godRays, shadowGen, glow, skybox;
 
 function rgb(hex) {
     return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
@@ -60,6 +60,11 @@ export function setup1() {
     fillLight.intensity = 0.38;
     fillLight.diffuse = new (B().Color3)(0.55, 0.62, 0.72);
     fillLight.shadowEnabled = false;
+
+    rimLight = new (B().DirectionalLight)('rim', new (B().Vector3)(0.35, -0.15, 0.85), scene);
+    rimLight.intensity = 0.55;
+    rimLight.diffuse = new (B().Color3)(0.62, 0.7, 0.82);
+    rimLight.shadowEnabled = false;
 
     shadowGen = new (B().ShadowGenerator)(2048, sunLight);
     shadowGen.useBlurExponentialShadowMap = true;

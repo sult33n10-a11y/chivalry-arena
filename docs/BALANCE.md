@@ -117,7 +117,7 @@ A normal parry lets about 10% of the damage through, and weaker cover leaks a li
 | medium | 0.25 | 0.14 |
 | large | 0.20 | 0.12 |
 
-Low health (`src/data/tune.js`): below 10 HP, one strike per bout deals × 1.2 damage. No extra stagger and no narrower parry window.
+Low health (`src/data/tune.js`): below 32 HP, one strike per bout deals × 2 damage and staggers. The correct timed counter still avoids it.
 
 ## Maps
-Obstacle symmetry and clear spawn points are unit tests. The 400-duel spawn-side comparison was not run.
+Maps are visual only. Walking, damage, and knockdowns are the same on every map. Obstacle symmetry and clear spawn points are unit tests.
