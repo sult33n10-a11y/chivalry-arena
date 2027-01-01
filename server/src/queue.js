@@ -1,11 +1,12 @@
 // One matchmaking queue per mode (specification 5.6).
 import { capOf } from './protocol.js';
 import { newCodeRoom } from './room.js';
+import { TUNE } from '../../src/data/tune.js';
 
 export const BOTS_OFFER_MS = 45000;
 
 export function rankWindow(waited) {
-    return waited < 15000 ? 2 : waited < 30000 ? 5 : Infinity;
+    return waited < TUNE.matchRank.closeMs ? TUNE.matchRank.close : waited < TUNE.matchRank.wideMs ? TUNE.matchRank.wide : Infinity;
 }
 // Same widening window for every mode, so a lobby still fills after a wait.
 const compatible = (a, b) => !a.members.some(m => b.blocked.includes(m.id)) && !b.members.some(m => a.blocked.includes(m.id));

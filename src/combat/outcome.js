@@ -2,7 +2,7 @@ import { countOutcome } from '../match/record.js';
 import { registerHit, strikeReact } from './rules.js';
 import { G } from '../core/shared.js';
 import { PARRY, family } from '../data/combat.js';
-import { WEAPONS, blockCost } from '../data/weapons.js';
+import { WEAPONS, blockCost, family as strikeFamily } from '../data/weapons.js';
 import { LOW_HP } from '../data/low-hp.js';
 import { trainingEvent } from '../match/training.js';
 import { shake } from '../match/state.js';
@@ -62,6 +62,8 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             trainingEvent(family(type));
             if (from.charged) trainingEvent('heavy');
             if (from.fromRiposte) trainingEvent('riposte');
+            if (strikeFamily(type) === blade.signature) trainingEvent('signature');
+            if (from.surge) trainingEvent('surge');
         }
     }
     countOutcome(v, from, kind, dmg);
@@ -117,6 +119,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     }
     if (kind === 'perfect') {
         emit('sfx', { name: 'playParryClang', args: [true, point] });
+        emit('haptic', { kind: 'parry' });
         spark(20, 10, 0xe8dcc0);
         emit('ring', { pos: point, color: 0x8aa0b8, scale: 3 });
         if (V) {
@@ -137,6 +140,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     if (kind === 'guard' || kind === 'crush') {
         if (!v.shield) emit('sfx', { name: 'playParryClang', args: [false, point] });
         spark(22, 9, 0xffe1a8);
+        if (byMe) emit('haptic', { kind: 'hitLanded' });
         if (V) {
             v.spend(blockCost(from.loadout, { ...v.loadout, shieldBroken: v.shieldBroken }, type, from.charged));
             v.hp = Math.max(1, v.hp - dmg);
@@ -167,12 +171,14 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         dmg,
         dir,
         surge: !!from.surge,
-        signature: family(type) === blade.signature,
+        signature: strikeFamily(type) === blade.signature,
         kill: v.hp <= 0,
         victim: v
     });
     emit('sfx', { name: 'playArmorHit', args: [heavy, point] });
     spark(from.surge ? 24 : heavy ? 16 : 11, from.surge ? 11 : heavy ? 9 : 7, from.surge ? 0xff3a2a : 0xffe1a8);
+    if (mine) emit('haptic', { kind: from.surge ? 'surge' : 'hitTaken' });
+    else if (byMe) emit('haptic', { kind: from.surge ? 'surge' : 'hitLanded' });
     if (v.hp > 0) emit('sfx', { name: 'playPain', args: [v, from.surge ? 'surge' : heavy ? 'heavy' : 'light'] });
     stop(heavy ? 0.15 : 0.09, (mine ? (heavy ? 0.34 : 0.2) : heavy ? 0.16 : 0.1) * force);
     if (mine) {

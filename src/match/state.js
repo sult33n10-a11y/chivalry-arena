@@ -42,6 +42,7 @@ export function setup2() {
     G.shakeOn = store.get('shake', matchMedia('(prefers-reduced-motion: reduce)').matches ? '0' : '1') === '1';
     G.bloodLevel = store.get('blood', '1') === '0' ? 'off' : store.get('blood', '1') === 'low' ? 'low' : 'full';
     G.bloodOn = G.bloodLevel !== 'off';
+    G.hapticsOn = store.get('haptics', '1') !== '0';
     shake = n => {
         if (G.shakeOn) G.shakeAmt = Math.max(G.shakeAmt, n);
     };

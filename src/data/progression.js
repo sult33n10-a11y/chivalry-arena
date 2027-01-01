@@ -54,6 +54,7 @@ export function emptyProfile() {
         titles: 0,
         loadout: { weapon: 'sword', shield: 'none' },
         look: { skin: 'guard', knight: 'plate', plume: 'crimson' },
+        celebration: 'cheer',
         sets: [],
         shop: 1
     };
@@ -202,6 +203,7 @@ export function applyMatch(profile, match) {
 // Keep skins the player already earned under the old map and statistic rules.
 export function migrateProfile(profile) {
     profile.kept ||= [];
+    if (!profile.celebration) profile.celebration = 'cheer';
     const keep = (id, yes) => {
         if (yes && !profile.kept.includes(id)) profile.kept.push(id);
     };

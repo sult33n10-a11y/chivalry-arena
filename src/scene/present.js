@@ -7,6 +7,7 @@ import { crowdReact } from '../match/crowd.js';
 import { TEAM } from './knight-assets.js';
 import { scene } from './renderer.js';
 import { clearBlood, spawnBlood, spawnDebris, spawnDust, spawnEffekseerRing, spawnSandRipple, spawnSparks } from './particles.js';
+import { buzz } from '../core/haptics.js';
 import * as arena from './arena.js';
 import { inStream, MAPS } from '../data/maps.js';
 
@@ -21,6 +22,7 @@ export function setup1() {
         clearBlood();
     });
     on('blood', d => spawnBlood(d.pos, d.heavy, d));
+    on('haptic', d => buzz(d.kind));
     world.streamSpeed = 1;
     void MAPS;
     on('sfx', d => sfx[d.name]?.(...(d.args || [])));

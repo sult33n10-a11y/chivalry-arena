@@ -6,6 +6,7 @@ import { CLOTHS, KNIGHTS, METALS, PLUMES, SKINS, owns, priceOf } from '../data/c
 import { mastery } from '../data/progression.js';
 import { unlockedShields, unlockedWeapons } from '../data/ranks.js';
 import { SHIELDS, WEAPONS, guardOf, rawDamage, strikeStats } from '../data/weapons.js';
+import { TUNE } from '../data/tune.js';
 import { announce, mine } from '../match/loadout.js';
 import { chooseLoadout, chooseLook, localProfile, purchase, saveSet } from '../net/profile.js';
 import { api, enabled, hasAccount } from '../net/server/client.js';
@@ -157,6 +158,19 @@ function draw() {
                 return b;
             })
         );
+    $('gear-celebrations').replaceChildren(
+        ...TUNE.celebrations.map(c =>
+            chip(c.name, {
+                pressed: (p.celebration || 'cheer') === c.id,
+                run: () => {
+                    const next = localProfile();
+                    next.celebration = c.id;
+                    store.set('profile', JSON.stringify(next));
+                    draw();
+                }
+            })
+        )
+    );
     $('gear-sets').replaceChildren(
         ...[0, 1, 2].flatMap(i => {
             const set = p.sets[i];

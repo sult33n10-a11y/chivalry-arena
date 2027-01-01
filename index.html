@@ -47,6 +47,7 @@
         </div>
     </div>
     <div id="low-hp" aria-hidden="true"></div>
+    <p id="killcam-note" class="hidden" role="status">إعادة الضربة القاضية — المس للتخطي</p>
     <div id="surge-mark" class="hidden" aria-hidden="true"></div>
     <div id="hit-arc" aria-hidden="true"></div>
 
@@ -358,6 +359,7 @@
             <button id="btn-fps">عرض FPS: مغلق</button>
             <button id="btn-shake">اهتزاز الشاشة: يعمل</button>
             <button id="btn-blood">الدم: يعمل</button>
+            <button id="btn-haptics">الاهتزاز: يعمل</button>
             <details id="pad-section">
                 <summary>يد التحكم</summary>
                 <div id="pad-map"></div>
@@ -481,6 +483,7 @@
                 <div class="row" id="gear-metal"></div>
                 <label><input id="gear-teams" type="checkbox"> ألوان فرق واضحة (كل الخصوم بلون واحد عندي)</label>
             </section>
+            <section><h3>احتفال النصر</h3><div class="row" id="gear-celebrations"></div></section>
             <section><h3>الأطقم المحفوظة</h3><div class="row" id="gear-sets"></div></section>
             <div class="row"><button id="gear-random">عشوائي</button></div>
         </div>
@@ -542,7 +545,6 @@
             <h2 id="result-title" class="text-3xl sm:text-4xl font-black gold-text mb-2">انتصار!</h2>
             <p id="result-subtitle" class="text-amber-100/80 text-sm mb-2">أثبتّ جدارتك في الحلبة.</p>
             <p id="result-reward" class="text-amber-200 text-sm mb-6"></p>
-            <p id="killcam-note" class="hidden text-amber-100 text-sm">إعادة الضربة القاضية — المس للتخطي</p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
                 <button id="btn-rematch" class="flex-1 py-3 px-5 rounded-xl font-black text-stone-950 bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-lg cursor-pointer transition">
                     جولة جديدة ⚔️

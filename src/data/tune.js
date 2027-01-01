@@ -82,7 +82,7 @@ export const TUNE = {
     dash: 0.3,
     // Holding a block is free until this moment, then stamina drains every second. A larger shield drains faster.
     blockGrace: 0.6,
-    blockDrain: { none: 8, small: 14, medium: 22, large: 32 },
+    blockDrain: { none: 8, buckler: 10, small: 14, medium: 22, large: 32, tower: 38 },
     // Timed counters. The matching reaction only works inside `active` seconds after it starts.
     // Perfect timing, inside `perfect`, grants the riposte. A wrong or late reaction is a hit.
     counter: {
@@ -93,6 +93,18 @@ export const TUNE = {
         block: { window: 0.36, perfect: 0.11 },
         dodge: { active: 0.22, perfect: 0.08 }
     },
+    // Vibration lengths in milliseconds. A missing vibrate API is ignored.
+    haptics: {
+        hitTaken: 28,
+        hitLanded: 16,
+        parry: [12, 30, 18],
+        surge: [20, 40, 36]
+    },
+    celebrations: [
+        { id: 'cheer', name: 'هتاف', clip: 'Cheer' },
+        { id: 'guard', name: 'وقفة الحارس', clip: 'Blocking' },
+        { id: 'salute', name: 'تحية السيف', clip: 'Use_Item' }
+    ],
     // Lobby starts with whoever is present once no one new has joined for this many seconds.
     lobbyWait: 30,
     lobbyMin: 2,

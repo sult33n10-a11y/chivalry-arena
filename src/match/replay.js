@@ -1,8 +1,9 @@
 // Local kill-cam buffer. Records the last few seconds on this device only.
 import { fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
+import { $ } from '../core/storage.js';
 
-const KEEP = 3.2;
+const KEEP = 1.4;
 let frames = [];
 
 export function recordReplay() {
@@ -37,6 +38,8 @@ export function startKillCam(victim, surge) {
         live: fighters.map(f => ({ x: f.pos.x, y: f.pos.y, z: f.pos.z, yaw: f.yaw, st: f.st, attack: f.attack, alive: f.alive, hp: f.hp }))
     };
     G.slowMo = 0;
+    const note = $('killcam-note');
+    if (note) note.classList.remove('hidden');
 }
 
 export function skipKillCam() {
@@ -64,12 +67,15 @@ export function tickKillCam(dt) {
             f.hp = snap.hp;
         });
         G.killcam = null;
+        const note = $('killcam-note');
+        if (note) note.classList.add('hidden');
     };
     if (cam.skip) {
         restore();
         return false;
     }
-    cam.i += dt * 18;
+    // About 1.4 seconds of the fight, played back over 2.6 seconds.
+    cam.i += dt * (cam.frames.length / 2.6);
     if (cam.i >= cam.frames.length - 1) {
         restore();
         return false;

@@ -133,7 +133,10 @@ function hitClip(k) {
 
 function combatClip(k) {
     const winner = sceneWinner(sceneVerdict());
-    if ((G.phase === 'end' || G.phase === 'over') && winner === k) return { name: 'Cheer', loop: true, sync: false };
+    if ((G.phase === 'end' || G.phase === 'over') && winner === k) {
+        const pick = TUNE.celebrations.find(c => c.id === (k.celebration || 'cheer')) || TUNE.celebrations[0];
+        return { name: pick.clip, loop: true, sync: false };
+    }
     if (!k.alive || k.st === 'dead') return { name: 'Death_A', loop: false, sync: true };
     if (k.st === 'dash') return { name: dodgeClip(k), loop: false, sync: true };
     if (k.st === 'crouch') return { name: 'Idle', loop: true, sync: false };

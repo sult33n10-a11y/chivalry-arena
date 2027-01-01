@@ -13,7 +13,7 @@ export const CLOTHS = [
     ['grey', 'رمادي', 0x5a5c60],
     ['black', 'أسود', 0x1c1c1e],
     ['rose', 'وردي داكن', 0x6a3a48]
-].map(([id, name, color], i) => ({ id, name, color, price: i < 6 ? 0 : 100 }));
+].map(([id, name, color]) => ({ id, name, color, price: 0 }));
 export const METALS = [
     ['steel', 'فولاذ', 0x8e949c, 0],
     ['iron', 'حديد داكن', 0x4a4e54, 0],

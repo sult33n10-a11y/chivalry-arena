@@ -2,7 +2,7 @@ import { resetStats } from './record.js';
 import { chooseMap, syncLoadouts } from './loadout.js';
 import { ffaSpawns } from '../data/maps.js';
 import { current, loadMap, resetBlocks } from '../scene/arena.js';
-import { record } from '../net/profile.js';
+import { localProfile, record } from '../net/profile.js';
 import { TUNE } from '../data/tune.js';
 import { sendServer } from '../net/server/client.js';
 import { stopTraining } from './training.js';
@@ -56,6 +56,7 @@ export function spawnTeams(n) {
         fighters.push(f);
     }
     G.player = fighters[me];
+    G.player.celebration = localProfile().celebration || 'cheer';
     G.ally = n !== 3 ? fighters.find(f => f !== G.player && f.team === 'blue') || null : null;
     fighters.forEach(nameFighter);
 }

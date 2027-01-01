@@ -62,4 +62,14 @@ export function setup1() {
         store.set('blood', G.bloodLevel === 'off' ? '0' : G.bloodLevel === 'low' ? 'low' : '1');
         showBlood();
     });
+    G.hapticsOn = store.get('haptics', '1') !== '0';
+    const showHaptics = () => {
+        $('btn-haptics').textContent = G.hapticsOn ? 'الاهتزاز: يعمل' : 'الاهتزاز: مغلق';
+    };
+    showHaptics();
+    $('btn-haptics').addEventListener('click', () => {
+        G.hapticsOn = !G.hapticsOn;
+        store.set('haptics', G.hapticsOn ? '1' : '0');
+        showHaptics();
+    });
 }
