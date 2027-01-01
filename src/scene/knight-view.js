@@ -27,7 +27,7 @@ function clipFor(k) {
 
 function play(k, name) {
     if (k.clip === name || !k.groups) return;
-    const next = k.groups.find(g => g.name.endsWith(name) || g.name === name);
+    const next = k.groups.find(g => g.name === name || g.name.startsWith(name + '-'));
     if (!next) return;
     for (const g of k.groups) if (g !== next) g.stop();
     const loop = !name.endsWith('Death') && !name.endsWith('Roll_sword') && !name.endsWith('Run_swordAttack');
@@ -36,7 +36,13 @@ function play(k, name) {
 }
 
 function bone(root, name) {
-    return root.getChildTransformNodes?.(false).find(n => n.name === name || n.name.endsWith(name)) || null;
+    return root.getChildTransformNodes?.(false).find(n => n.name === name || n.name.startsWith(name + '-')) || null;
+}
+function fitToBone(node, boneNode) {
+    if (!boneNode) return;
+    boneNode.computeWorldMatrix(true);
+    const s = boneNode.absoluteScaling?.x || boneNode.scaling?.x || 1;
+    node.scaling.setAll(1 / Math.max(s, 0.001));
 }
 
 export function setup1() {
@@ -82,10 +88,12 @@ export function setup1() {
             this.sword = new (B().TransformNode)('sword', scene);
             this.sword.parent = hand || this.model;
             this.sword.rotation.x = Math.PI / 2;
+            fitToBone(this.sword, hand);
             buildWeapon(this.loadout.weapon, this.sword);
             if (this.loadout.shield !== 'none') {
                 this.shield = buildShield(this.loadout.shield);
                 this.shield.parent = arm || this.model;
+                fitToBone(this.shield, arm);
                 this.shield.position.set(0, 0.12, 0.08);
             }
             const tab = B().MeshBuilder.CreatePlane('tabard', { width: 0.42, height: 0.7 }, scene);
@@ -96,7 +104,9 @@ export function setup1() {
             cloth.roughness = 0.88;
             cloth.backFaceCulling = false;
             tab.material = cloth;
-            tab.parent = bone(this.model, 'Torso') || this.model;
+            const torso = bone(this.model, 'Torso') || this.model;
+            tab.parent = torso;
+            fitToBone(tab, torso);
             tab.position.set(0, -0.15, 0.22);
             this.tabards = [tab];
             this.ready = true;
@@ -123,6 +133,7 @@ export function setup1() {
             this.shield = buildShield(this.loadout.shield);
             const arm = this.model && (bone(this.model, 'LowerArm.L') || this.model);
             this.shield.parent = arm;
+            fitToBone(this.shield, arm);
         }
     };
     K.prototype.dispose = function dispose() {

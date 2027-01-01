@@ -37,7 +37,8 @@ export function getTerrainHeight(x, z) {
 function pbr(name, tex, color, roughness = 0.9, metallic = 0.02) {
     const m = new (B().PBRMaterial)(name, scene);
     const hex = color ?? 0xffffff;
-    m.albedoColor = new (B().Color3)(((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255);
+    const tint = tex?.map ? 0xffffff : hex;
+    m.albedoColor = new (B().Color3)(((tint >> 16) & 255) / 255, ((tint >> 8) & 255) / 255, (tint & 255) / 255);
     if (tex?.map) m.albedoTexture = tex.map;
     if (tex?.normalMap) m.bumpTexture = tex.normalMap;
     m.metallic = metallic;
@@ -128,6 +129,11 @@ function buildArenaMap() {
     ring(16, ARENA_RADIUS + 1.2, (x, z, a, i) => {
         column(x, z, 3.6 + (i % 3) * 0.3);
         if (i % 2 === 0) banner(x * 0.92, z * 0.92, i < 8 ? 0x8a3030 : 0x2a4a8a);
+        const wall = B().MeshBuilder.CreateBox('arcade', { width: 2.4, height: 1.1, depth: 0.45 }, scene);
+        wall.position.set(x * 1.08, getTerrainHeight(x, z) + 3.4, z * 1.08);
+        wall.rotation.y = -a;
+        wall.material = pbr('arcade', stoneTex, 0x7a6a58, 0.9, 0.03);
+        addMesh(wall);
     });
     ring(8, ARENA_RADIUS - 1.4, (x, z) => brazier(x, z));
     for (const side of [-1, 1]) {
