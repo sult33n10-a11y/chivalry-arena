@@ -142,7 +142,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
         return;
     }
     const spearPush = from.loadout.weapon === 'spear' && type === 'thrust' ? WEAPONS.spear.thrustPush || 0 : 0;
-    shove(v, (heavy ? 4.6 : 3) * (WEAPONS[from.loadout.weapon].knockback || 1) + spearPush);
+    shove(v, (heavy ? 4.6 : 3) * (WEAPONS[from.loadout.weapon].knockback ?? 1) + spearPush);
     if (A) from.landed = true;
     if (V) v.hp = Math.max(G.training ? 1 : 0, v.hp - dmg);
     emit('sparks', { pos: point, team: v.team, count: (heavy ? 16 : 10) * G.fxScale, speed: 6 });

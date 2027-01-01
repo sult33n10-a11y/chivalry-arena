@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-31
+- Weapon and shield numbers follow weight: heavier gear hits harder and pushes more, and walks, turns, dodges and recovers more slowly. Shields trade protection for speed.
 - Bandaging no longer slows the knight: you heal while walking at normal speed.
 - Online: a dropped player is frozen and the seat is held, then a bot takes it. After 45 seconds of 2v2 search the host can fill with bots. Impossible speed is refused. Match history compares players.
 - Menus scroll on a short landscape screen, and Back stays visible.
