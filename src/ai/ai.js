@@ -1,5 +1,6 @@
 import { BOT_OPENING } from '../combat/rules.js';
 import { family } from '../data/combat.js';
+import { WEAPONS } from '../data/weapons.js';
 import { fighters } from '../combat/knight.js';
 import { angDiff, clamp, rand } from '../core/math.js';
 import { G } from '../core/shared.js';
@@ -51,9 +52,12 @@ export function think(k, dt) {
             ai.parryAt = ai.dashAt = -1;
         }
         const eta = e.dur - e.t + 0.08,
-            roll = Math.random();
-        if (roll < D.parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
-        else if (roll < D.parry + D.dodge) ai.dashAt = Math.max(0.12, eta - 0.1);
+            roll = Math.random(),
+            // A short windup is harder to read, so a fast light weapon lands more of its weaker hits.
+            read = clamp(0.62 + 0.38 * WEAPONS[e.loadout.weapon].windup, 0.72, 1.12),
+            parry = D.parry * read;
+        if (roll < parry) ai.parryAt = Math.max(0.12, eta - (Math.random() < D.perfect ? rand(0.05, 0.14) : rand(0.28, 0.42)));
+        else if (roll < parry + D.dodge) ai.dashAt = Math.max(0.12, eta - 0.1);
     }
     if (ai.parryAt >= 0 && (ai.parryAt -= dt) < 0) {
         ai.parryAt = -1;
@@ -89,7 +93,8 @@ export function think(k, dt) {
             k.holding = Math.random() < D.heavy ? k.attack : null;
             ai.feintAt = Math.random() < D.feint ? k.dur * 0.55 : -1;
             ai.morphAt = Math.random() < D.morph ? k.dur * rand(0.2, 0.55) : -1;
-            ai.next = D.gap * rand(0.55, 1.5);
+            // Faster weapons swing again sooner, so a light blade can trade hit count for lower damage.
+            ai.next = D.gap * rand(0.55, 1.5) * WEAPONS[k.loadout.weapon].windup;
             if (Math.random() < 0.28 && k.stam > 45) ai.next = 0;
         }
     }

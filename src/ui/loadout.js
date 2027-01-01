@@ -32,7 +32,7 @@ function bars(loadout) {
     const s = strikeStats(loadout, 'right'),
         g = guardOf(loadout);
     const rows = [
-        ['الضرر', rawDamage(loadout, 'right') / 45],
+        ['الضرر', rawDamage(loadout, 'right') / 50],
         ['المدى', s.range / 3.6],
         ['السرعة', 0.3 / s.wind],
         ['الصد', g.block],

@@ -267,7 +267,7 @@ export function setup1() {
             }
             this.spend(this.guard.dodge);
             this.attack = null;
-            this.set('dash', 0.3);
+            this.set('dash', this.guard.dash ?? TUNE.dash);
             if (this === G.player && G.training && fighters.some(f => f !== this && (f.st === 'windup' || f.st === 'active'))) trainingEvent('dodge');
             this.invuln = 0.22;
             this.dashX = x;
@@ -310,7 +310,7 @@ export function setup1() {
                 kind = 'armor'; // المرتدة تحمي صاحبها من ضربة واحدة أثناء تجهيزها
             else if (guarding)
                 kind =
-                    this.t <= this.guard.perfect + (this.loadout.weapon === 'longsword' ? 0.03 : 0)
+                    this.t <= this.guard.perfect + (this.loadout.weapon === 'longsword' ? 0.03 : 0) + (WEAPONS[this.loadout.weapon].perfectBonus || 0)
                         ? 'perfect'
                         : this.stam <= blockCost(from.loadout, this.loadout, type, from.charged)
                           ? 'crush'
@@ -476,8 +476,7 @@ export function setup1() {
             }
             let slow = G.effects !== false && world.inStream(this.pos.z) ? MAPS[world.map].special.speed : 1;
             if (G.effects !== false && world.map === 'desert') {
-                const hands = WEAPONS[this.loadout.weapon].hands;
-                slow *= TUNE.desertWalk * (TUNE.desertShield[this.loadout.shield] || 1) * (TUNE.desertHands[hands] || 1);
+                slow *= TUNE.desertWalk * (WEAPONS[this.loadout.weapon].desert ?? 1) * (TUNE.desertShield[this.loadout.shield] || 1);
             }
             const fx = Math.sin(this.yaw),
                 fz = Math.cos(this.yaw);
@@ -489,7 +488,7 @@ export function setup1() {
                 tz += fz * 1.9;
             }
             if (st === 'dash') {
-                const s = 9.5 * (1 - (0.55 * this.t) / this.dur);
+                const s = TUNE.dashSpeed * (1 - (0.55 * this.t) / this.dur);
                 this.vel.x = this.dashX * s;
                 this.vel.z = this.dashZ * s;
             } else {
@@ -505,7 +504,7 @@ export function setup1() {
             // 11. دوران سلس بالكواتيرنيون نحو الهدف
             if (this.alive && this.target && st !== 'stun') {
                 const want = Math.atan2(this.target.pos.x - this.pos.x, this.target.pos.z - this.pos.z);
-                const rate = st === 'active' ? 2.5 : st === 'windup' ? 8 : 11;
+                const rate = (st === 'active' ? 2.5 : st === 'windup' ? 8 : 11) * (this.guard.turn ?? 1);
                 this.quat.slerp(tmpQ.setFromAxisAngle(UP, want), 1 - Math.exp(-rate * dt));
                 tmpV.set(0, 0, 1).applyQuaternion(this.quat);
                 this.yaw = Math.atan2(tmpV.x, tmpV.z);

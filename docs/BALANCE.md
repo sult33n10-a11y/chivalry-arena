@@ -24,43 +24,79 @@ Reason: the old values were far from the targets (easy 11 s, hard 0% wins).
 
 ## Weapons (`node tests/balance/weapons.mjs 200`)
 
-The specification's damage values are starting points. With them the dagger won 15% and the halberd 72%. Only damage was changed (the longsword, ranges and windups are as specified):
+Per-hit damage follows weapon weight. The dagger is the lowest on every strike, one-handed weapons sit below the longsword, and the heavy two-handers hit hardest. Strike flavour stays: the spear thrust is strong, the maul thrust is weak.
 
-| Weapon | sword | falchion | axe | mace | dagger | maul | greatsword | halberd |
+Heavier weapons also walk and turn slower, dodge for more stamina and a shorter dash, recover stamina more slowly, cost more stamina to swing, and push harder. The dagger is the reverse: fastest walk, cheapest dodge, longest dash, lowest knockback. Two-handed weapons cannot carry a shield. A carried shield multiplies the weapon's walk, turn, dodge and recovery, so the same shield is slower on a mace than on a dagger.
+
+Desert walking uses the weapon's own desert factor and the shield factor, not only one hand versus two.
+
+Raw damage below includes the type bonus (cut 0, chop 17.5%, blunt 35%), no shield, roll 1. Walk is the bare speed multiplier. Before this pass every bare weapon walked at 1.04, dodged for 22 stamina (the dagger later used 15), and only the maul had extra knockback (1.4).
+
+| Weapon | Damage before | Damage after | Windup before -> after | Walk after | Dodge cost after | Knockback after |
+|---|---|---|---|---|---|---|
+| dagger | 32 / 31 / 43 | 21 / 17 / 21 | 0.70 -> 0.60 | 1.07 | 18 | 0.70 |
+| mace | 33 / 17 / 35 | 23 / 18 / 28 | 0.80 -> 0.80 | 1.04 | 22 | 1.10 |
+| sword | 26 / 18 / 34 | 23 / 19 / 27 | 0.85 -> 0.87 | 1.043 | 21 | 0.86 |
+| falchion | 32 / 16 / 38 | 23 / 18 / 29 | 0.92 -> 0.90 | 1.042 | 21 | 0.94 |
+| spear | 24 / 18 / 19 | 22 / 23 / 22 | 1.25 -> 1.25 | 1.03 | 23 | 0.95 |
+| longsword | 24 / 20 / 32 | 24 / 20 / 32 | 1.00 -> 1.00 | 1.035 | 22 | 1.00 |
+| halberd | 23 / 18 / 31 | 27 / 24 / 34 | 1.39 -> 1.54 | 1.015 | 25 | 1.18 |
+| axe | 30 / 13 / 38 | 32 / 18 / 40 | 1.29 -> 1.36 | 1.02 | 24 | 1.22 |
+| greatsword | 25 / 15 / 37 | 28 / 18 / 39 | 1.29 -> 1.40 | 1.01 | 25 | 1.28 |
+| maul | 36 / 13 / 47 | 36 / 18 / 48 | 1.51 -> 1.56 | 1.00 | 26 | 1.45 |
+
+## Shields
+
+No shield is the fastest guard and the weakest cover. Each larger shield blocks better, holds longer, and costs less stamina to block, and pays with slower walking, a costlier dodge, slower recovery, a slower windup and a narrower perfect window. No guard is strictly better than the next.
+
+A normal parry lets about 10% through. Weaker cover leaks a little more (`guardLeak` in `src/data/tune.js`). A heavy war hammer still lets more through. A perfect parry lets none through.
+
+Sword with each guard, after this pass:
+
+| Guard | Block light / heavy | Block cost | Hold s | Perfect s | Walk | Dodge cost | Regen | Windup |
 |---|---|---|---|---|---|---|---|---|
-| damage | .93 -> 1.0 | 1.0 -> 1.07 | 1.0 -> .84 | .79 -> .80 | .83 -> 1.41 | .97 -> .87 | 1.17 -> .97 | 1.07 -> .79 |
+| none, before | unused in damage, 0.75 / 0.52 | 1.10 | 0.95 | 0.18 | 1.04 | 22 | 15 | 0.96 |
+| none, after | 0.76 / 0.58 | 1.10 | 0.95 | 0.18 | 1.043 | 21 | 16 | 0.96 |
+| small, before | unused, 0.88 / 0.72 | 0.85 | 1.10 | 0.16 | 1.00 | 24 | 14 | 1.00 |
+| small, after | 0.90 / 0.76 | 0.88 | 1.15 | 0.16 | 1.003 | 24 | 15.0 | 1.00 |
+| medium, before | unused, 0.95 / 0.84 | 0.70 | 1.50 | 0.14 | 0.95 | 28 | 13 | 1.03 |
+| medium, after | 0.95 / 0.86 | 0.72 | 1.55 | 0.14 | 0.953 | 27 | 14.1 | 1.04 |
+| large, before | unused, 1.00 / 0.95 | 0.55 | 2.20 | 0.12 | 0.87 | 36 | 11 | 1.08 |
+| large, after | 1.00 / 0.95 | 0.58 | 2.20 | 0.12 | 0.873 | 33 | 12.5 | 1.08 |
 
-Targets: average at most 55%, any single matchup at most 65%. Result, 200 duels per pair: every average is at most 55%; one matchup is above 65% (war hammer against dagger, 69%); the dagger is the weakest (40%).
+Bots wait less between swings when the weapon windup is shorter, and they read a short windup less reliably. Without that, the old gap ignored speed and the only way to keep the dagger fair was to raise its damage above heavier weapons.
+
+Targets: average at most 55%, any single matchup at most 65%. Result, 200 duels per pair: every average is at most 55%, and every matchup is at most 64%. The dagger average is 50%.
 
 ```
-longsword average 53 best 62 {"sword":50,"falchion":55,"axe":51,"spear":52,"mace":61,"dagger":62,"maul":52,"greatsword":49,"halberd":48}
-sword average 49 best 55 {"longsword":50,"falchion":48,"axe":45,"spear":55,"mace":50,"dagger":54,"maul":42,"greatsword":44,"halberd":53}
-falchion average 49 best 61 {"longsword":45,"sword":53,"axe":40,"spear":55,"mace":48,"dagger":61,"maul":44,"greatsword":44,"halberd":50}
-axe average 52 best 64 {"longsword":49,"sword":55,"falchion":60,"spear":52,"mace":58,"dagger":64,"maul":41,"greatsword":48,"halberd":45}
-spear average 49 best 56 {"longsword":48,"sword":45,"falchion":45,"axe":49,"mace":45,"dagger":56,"maul":45,"greatsword":53,"halberd":51}
-mace average 49 best 55 {"longsword":40,"sword":51,"falchion":53,"axe":42,"spear":55,"dagger":55,"maul":52,"greatsword":46,"halberd":46}
-dagger average 40 best 47 {"longsword":39,"sword":47,"falchion":39,"axe":37,"spear":44,"mace":45,"maul":32,"greatsword":37,"halberd":38}
-maul average 55 best 69 {"longsword":49,"sword":58,"falchion":56,"axe":60,"spear":55,"mace":48,"dagger":69,"greatsword":48,"halberd":52}
-greatsword average 53 best 64 {"longsword":52,"sword":56,"falchion":56,"axe":53,"spear":47,"mace":54,"dagger":64,"maul":53,"halberd":44}
-halberd average 53 best 62 {"longsword":52,"sword":48,"falchion":50,"axe":55,"spear":50,"mace":54,"dagger":62,"maul":49,"greatsword":56}
+longsword average 55 best 60 {"sword":45,"falchion":49,"axe":58,"spear":58,"mace":52,"dagger":56,"maul":56,"greatsword":59,"halberd":60}
+sword average 55 best 61 {"longsword":55,"falchion":51,"axe":56,"spear":56,"mace":47,"dagger":51,"maul":60,"greatsword":55,"halberd":61}
+falchion average 52 best 60 {"longsword":52,"sword":49,"axe":57,"spear":53,"mace":45,"dagger":56,"maul":60,"greatsword":50,"halberd":49}
+axe average 48 best 55 {"longsword":42,"sword":44,"falchion":43,"spear":53,"mace":49,"dagger":55,"maul":47,"greatsword":53,"halberd":50}
+spear average 47 best 60 {"longsword":42,"sword":44,"falchion":47,"axe":48,"mace":36,"dagger":46,"maul":49,"greatsword":51,"halberd":60}
+mace average 54 best 64 {"longsword":49,"sword":53,"falchion":55,"axe":51,"spear":64,"dagger":46,"maul":63,"greatsword":59,"halberd":50}
+dagger average 50 best 54 {"longsword":44,"sword":50,"falchion":44,"axe":45,"spear":54,"mace":54,"maul":49,"greatsword":52,"halberd":54}
+maul average 47 best 53 {"longsword":44,"sword":40,"falchion":41,"axe":53,"spear":52,"mace":38,"dagger":52,"greatsword":48,"halberd":51}
+greatsword average 46 best 52 {"longsword":41,"sword":45,"falchion":51,"axe":47,"spear":49,"mace":41,"dagger":49,"maul":52,"halberd":41}
+halberd average 48 best 60 {"longsword":40,"sword":39,"falchion":51,"axe":51,"spear":41,"mace":50,"dagger":47,"maul":49,"greatsword":60}
 sword small vs longsword 49
-sword medium vs longsword 48
-sword large vs longsword 48
-falchion small vs longsword 46
-falchion medium vs longsword 54
-falchion large vs longsword 48
-mace small vs longsword 46
+sword medium vs longsword 46
+sword large vs longsword 42
+falchion small vs longsword 50
+falchion medium vs longsword 50
+falchion large vs longsword 44
+mace small vs longsword 43
 mace medium vs longsword 47
-mace large vs longsword 44
-dagger small vs longsword 44
+mace large vs longsword 34
+dagger small vs longsword 42
 dagger medium vs longsword 45
-dagger large vs longsword 49
+dagger large vs longsword 44
 ```
 
-Shield rows are the one-handed weapon with a shield against a bare longsword. Shields were not tested against each other or against every weapon.
+Shield rows are the one-handed weapon with a shield against a bare longsword. The mace with a large shield is the weak row (34%). Shields were not tested against each other or against every weapon.
 
 ## Parry windows (seconds)
-A normal parry lets 10% of the damage through. A heavy war hammer lets 20% through. A perfect parry lets none through. Perfect windows were narrowed. Riposte window is 1.15 s (was 0.8).
+A normal parry lets about 10% of the damage through, and weaker cover leaks a little more. A heavy war hammer lets more through. A perfect parry lets none through. Perfect windows were narrowed. Riposte window is 1.15 s (was 0.8). The longsword keeps its extra 0.03 s perfect window. The dagger adds 0.03 s.
 
 | Guard | Old perfect | New perfect |
 |---|---|---|
