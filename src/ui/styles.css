@@ -1808,13 +1808,13 @@ video {
             box-shadow: 0 0 22px rgba(245, 190, 75, 0.7), inset 0 0 10px rgba(255, 240, 200, 0.4);
         }
         .combat-btn.parry-btn {
-            border-color: rgba(96, 165, 250, 0.85);
-            background: radial-gradient(circle at 30% 30%, rgba(22, 42, 74, 0.92), rgba(10, 20, 38, 0.95));
+            border-color: rgba(138, 154, 168, 0.85);
+            background: radial-gradient(circle at 30% 30%, rgba(28, 34, 42, 0.92), rgba(12, 14, 18, 0.95));
         }
         .combat-btn.parry-btn:active, .combat-btn.parry-btn.active {
-            background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.88), rgba(29, 78, 216, 0.95));
-            border-color: #bfdbfe;
-            box-shadow: 0 0 24px rgba(96, 165, 250, 0.85);
+            background: radial-gradient(circle at 50% 50%, rgba(90, 108, 124, 0.88), rgba(36, 44, 54, 0.95));
+            border-color: #c8d0d6;
+            box-shadow: 0 0 18px rgba(160, 176, 188, 0.55);
         }
         .combat-btn .key-hint {
             position: absolute;

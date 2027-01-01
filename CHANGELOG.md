@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 - Removed the comic crowd throws and on-screen splat from the arena and the city. Crowd cheers stay.
+- Visual restyle toward grounded dark-fantasy realism: muted map palettes, worn PBR materials, ruined colosseum arena, warmer low-sun lighting, ACES + sRGB, and quieter HUD/VFX. Gameplay is unchanged.
 
 ## 2026-12-31
 - Bandaging no longer slows the knight: you heal while walking at normal speed.

@@ -6,9 +6,9 @@ export let particles, effekseerRings, sparkGeo, rippleGeo, rippleMat;
 export let sparkMesh;
 const SPARK_MAX = 48;
 const sparkDummy = () => sparkMesh.userData.dummy || (sparkMesh.userData.dummy = new THREE.Object3D());
-export function spawnSparks(pos, color = 0xffd166, count = 16, speed = 8) {
+export function spawnSparks(pos, color = 0xd8c090, count = 16, speed = 8) {
     if (!sparkMesh) {
-        sparkMesh = new THREE.InstancedMesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffd166 }), SPARK_MAX);
+        sparkMesh = new THREE.InstancedMesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xd8c090 }), SPARK_MAX);
         sparkMesh.frustumCulled = false;
         sparkMesh.count = 0;
         scene.add(sparkMesh);
@@ -37,9 +37,15 @@ export function drawSparks() {
 
 // 26. Effekseer-inspired Shockwave Burst Ring
 export function spawnEffekseerRing(pos, color = 0x38bdf8, maxScale = 2.8) {
+    while (effekseerRings.length >= 2) {
+        const old = effekseerRings.shift();
+        scene.remove(old.mesh);
+        old.mesh.geometry.dispose();
+        old.mesh.material.dispose();
+    }
     const m = new THREE.Mesh(
         new THREE.RingGeometry(0.25, 0.48, 24),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
     );
     m.position.copy(pos);
     m.lookAt(camera.position);
@@ -49,7 +55,7 @@ export function spawnEffekseerRing(pos, color = 0x38bdf8, maxScale = 2.8) {
 
 // 22. Sand Simulation footstep ripple
 export function spawnSandRipple(x, z) {
-    if (sandRipples.length > 26) {
+    if (sandRipples.length > 6) {
         const old = sandRipples.shift();
         scene.remove(old.mesh);
     }
@@ -66,7 +72,7 @@ export function setup1() {
     // ============================================================
     particles = [];
     effekseerRings = [];
-    sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.24);
+    sparkGeo = new THREE.BoxGeometry(0.045, 0.045, 0.16);
     rippleGeo = new THREE.RingGeometry(0.18, 0.36, 16);
-    rippleMat = new THREE.MeshBasicMaterial({ color: 0x5c4734, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+    rippleMat = new THREE.MeshBasicMaterial({ color: 0x4a3c2c, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
 }

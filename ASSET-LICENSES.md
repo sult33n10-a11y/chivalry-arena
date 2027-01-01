@@ -1,7 +1,7 @@
 # Assets
 
 - Knights, weapons, shields, maps, icons: built in code or drawn for this project.
-- Textures: generated in the browser.
+- Textures: generated in the browser at runtime (colour, normal, roughness and displacement). No third-party image files.
 - Sounds: synthesized with Web Audio, except the clips listed in [SOUND-LICENSES.md](SOUND-LICENSES.md) (CC0).
 - Three.js r128: MIT License.
 - Tailwind CSS 3.4 generated styles: MIT License.
