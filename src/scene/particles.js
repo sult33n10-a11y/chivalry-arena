@@ -1,4 +1,5 @@
-import { getTerrainHeight, sandRipples } from './arena.js';
+import { current, getTerrainHeight, sandRipples } from './arena.js';
+import { MAPS } from '../data/maps.js';
 import { camera, scene } from './renderer.js';
 
 export let particles, effekseerRings, sparkGeo, rippleGeo, rippleMat;
@@ -6,9 +7,9 @@ export let particles, effekseerRings, sparkGeo, rippleGeo, rippleMat;
 export let sparkMesh;
 const SPARK_MAX = 48;
 const sparkDummy = () => sparkMesh.userData.dummy || (sparkMesh.userData.dummy = new THREE.Object3D());
-export function spawnSparks(pos, color = 0xffd166, count = 16, speed = 8) {
+export function spawnSparks(pos, color = 0xd8c090, count = 16, speed = 8) {
     if (!sparkMesh) {
-        sparkMesh = new THREE.InstancedMesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffd166 }), SPARK_MAX);
+        sparkMesh = new THREE.InstancedMesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xd8c090 }), SPARK_MAX);
         sparkMesh.frustumCulled = false;
         sparkMesh.count = 0;
         scene.add(sparkMesh);
@@ -37,9 +38,15 @@ export function drawSparks() {
 
 // 26. Effekseer-inspired Shockwave Burst Ring
 export function spawnEffekseerRing(pos, color = 0x38bdf8, maxScale = 2.8) {
+    while (effekseerRings.length >= 1) {
+        const old = effekseerRings.shift();
+        scene.remove(old.mesh);
+        old.mesh.geometry.dispose();
+        old.mesh.material.dispose();
+    }
     const m = new THREE.Mesh(
         new THREE.RingGeometry(0.25, 0.48, 24),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
     );
     m.position.copy(pos);
     m.lookAt(camera.position);
@@ -49,15 +56,21 @@ export function spawnEffekseerRing(pos, color = 0x38bdf8, maxScale = 2.8) {
 
 // 22. Sand Simulation footstep ripple
 export function spawnSandRipple(x, z) {
-    if (sandRipples.length > 26) {
+    while (sandRipples.length >= 1) {
         const old = sandRipples.shift();
         scene.remove(old.mesh);
     }
-    const m = new THREE.Mesh(rippleGeo, rippleMat.clone());
+    const floor = MAPS[current]?.floor;
+    const tint = floor === 'grass' ? 0x6a5a38 : floor === 'ash' ? 0x6a5048 : floor === 'cobble' ? 0x8a8074 : 0xc8ae80;
+    const mat = rippleMat.clone();
+    mat.color.setHex(tint);
+    mat.opacity = 0.42;
+    const m = new THREE.Mesh(rippleGeo, mat);
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, getTerrainHeight(x, z) + 0.03, z);
+    m.scale.setScalar(1.35);
     scene.add(m);
-    sandRipples.push({ mesh: m, life: 2.2 });
+    sandRipples.push({ mesh: m, life: 1.6 });
 }
 
 export function setup1() {
@@ -66,7 +79,7 @@ export function setup1() {
     // ============================================================
     particles = [];
     effekseerRings = [];
-    sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.24);
-    rippleGeo = new THREE.RingGeometry(0.18, 0.36, 16);
-    rippleMat = new THREE.MeshBasicMaterial({ color: 0x5c4734, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+    sparkGeo = new THREE.BoxGeometry(0.045, 0.045, 0.16);
+    rippleGeo = new THREE.CircleGeometry(0.28, 12);
+    rippleMat = new THREE.MeshBasicMaterial({ color: 0xc2a878, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
 }

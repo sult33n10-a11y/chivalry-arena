@@ -7,7 +7,6 @@ import { ash, current, lavaMat } from '../scene/arena.js';
 import { scene } from '../scene/renderer.js';
 import { popup } from '../ui/hud.js';
 import { TUNE, lightKnight } from '../data/tune.js';
-import { $ } from '../core/storage.js';
 
 const inside = (f, spot) => Math.hypot(f.pos.x - spot.x, f.pos.z - spot.z) < spot.r;
 function groundHazards(dt) {
@@ -28,37 +27,13 @@ function heatAll(dt, special) {
         if (f.hp > TUNE.heatFloor) f.hp = Math.max(TUNE.heatFloor, f.hp - TUNE.heatDps * dt);
     }
 }
-let throwAt = 0;
-function crowdThrows(dt) {
-    if (G.effects === false || (current !== 'arena' && current !== 'city') || G.phase !== 'fight' || G.demo) return;
-    const me = G.player;
-    if (!me?.alive) return;
-    const foe = me.target;
-    if (foe && Math.hypot(me.vel.x, me.vel.z) > 1.2) {
-        const away = (me.pos.x - foe.pos.x) * me.vel.x + (me.pos.z - foe.pos.z) * me.vel.z > 0;
-        me.fleeT = away ? me.fleeT + dt : 0;
-    } else me.fleeT = 0;
-    me.blockHold = me.st === 'parry' ? me.blockHold + dt : 0;
-    if (G.clock < throwAt) return;
-    if (me.fleeT < TUNE.fleeTime && me.blockHold < TUNE.blockHold) return;
-    throwAt = G.clock + TUNE.throwCool;
-    me.fleeT = 0;
-    me.blockHold = 0;
-    sfx.playThrow(me.pos);
-    const splat = $('splat');
-    if (splat) {
-        splat.classList.add('show');
-        clearTimeout(crowdThrows.t);
-        crowdThrows.t = setTimeout(() => splat.classList.remove('show'), 700);
-    }
-}
-
 let phase = 'calm',
     nextSound = 0;
 
 export function mapStep(dt) {
     const map = MAPS[current],
         special = G.effects !== false ? map.special : null;
+    if (!G.demo) sfx.setAmbience(map.ambient);
     if (!G.demo && G.clock > nextSound) {
         nextSound = G.clock + 1.6 + Math.random() * 1.8;
         sfx.playAmbient(map.ambient);
@@ -85,9 +60,8 @@ export function mapStep(dt) {
             if (Math.random() < dt * 4) sfx.playAmbient('wind');
         }
     }
-    scene.fog.density += (density - scene.fog.density) * Math.min(1, dt * 3);
+    if (scene.fog) scene.fog.density += (density - scene.fog.density) * Math.min(1, dt * 3);
     groundHazards(dt);
-    crowdThrows(dt);
     heatAll(dt, special);
     if (special?.type !== 'lava') return;
     for (const f of fighters) {

@@ -1,5 +1,6 @@
 // Original weapon and shield shapes built from primitives. Grip at the origin, blade or head along +y.
 import { GEO, brass, darkSteel, leather, steel } from './knight-assets.js';
+import { woodTex } from './textures.js';
 
 export let wood;
 const cache = new Map();
@@ -156,7 +157,7 @@ export function buildWeapon(id, group, bladeMat) {
 }
 
 export function buildShield(id, cloth) {
-    wood ||= new THREE.MeshStandardMaterial({ color: 0x5a3a1c, roughness: 0.8 });
+    wood ||= new THREE.MeshStandardMaterial({ color: 0x4a3422, map: woodTex.map, normalMap: woodTex.normalMap, roughness: 0.84, metalness: 0.03 });
     const group = new THREE.Group();
     const add = (g, m, z = 0) => {
         const mesh = new THREE.Mesh(g, m);

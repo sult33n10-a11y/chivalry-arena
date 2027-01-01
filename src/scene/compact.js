@@ -73,7 +73,7 @@ export function compact(root, keep = new Set()) {
 
 function mergeCloth(k) {
     const groups = [
-        ['skirt', [k.skirt, ...k.tabards]],
+        ['tabards', k.tabards],
         ['emblems', k.emblems],
         ['bands', k.bands]
     ];
@@ -89,16 +89,14 @@ function mergeCloth(k) {
         merged.userData.keep = true;
         parent.add(merged);
         for (const m of live) m.parent.remove(m);
-        if (name === 'skirt') {
-            k.skirt = merged;
-            k.tabards = [merged];
-        } else k[name] = [merged];
+        if (name === 'tabards') k.tabards = [merged];
+        else k[name] = [merged];
     }
 }
 
 export function compactKnight(k, torso = true) {
     // cloth and team marks are recolored, so they stay separate; metal can merge and is recolored afterwards
-    const keep = new Set([k.cape, k.visorSlitMesh, k.blob, k.skirt, ...k.tabards, ...k.emblems, ...k.bands, k.plume.children[0]]);
+    const keep = new Set([k.visorSlitMesh, k.blob, ...k.tabards, ...k.emblems, ...k.bands, k.plume.children[0]]);
     for (const a of k.arms) {
         keep.add(a.up);
         keep.add(a.lo);

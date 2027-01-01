@@ -127,7 +127,7 @@ export function countdown() {
     syncLoadouts();
     const title =
         G.mode === 1 ? 'الجولة ' + G.round + ' — أول من يفوز بجولتين' : G.mode === 3 ? 'آخر فارس يبقى يفوز بالمباراة' : 'آخر فريق يبقى يفوز بالمباراة';
-    banner(String(n), title);
+    banner(String(n), title + ' — استعد');
 }
 export function startDemo() {
     stopTraining();
@@ -167,8 +167,10 @@ export function startFight() {
     banner('قاتل!');
     sfx.playParryClang(true);
     sfx.cheer();
+    sfx.startScore();
 }
 export function endRound(win) {
+    sfx.stopScore();
     G.phase = 'end';
     G.phaseT = 2.4;
     if (isFFA()) {
@@ -202,6 +204,15 @@ export function endElim() {
     sendRound();
     finishMatch();
 }
+function paintResult() {
+    const title = $('result-title').textContent;
+    const won = title === 'انتصار!';
+    const lost = title === 'هزيمة';
+    $('result-overlay').classList.toggle('won', won);
+    $('result-overlay').classList.toggle('lost', lost);
+    $('result-overlay').classList.toggle('draw', !won && !lost);
+    $('result-kicker').textContent = won ? 'إنجاز في الحلبة' : lost ? 'المعركة لم تنتهِ بعد' : 'لا غالب ولا مغلوب';
+}
 export function finishMatch() {
     G.phase = 'over';
     report();
@@ -225,6 +236,7 @@ export function finishMatch() {
         $('start-overlay').classList.add('hidden');
         $('result-overlay').classList.remove('hidden');
         $('result-overlay').classList.add('flex');
+        paintResult();
         return;
     }
     // تعادل: حالة ثالثة بأيقونة محايدة
@@ -238,7 +250,7 @@ export function finishMatch() {
         $('result-icon').textContent = w ? '🏆' : '💀';
         $('result-title').textContent = w ? 'انتصار!' : 'هزيمة';
         $('result-subtitle').textContent = w
-            ? `حسمت المباراة ${G.scoreBlue} - ${G.scoreRed}.`
+            ? `نصرك في الحلبة. حسمت المباراة ${G.scoreBlue} - ${G.scoreRed}.`
             : `النتيجة ${G.scoreBlue} - ${G.scoreRed}. راقب احمرار سيف الخصم واصدد قبل نزوله مباشرة.`;
     } else if (isFFA()) {
         const winner = typeof net.win === 'number' && net.win >= 0 ? fighters[net.win] : null;
@@ -266,6 +278,7 @@ export function finishMatch() {
     $('start-overlay').classList.add('hidden');
     $('result-overlay').classList.remove('hidden');
     $('result-overlay').classList.add('flex');
+    paintResult();
 }
 // نتيجة المباراة: تُحفظ في السجل، وأونلاين تُرسل للسيرفر ليتأكد من تطابقها
 export function report() {

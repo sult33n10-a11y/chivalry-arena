@@ -43,14 +43,6 @@ test('each map effect can be triggered', { timeout: 120000 }, async () => {
         assert.ok(forest[1] > 0);
         const heat = await p.t(`(() => { launch(1); loadMap('volcano'); __run(3.2); player.hp = 40; __run(2); return player.hp; })()`);
         assert.ok(heat < 40 && heat >= 25);
-        const splat = await p.t(
-            `(() => { launch(1); loadMap('arena'); __run(3.2); player.set('parry', 4); __run(2.6); return document.getElementById('splat').classList.contains('show'); })()`
-        );
-        assert.equal(splat, true);
-        const city = await p.t(
-            `(() => { launch(1); loadMap('city'); __run(3.2); player.set('parry', 4); __run(2.6); return document.getElementById('splat').classList.contains('show'); })()`
-        );
-        assert.equal(city, true);
         assert.deepEqual(p.errors, []);
     } finally {
         await p.close();
