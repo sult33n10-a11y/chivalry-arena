@@ -107,6 +107,70 @@ export function setup1() {
         setLive(on) {
             this.live = on;
             if (this.ctx) this.crowd.gain.setTargetAtTime(on ? 0.05 : 0, this.ctx.currentTime, 0.5);
+            if (!on) {
+                this.stopBed();
+                this.stopScore();
+            }
+        }
+        stopBed() {
+            if (!this.bed) return;
+            try {
+                this.bed.src.stop();
+            } catch (e) {}
+            this.bed = null;
+            this.bedKind = '';
+        }
+        setAmbience(kind) {
+            if (!this.ctx || !this.live || this.muted) return this.stopBed();
+            if (this.bed && this.bedKind === kind) return;
+            this.stopBed();
+            const ctx = this.ctx,
+                src = ctx.createBufferSource(),
+                filter = ctx.createBiquadFilter(),
+                gain = ctx.createGain();
+            src.buffer = this.noiseBuf;
+            src.loop = true;
+            const tone = { crowd: [700, 0.035], birds: [1800, 0.02], wind: [420, 0.05], lava: [180, 0.055], market: [900, 0.03] }[kind] || [600, 0.03];
+            filter.type = kind === 'lava' ? 'lowpass' : 'bandpass';
+            filter.frequency.value = tone[0];
+            filter.Q.value = 0.7;
+            gain.gain.value = tone[1];
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.master);
+            src.start();
+            this.bed = { src, gain };
+            this.bedKind = kind;
+        }
+        stopScore() {
+            if (!this.score) return;
+            this.score.forEach(n => {
+                try {
+                    n.stop();
+                } catch (e) {}
+            });
+            this.score = null;
+        }
+        startScore() {
+            if (!this.ok || this.score) return;
+            const ctx = this.ctx,
+                t = ctx.currentTime,
+                gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(0.045, t + 1.2);
+            gain.connect(this.master);
+            this.score = [110, 164.8, 196].map((f, i) => {
+                const o = ctx.createOscillator(),
+                    g = ctx.createGain();
+                o.type = i ? 'triangle' : 'sine';
+                o.frequency.value = f;
+                g.gain.value = i ? 0.35 : 0.7;
+                o.connect(g);
+                g.connect(gain);
+                o.start(t);
+                return o;
+            });
+            this.scoreGain = gain;
         }
         get ok() {
             return this.ctx && this.live && !this.muted;

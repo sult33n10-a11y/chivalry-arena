@@ -3,6 +3,12 @@
 ## 2027-01-01
 - Removed the comic crowd throws and on-screen splat from the arena and the city. Crowd cheers stay.
 - Visual restyle toward grounded dark-fantasy realism: muted map palettes, worn PBR materials, ruined colosseum arena, warmer low-sun lighting, ACES + sRGB, and quieter HUD/VFX. Gameplay is unchanged.
+- Capes and back cloth are gone. Hip armour is steel plate, and the tabard stays on the front only. The arena is an open ruined colosseum with arched bays, tiered seating, braziers, tattered banners, and haze. Trees have branches, city houses have roofs, doors, and windows. Player health is muted teal; enemy health stays deep red.
+- Stylized-realism pass: lighter sand and cobble floors, clearer light on each map, worn steel, map ambience, and stronger start and victory screens. Flags, trees, smoke, and dust move. Gameplay numbers are unchanged.
+- Volcano lava stays orange under the new tone mapping. Forest ruins are larger, the stream is darker, city paving is irregular stone, and the countdown banner asks the knight to stand ready.
+- Forest trees read as layered crowns, ruins sit in view, sunlight shafts are stronger, knight steel is worn metal, foot dust shows on every floor, and volcano ash is round instead of square.
+- Forest stream is dark water, desert forts read on the horizon, front tabards and back marks carry team colours, and the countdown stays up long enough to read. Capes stay off.
+- Forest crowns read as leafy canopies, ruins sit closer to the ring, city banners are larger, and stream banks look wet. Capes stay off.
 
 ## 2026-12-31
 - Bandaging no longer slows the knight: you heal while walking at normal speed.
