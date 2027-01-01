@@ -526,6 +526,32 @@ export class Matrix4 {
         e[15] = 0;
         return this;
     }
+    makePerspectiveOffCenter(left, right, top, bottom, near, far) {
+        const e = this.elements;
+        const x = (2 * near) / (right - left),
+            y = (2 * near) / (top - bottom);
+        const a = (right + left) / (right - left),
+            b = (top + bottom) / (top - bottom);
+        const c = -(far + near) / (far - near),
+            d = (-2 * far * near) / (far - near);
+        e[0] = x;
+        e[4] = 0;
+        e[8] = a;
+        e[12] = 0;
+        e[1] = 0;
+        e[5] = y;
+        e[9] = b;
+        e[13] = 0;
+        e[2] = 0;
+        e[6] = 0;
+        e[10] = c;
+        e[14] = d;
+        e[3] = 0;
+        e[7] = 0;
+        e[11] = -1;
+        e[15] = 0;
+        return this;
+    }
     lookAt(eye, target, up) {
         const z = new Vector3().subVectors(eye, target).normalize();
         if (z.lengthSq() === 0) z.z = 1;
