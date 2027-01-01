@@ -10,13 +10,13 @@ import { Quaternion, Vector3 } from '../core/vec.js';
 import { G } from '../core/shared.js';
 import { ATTACK_DATA, BANDAGE, CHARGEABLE, CLASH_CHANCE, HEAVY, PARRY, WALK_SPEED, family, sameKindStrike } from '../data/combat.js';
 import { DEFAULT_LOADOUT, WEAPONS, blockCost, cleanLoadout, gearWeight, guardOf, rawDamage, stopsAtFirst, strikeStats, throughBlock } from '../data/weapons.js';
+import { TUNE } from '../data/tune.js';
 import { moveRemote, netEvent, netHitAttempt } from '../net/sync.js';
 import { netBreak } from '../net/sync.js';
 import { LOW_HP, lowHp } from '../data/low-hp.js';
 import { startKillCam } from '../match/replay.js';
 import { noteGearHit } from './gear.js';
 import { shake } from '../match/state.js';
-import { TUNE } from '../data/tune.js';
 import { emit, world } from './hooks.js';
 
 export let TRAIL_N, fighters, Knight;
@@ -70,7 +70,18 @@ export function setup1() {
             this.mountWeapon();
         }
         stats(type) {
-            return strikeStats(this.loadout, type);
+            return strikeStats(this.loadout, type, this.attack === type ? !!this.charged : false);
+        }
+        becomeHeavy() {
+            if (this.charged || this.morphed || !this.attack) return;
+            const light = strikeStats(this.loadout, this.attack, false);
+            this.charged = true;
+            const heavy = strikeStats(this.loadout, this.attack, true);
+            this.power *= heavy.dmg / Math.max(0.01, light.dmg);
+            this.dur = Math.max(this.t + 0.14, heavy.wind * (this.swingSpeed || 1));
+            this.spend(Math.max(0, heavy.stam - light.stam));
+            this.glint = 0.32;
+            emit('sfx', { name: 'playWhoosh', args: [0.55, this.pos] });
         }
         reset(x, z, yaw) {
             this.pos.set(x, world.height(x, z), z);
@@ -184,7 +195,7 @@ export function setup1() {
                 return false;
             }
             if (this.st !== 'idle' && this.st !== 'parry' && !late && !counter) return false;
-            const a = this.stats(type);
+            const a = strikeStats(this.loadout, type, false);
             if (this.stam < a.stam * 0.6) {
                 if (this === G.player && !G.demo) {
                     emit('stamina');
@@ -320,7 +331,7 @@ export function setup1() {
         receive(from, type, power, ox, oz, oy) {
             power = power || 1;
             const a = from.stats(type),
-                heavy = !!(a.heavy || from.charged);
+                heavy = !!from.charged;
             const vx = ox !== undefined ? ox : this.pos.x,
                 vz = oz !== undefined ? oz : this.pos.z,
                 vy = oy !== undefined ? oy : this.yaw;
@@ -351,7 +362,7 @@ export function setup1() {
                           ? 'crush'
                           : 'guard';
             if (kind === 'hit' || kind === 'guard' || kind === 'crush') {
-                let raw = rawDamage(from.loadout, type, { power, roll: 0.93 + Math.random() * 0.14, distance: nl });
+                let raw = rawDamage(from.loadout, type, { power, roll: 0.93 + Math.random() * 0.14, distance: nl, heavy: !!from.charged });
                 if (from.bot && !this.bot) raw *= DIFF[G.difficulty].dmg;
                 // a block lets part of the damage through but never takes the last point of health
                 if (kind === 'hit') dmg = Math.max(1, Math.round(raw * (facing < -0.35 ? 1.3 : 1)));
@@ -400,14 +411,9 @@ export function setup1() {
             const a = this.attack && this.stats(this.attack);
             switch (this.st) {
                 case 'windup':
-                    // إبقاء زر الضربة مضغوطاً يحوّلها إلى ضربة ثقيلة
-                    if (this.t >= this.dur && this.holding === this.attack && !this.charged && !this.morphed && CHARGEABLE.includes(this.attack)) {
-                        this.charged = true;
-                        this.power *= HEAVY.power;
-                        this.dur += HEAVY.extra;
-                        this.spend(6);
-                    }
-                    if (this.t >= this.dur) {
+                    // Tap stays light. Holding past the tuned time turns the same strike heavy.
+                    if (!this.charged && !this.morphed && this.holding === this.attack && this.t >= TUNE.strike.hold) this.becomeHeavy();
+                    if ((this.charged || this.holding !== this.attack || this.morphed) && this.t >= this.dur) {
                         this.set('active', a.act);
                         if (this === G.player) countStrike(this.attack);
                         emit('sfx', {

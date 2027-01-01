@@ -389,6 +389,8 @@ export function setup1() {
             const duck = this.st === 'crouch' ? Math.sin(Math.min(1, this.t / Math.max(0.08, this.dur)) * Math.PI) : 0;
             this.model.position.y += ((duck ? -0.34 : 0) - this.model.position.y) * (1 - Math.exp(-14 * dt));
             this.model.rotation.x += ((duck ? 0.22 : 0) - this.model.rotation.x) * (1 - Math.exp(-14 * dt));
+            const pull = this.st === 'windup' && this.charged ? -0.08 : 0;
+            this.model.position.z += (pull - (this.model.position.z || 0)) * (1 - Math.exp(-12 * dt));
         }
         const speed = Math.hypot(this.vel.x, this.vel.z);
         const wind = Math.sin(G.clock * 1.15 + this.slot) * 0.5 + Math.sin(G.clock * 2.4) * 0.25;
@@ -398,6 +400,12 @@ export function setup1() {
             this.plumeMesh.rotation.x = -0.28 - Math.min(0.22, speed * 0.05);
         }
         if (this.tabard) this.tabard.rotation.x = 0.08 + sway * 0.7 + Math.min(0.2, speed * 0.04);
+        if (this.sword && this.st === 'windup') {
+            const glow = this.charged ? 0.55 : this.holding === this.attack ? 0.18 : 0;
+            for (const mesh of this.sword.getChildMeshes?.() || []) {
+                if (mesh.material && mesh.material.emissiveColor) mesh.material.emissiveColor.set(glow, glow * 0.82, glow * 0.35);
+            }
+        }
         this.stepAcc = (this.stepAcc || 0) + Math.hypot(this.vel.x, this.vel.z) * dt;
         const strideLen = 0.72 + load * 0.28;
         if (this.stepAcc > strideLen && this.alive) {

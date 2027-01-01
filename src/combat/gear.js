@@ -7,7 +7,8 @@ export function strongHit(from, type, heavy) {
     const weapon = WEAPONS[from.loadout?.weapon] || WEAPONS.sword;
     if (from.surge) return true;
     if (weapon.signature === family(type)) return true;
-    return !!heavy && TUNE.gearBreak.heavy.includes(from.loadout?.weapon);
+    // Any held heavy strike is a strong hit, and so is a heavy-weapon heavy.
+    return !!heavy;
 }
 
 export function noteGearHit(victim, from, kind, type, heavy) {

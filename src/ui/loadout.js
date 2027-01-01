@@ -4,7 +4,7 @@ import { G } from '../core/shared.js';
 import { $, store } from '../core/storage.js';
 import { CLOTHS, KNIGHTS, METALS, PLUMES, SKINS, owns, priceOf } from '../data/cosmetics.js';
 import { mastery } from '../data/progression.js';
-import { RANKS, rankNeeding, unlockedShields, unlockedWeapons } from '../data/ranks.js';
+import { unlockedShields, unlockedWeapons } from '../data/ranks.js';
 import { SHIELDS, WEAPONS, guardOf, rawDamage, strikeStats } from '../data/weapons.js';
 import { announce, mine } from '../match/loadout.js';
 import { chooseLoadout, chooseLook, localProfile, purchase, saveSet } from '../net/profile.js';
@@ -25,8 +25,8 @@ function chip(text, { pressed, locked, run }) {
 }
 const say = t => ($('gear-msg').textContent = t || '');
 function lockText(kind, id) {
-    const rank = rankNeeding(kind, id);
-    return `يُفتح برتبة «${RANKS[rank - 1]?.name}» (أنت «${RANKS[localProfile().rank - 1].name}»)`;
+    const price = priceOf(kind, id);
+    return price ? `يُشترى بـ ${price} ذهب` : 'مقفل';
 }
 function bars(loadout) {
     const s = strikeStats(loadout, 'right'),

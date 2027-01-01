@@ -417,8 +417,12 @@ export function stopsAtFirst(loadout, charged) {
     const w = WEAPONS[cleanLoadout(loadout).weapon];
     return !!w.noCleave || (w.type === 'blunt' && !charged);
 }
-// The numbers of one strike with a loadout.
-export function strikeStats(loadout, strike) {
+export function strengthOf(weapon, heavy) {
+    const row = TUNE.strike.weapons[weapon] || TUNE.strike.weapons.sword;
+    return heavy ? row.heavy : row.light;
+}
+// The numbers of one strike with a loadout. Light is the tap; heavy is the held strike.
+export function strikeStats(loadout, strike, heavy = null) {
     const { weapon } = cleanLoadout(loadout),
         w = WEAPONS[weapon],
         f = family(strike),
@@ -426,12 +430,13 @@ export function strikeStats(loadout, strike) {
         guard = guardOf(loadout),
         slow = Math.sqrt(w.windup);
     const signed = w.signature === f;
+    const strength = heavy === null ? { wind: 1, dmg: 1, stam: 1 } : strengthOf(weapon, heavy);
     return {
-        wind: b.wind * w.windup * guard.windup * (signed ? 0.94 : 1),
+        wind: b.wind * w.windup * guard.windup * (signed ? 0.94 : 1) * strength.wind,
         act: b.act * slow,
-        rec: b.rec * slow * (w.recMul ?? 1),
-        dmg: b.dmg * w.damage * w.factor[f] * (signed ? 1.05 : 1),
-        stam: Math.round((b.stam * (w.damage + w.windup) * (w.stamMul ?? 1)) / 2),
+        rec: b.rec * slow * (w.recMul ?? 1) * (heavy === null ? 1 : heavy ? 1.08 : 0.94),
+        dmg: b.dmg * w.damage * w.factor[f] * (signed ? 1.05 : 1) * strength.dmg,
+        stam: Math.round(((b.stam * (w.damage + w.windup) * (w.stamMul ?? 1)) / 2) * strength.stam),
         range: b.range * w.range,
         arc: f === 'side' && w.sideArc ? w.sideArc : b.arc,
         heavy: !!b.heavy,
@@ -439,10 +444,10 @@ export function strikeStats(loadout, strike) {
     };
 }
 // Damage before blocking (specification 6.5); `roll` is rand(0.93, 1.07).
-export function rawDamage(loadout, strike, { power = 1, roll = 1, distance = Infinity } = {}) {
+export function rawDamage(loadout, strike, { power = 1, roll = 1, distance = Infinity, heavy = null } = {}) {
     const w = WEAPONS[cleanLoadout(loadout).weapon];
     const close = w.closePenalty && distance < CLOSE.distance ? CLOSE.factor : 1;
-    return strikeStats(loadout, strike).dmg * power * (1 + TYPES[w.type].bonus) * roll * close;
+    return strikeStats(loadout, strike, heavy).dmg * power * (1 + TYPES[w.type].bonus) * roll * close;
 }
 export function throughBlock(raw, defender, charged, attacker, broken = false) {
     const atk = attacker && WEAPONS[cleanLoadout(attacker).weapon];

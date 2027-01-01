@@ -10,6 +10,7 @@ test('strong hits are signature strikes, heavy weapon heavies, and low-HP strike
     assert.equal(strongHit({ loadout: { weapon: 'spear' }, surge: false }, 'thrust', false), true);
     assert.equal(strongHit({ loadout: { weapon: 'spear' }, surge: false }, 'right', false), false);
     assert.equal(strongHit({ loadout: { weapon: 'maul' }, surge: false }, 'right', true), true);
+    assert.equal(strongHit({ loadout: { weapon: 'sword' }, surge: false }, 'thrust', true), true);
     assert.equal(strongHit({ loadout: { weapon: 'sword' }, surge: true }, 'thrust', false), true);
 });
 

@@ -30,7 +30,7 @@ test('B1: a 50 ms tap on the side strike is never heavy; holding 700 ms is', { t
     const seen = {};
     for (const [name, [down, up]] of Object.entries(inputs)) seen[name] = await strikeWith(p, down, up, 50);
     console.log('  B1 taps:', JSON.stringify(seen));
-    for (const [name, r] of Object.entries(seen)) { assert.equal(r.charged, false, name + ' tap became heavy'); assert.ok(r.dur > 0.4 && r.dur < 0.5, name + ' windup ' + r.dur); }
+    for (const [name, r] of Object.entries(seen)) { assert.equal(r.charged, false, name + ' tap became heavy'); assert.ok(r.dur > 0.28 && r.dur < 0.4, name + ' windup ' + r.dur); }
     const held = await strikeWith(p, inputs.button[0], inputs.button[1], 700);
     assert.equal(held.charged, true, 'holding must charge');
 }));

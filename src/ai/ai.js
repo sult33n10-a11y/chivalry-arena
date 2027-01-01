@@ -104,6 +104,7 @@ export function think(k, dt) {
             const press = T.shieldBroken ? 0.78 : 0.62;
             k.strike(T.st === 'stun' ? 'overhead' : r < press ? pick : r < 0.86 ? 'right' : r < 0.93 ? 'overhead' : 'thrust');
             k.holding = Math.random() < D.heavy ? k.attack : null;
+            if (!k.holding) k.holding = null;
             ai.feintAt = Math.random() < D.feint ? k.dur * 0.55 : -1;
             ai.morphAt = Math.random() < D.morph ? k.dur * rand(0.2, 0.55) : -1;
             // Faster weapons swing again sooner, so a light blade can trade hit count for lower damage.

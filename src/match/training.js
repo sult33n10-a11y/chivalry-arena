@@ -10,7 +10,7 @@ import { leaveToMain } from '../net/sync.js';
 export const STEPS = [
     { text: 'تحرّك بعصا التحكم واقترب من خصمك', need: { near: 1 } },
     { text: 'أصبه بضربة جانبية وفوقية وطعنة', need: { slash: 1, overhead: 1, thrust: 1 } },
-    { text: 'أبقِ زر الضربة مضغوطاً وأصبه بضربة ثقيلة', need: { heavy: 1 } },
+    { text: 'المس الزر لضربة خفيفة، ثم أبقه مضغوطاً لحظة لضربة ثقيلة', need: { heavy: 1 } },
     { text: 'اصدد ضربة، ثم 3 صدّات مثالية: اضغط صد قبل وصولها مباشرة', need: { guard: 1, perfect: 3 }, attacks: true },
     { text: 'بعد الصد المثالي اضرب فوراً: ضربة مرتدة مرتين', need: { riposte: 2 }, attacks: true },
     { text: 'أثناء تجهيز ضربتك اضغط ضربة أخرى لتبديلها، مرتين', need: { morph: 2 } },
