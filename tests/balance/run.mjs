@@ -37,12 +37,28 @@ async function level(name) {
     const p = await openSim(srv);
     try {
         const run = (mode, parry, from) =>
-            p.page.evaluate(([src, name, mode, parry, from, n, o]) => window.__t(`(() => { difficulty = '${name}'; Object.assign(DIFF['${name}'], ${JSON.stringify(o)}); const f = ${src}; const out = []; for (let s = 0; s < ${n}; s++) out.push(f('${mode}', ${parry}, ${from} + s)); return out; })()`), [SCRIPT, name, mode, parry, from, N, overrides[name] || {}]);
+            p.page.evaluate(
+                ([src, name, mode, parry, from, n, o]) =>
+                    window.__t(
+                        `(() => { difficulty = '${name}'; Object.assign(DIFF['${name}'], ${JSON.stringify(o)}); const f = ${src}; const out = []; for (let s = 0; s < ${n}; s++) out.push(f('${mode}', ${parry}, ${from} + s)); return out; })()`
+                    ),
+                [SCRIPT, name, mode, parry, from, N, overrides[name] || {}]
+            );
         const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-        const idle = avg(await run('idle', 0, 1000)), low = avg(await run('bot', 0.3, 2000)), high = avg(await run('bot', 0.7, 3000));
+        const idle = avg(await run('idle', 0, 1000)),
+            low = avg(await run('bot', 0.3, 2000)),
+            high = avg(await run('bot', 0.7, 3000));
         if (p.errors.length) throw new Error(p.errors[0]);
-        return { level: name, idleSeconds: +idle.toFixed(1), winParry30: Math.round(low * 100), winParry70: Math.round(high * 100), winAverage: Math.round(((low + high) / 2) * 100) };
-    } finally { await p.close(); }
+        return {
+            level: name,
+            idleSeconds: +idle.toFixed(1),
+            winParry30: Math.round(low * 100),
+            winParry70: Math.round(high * 100),
+            winAverage: Math.round(((low + high) / 2) * 100)
+        };
+    } finally {
+        await p.close();
+    }
 }
 const names = process.env.LEVELS ? process.env.LEVELS.split(',') : ['easy', 'normal', 'hard'];
 console.log(JSON.stringify(await Promise.all(names.map(level))));

@@ -1,4 +1,5 @@
 // Ambient motion only. Nothing here changes combat, collision, or timing.
+import './three.js';
 import { G } from '../core/shared.js';
 import { world } from './arena.js';
 

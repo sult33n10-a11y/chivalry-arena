@@ -25,7 +25,7 @@ Server: `ready`, `error {code,text}`, `friends`, `friend.request`, `presence`, `
 | Channel | Delivery | Content |
 |---|---|---|
 | `pos` | unreliable, unordered | 14-byte position packet with a sequence number |
-| `ev` | reliable, ordered | `k` knight states, `g` round state, `e` outcomes, `h` hit attempts, `p`/`o` ping, `b` broken barrel id. Knight flag bit 32 marks the one stronger low-health strike. State id `crouch` is appended after `heal` (index 11); earlier ids are unchanged. Hit-stop is not sent: each device plays it on its own picture, and an online match does not slow the shared clock. |
+| `ev` | reliable, ordered | `k` knight states, `g` round state, `e` outcomes, `h` hit attempts, `p`/`o` ping, `b` broken barrel id. Knight flag bit 32 marks the one stronger low-health strike. Hit-stop is not sent: each device plays it on its own picture, and an online match does not slow the shared clock. |
 
 Room state carried as presence: `lo` = `[weapon, shield, skin, cloth, cloth2, metal, rank]`, `eq` equal gear, `mp` map, `fx` map effects. A receiver keeps only known skin, cloth and metal ids. Rank is clamped to 1–15. The general skin and gold metal need rank 15. Rank reward pieces show only when that rank is high enough. An older six-item `lo` is read as rank 1.
 

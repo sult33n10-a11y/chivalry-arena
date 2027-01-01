@@ -100,7 +100,7 @@ export function setup1() {
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyMat));
 
     // Lighting: warm low sun, cool fill, earth bounce
-    hemiLight = new THREE.HemisphereLight(0xc4b49a, 0x2a241c, 0.42);
+    hemiLight = new THREE.HemisphereLight(0xc4b49a, 0x2a241c, 0.72);
     scene.add(hemiLight);
 
     sunLight = new THREE.DirectionalLight(0xffd2a4, 1.72);

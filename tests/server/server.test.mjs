@@ -15,10 +15,17 @@ async function call(env, method, path, { body, account, origin = ORIGIN, ip } = 
 }
 let ips = 0;
 const signup = async (env, name) => (await call(env, 'POST', '/v1/account', { body: { name }, ip: '10.0.0.' + ++ips })).body;
-const friends = async (a, b) => { await a.ws.say('friend.add', { id: b.id }); await b.ws.say('friend.accept', { id: a.id }); };
+const friends = async (a, b) => {
+    await a.ws.say('friend.add', { id: b.id });
+    await b.ws.say('friend.accept', { id: a.id });
+};
 async function users(env, ...names) {
     const out = [];
-    for (const n of names) { const a = await signup(env, n); a.ws = await connect(env, a); out.push(a); }
+    for (const n of names) {
+        const a = await signup(env, n);
+        a.ws = await connect(env, a);
+        out.push(a);
+    }
     return out;
 }
 
@@ -47,7 +54,8 @@ test('names lose control characters and direction marks', () => {
     assert.notEqual(newId(), newId());
 });
 test('the channel needs the key first and the right version', async () => {
-    const env = env0(), a = await signup(env, 'اختبار');
+    const env = env0(),
+        a = await signup(env, 'اختبار');
     const bad = await connect(env, { id: a.id, key: 'no' });
     assert.equal(bad.last('error').code, 'unauthorized');
     assert.equal(bad.closed, 4001);
@@ -56,24 +64,30 @@ test('the channel needs the key first and the right version', async () => {
     assert.equal(ws.last('error').code, 'version_mismatch');
 });
 test('friends: request, accept, presence, both-ways, block', async () => {
-    const env = env0(), [a, b, c] = await users(env, 'ألف', 'باء', 'جيم');
+    const env = env0(),
+        [a, b, c] = await users(env, 'ألف', 'باء', 'جيم');
     await a.ws.say('friend.add', { id: b.id });
     assert.equal(b.ws.last('friend.request').id, a.id);
     await b.ws.say('friend.accept', { id: a.id });
     assert.equal(a.ws.last('friends').friends[0].state, 'online');
     await b.ws.drop();
     assert.equal(a.ws.last('presence').state, 'offline');
-    await a.ws.say('friend.add', { id: c.id }); await c.ws.say('friend.add', { id: a.id });
+    await a.ws.say('friend.add', { id: c.id });
+    await c.ws.say('friend.add', { id: a.id });
     assert.equal(c.ws.last('friends').friends.length, 1, 'both asked: friends at once');
     await c.ws.say('block', { id: a.id });
     await a.ws.say('friend.add', { id: c.id });
-    assert.equal(a.ws.last('friends').friends.some(f => f.id === c.id), false);
+    assert.equal(
+        a.ws.last('friends').friends.some(f => f.id === c.id),
+        false
+    );
     await a.ws.say('challenge.send', { id: c.id });
     assert.equal(a.ws.last('challenge.closed').reason, 'unavailable');
     assert.equal(c.ws.last('challenge'), undefined);
 });
 test('challenge: accept starts a match by itself; decline and expiry are reported', async () => {
-    const env = env0(), [a, b] = await users(env, 'ألف', 'باء');
+    const env = env0(),
+        [a, b] = await users(env, 'ألف', 'باء');
     await a.ws.say('challenge.send', { id: b.id });
     await a.ws.say('challenge.send', { id: b.id });
     assert.equal(a.ws.last('error').code, 'limit_reached', 'one active invitation');
@@ -82,16 +96,20 @@ test('challenge: accept starts a match by itself; decline and expiry are reporte
     await a.ws.say('challenge.send', { id: b.id });
     await b.ws.say('challenge.accept', { from: a.id });
     const code = a.ws.last('match.found').code;
-    await a.ws.say('room.join', { code }); await b.ws.say('room.join', { code });
+    await a.ws.say('room.join', { code });
+    await b.ws.say('room.join', { code });
     assert.equal(b.ws.last('room').live, true);
-    await a.ws.say('room.leave', {}); await b.ws.say('room.leave', {});
+    await a.ws.say('room.leave', {});
+    await b.ws.say('room.leave', {});
     await a.ws.say('challenge.send', { id: b.id });
-    const data = await a.ws.player.load(); data.challenge.expires = Date.now() - 1;
+    const data = await a.ws.player.load();
+    data.challenge.expires = Date.now() - 1;
     await a.ws.player.alarm();
     assert.equal(a.ws.last('challenge.closed').reason, 'expired');
 });
 test('rooms: unique codes, join limits, signaling and host migration', async () => {
-    const env = env0(), [a, b, c] = await users(env, 'ألف', 'باء', 'جيم');
+    const env = env0(),
+        [a, b, c] = await users(env, 'ألف', 'باء', 'جيم');
     await a.ws.say('room.create', { mode: 1 });
     const code = a.ws.last('room').code;
     await b.ws.say('room.join', { code });
@@ -106,7 +124,8 @@ test('rooms: unique codes, join limits, signaling and host migration', async () 
     assert.equal(c.ws.last('error').code, 'rate_limited');
 });
 test('a dropped seat is held 20 seconds during a match, then forfeited', async () => {
-    const env = env0(), [a, b] = await users(env, 'ألف', 'باء');
+    const env = env0(),
+        [a, b] = await users(env, 'ألف', 'باء');
     await a.ws.say('room.create', { mode: 1 });
     const code = a.ws.last('room').code;
     await b.ws.say('room.join', { code });
@@ -130,7 +149,8 @@ async function played(env, a, b) {
     return a.ws.last('room').match;
 }
 test('results: agreement counts once, one-sided claims do not', async () => {
-    const env = env0(), [a, b] = await users(env, 'ألف', 'باء');
+    const env = env0(),
+        [a, b] = await users(env, 'ألف', 'باء');
     let match = await played(env, a, b);
     const stats = { active: 10, reached: 6, perfect: 2 };
     await a.ws.say('result', { match, winners: [a.id], stats, seconds: 60 });
@@ -140,7 +160,8 @@ test('results: agreement counts once, one-sided claims do not', async () => {
     await a.ws.say('result', { match, winners: [a.id], stats, seconds: 60 });
     assert.equal((await a.ws.player.load()).profile.wins, 1);
     assert.equal((await b.ws.player.load()).profile.losses, 1);
-    await a.ws.say('room.leave', {}); await b.ws.say('room.leave', {});
+    await a.ws.say('room.leave', {});
+    await b.ws.say('room.leave', {});
     match = await played(env, a, b);
     await a.ws.say('result', { match, winners: [a.id], seconds: 60 });
     await b.ws.say('result', { match, winners: [b.id], seconds: 60 });
@@ -163,14 +184,16 @@ test('matchmaking: rank window widens, parties stay together, blocks, free-for-a
     assert.equal(findMatch(3, three, 10000), null);
     assert.equal(findMatch(3, three, 30000).length, 3);
     assert.equal(findMatch(3, [...three, t('d', 1), t('e', 1), t('f', 1)], 0).length, 6);
-    const env = env0(), [a, b] = await users(env, 'ألف', 'باء');
+    const env = env0(),
+        [a, b] = await users(env, 'ألف', 'باء');
     await a.ws.say('queue.join', { mode: 1 });
     assert.deepEqual([a.ws.last('queue').have, a.ws.last('queue').cap], [1, 2]);
     await b.ws.say('queue.join', { mode: 1 });
     assert.equal(a.ws.last('match.found').code, b.ws.last('match.found').code);
 });
 test('party of two: invite, ready, search, leader transfer', async () => {
-    const env = env0(), [a, b] = await users(env, 'ألف', 'باء');
+    const env = env0(),
+        [a, b] = await users(env, 'ألف', 'باء');
     await friends(a, b);
     await a.ws.say('party.invite', { id: b.id });
     await b.ws.say('party.join', { leader: a.id });
@@ -185,7 +208,10 @@ test('party of two: invite, ready, search, leader transfer', async () => {
 });
 test('TURN credentials come from the official API, with a STUN fallback', async () => {
     let asked;
-    const fetcher = async (url, o) => { asked = [url, o]; return { ok: true, json: async () => ({ iceServers: [{ urls: ['turn:turn.cloudflare.com:3478'], username: 'u', credential: 'c' }] }) }; };
+    const fetcher = async (url, o) => {
+        asked = [url, o];
+        return { ok: true, json: async () => ({ iceServers: [{ urls: ['turn:turn.cloudflare.com:3478'], username: 'u', credential: 'c' }] }) };
+    };
     const out = await turnServers({ TURN_KEY_ID: 'kid', TURN_KEY_API_TOKEN: 'tok' }, fetcher);
     assert.equal(out.turn, true);
     assert.match(asked[0], /turn\/keys\/kid\/credentials\/generate-ice-servers$/);

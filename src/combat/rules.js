@@ -48,11 +48,6 @@ export function mayRegen({ st, t, regenWait }) {
     return true;
 }
 
-// While crouched, a side cut misses. An overhead or a thrust still lands.
-export function crouchAvoids(type) {
-    return type === 'left' || type === 'right';
-}
-
 // How the body answers a strike. The two side cuts share one reaction.
 export function strikeReact(type) {
     if (type === 'left' || type === 'right') return 'side';

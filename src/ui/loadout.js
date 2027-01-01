@@ -1,5 +1,5 @@
 // Gear and looks (specification 6.6, 6.7) with a small rotating preview.
-import { Knight } from '../combat/knight.js';
+import { Knight, fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
 import { $, store } from '../core/storage.js';
 import { CLOTHS, METALS, SKINS, owns, priceOf } from '../data/cosmetics.js';
@@ -175,13 +175,32 @@ function randomize() {
 }
 // Drawn by the game's own renderer (a second WebGL context can take the first one down on phones).
 function openPreview() {
-    const stage = new THREE.Scene(),
-        camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20),
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20),
         knight = new Knight('blue', 0, ''),
         area = $('gear-preview');
-    stage.background = new THREE.Color(0x14100b);
-    stage.environment = scene.environment;
-    stage.add(new THREE.HemisphereLight(0xffffff, 0x554433, 1.1), knight.root);
+    const hidden = [];
+    for (const child of scene.children) {
+        if (child === knight.root || child.intensity !== undefined || !child.visible) continue;
+        child.visible = false;
+        hidden.push(child);
+    }
+    for (const f of fighters) {
+        if (f.root && f.root.visible) {
+            f.root.visible = false;
+            hidden.push(f.root);
+        }
+        if (f.trail?.visible) {
+            f.trail.visible = false;
+            hidden.push(f.trail);
+        }
+    }
+    const background = scene.background;
+    const fog = scene.fog;
+    const hud = $('hud');
+    const hudHidden = hud.classList.contains('hidden');
+    hud.classList.add('hidden');
+    scene.background = new THREE.Color(0x14100b);
+    scene.fog = null;
     let angle = 0.3,
         last = null;
     area.onpointerdown = e => (last = e.clientX);
@@ -191,9 +210,9 @@ function openPreview() {
         last = e.clientX;
     };
     area.onpointerup = area.onpointercancel = () => (last = null);
-    view = { knight };
+    view = { knight, hidden, background, fog, hudHidden };
     G.preview = {
-        scene: stage,
+        scene,
         camera,
         tick() {
             knight.reset(0, 0, angle);
@@ -223,6 +242,10 @@ function closePreview() {
     if (!view) return;
     G.preview = null;
     view.knight.dispose();
+    for (const child of view.hidden) child.visible = true;
+    scene.background = view.background;
+    scene.fog = view.fog;
+    $('hud').classList.toggle('hidden', view.hudHidden);
     view = null;
 }
 export function openGear() {

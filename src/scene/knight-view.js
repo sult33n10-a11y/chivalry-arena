@@ -113,12 +113,8 @@ export function setup1() {
         lining.userData.keep = true;
         this.lining = lining;
         this.torso.add(lining);
-        const backCloth = new THREE.Mesh(wrap(chestShape(), -1), col);
-        backCloth.position.set(0, 0.46, -0.2);
-        backCloth.userData.keep = true;
-        this.backCloth = backCloth;
-        this.torso.add(backCloth);
-        this.skirts = [-1, 1].map(side => {
+        this.backCloth = null;
+        this.skirts = [1].map(side => {
             const skirt = new THREE.Mesh(wrap(skirtShape(), side), col);
             skirt.position.set(0, -0.02, side * 0.16);
             skirt.userData.keep = true;
@@ -132,12 +128,7 @@ export function setup1() {
         emblemCore.position.set(0, 0.2, 0.26);
         this.torso.add(emblemCore);
         add(this.torso, GEO.gorget, brass, 0, 0.56, 0, false);
-        const sides = this.team === 'blue' ? 4 : this.team === 'red' ? 24 : 2 + +this.team.slice(1); // square, circle, or one shape each
-        const mark = new THREE.Mesh(new THREE.CircleGeometry(0.15, sides, Math.PI / 4), col2);
-        mark.position.set(0, 0.3, -0.33);
-        mark.rotation.y = Math.PI;
-        this.torso.add(mark);
-        this.emblems = [emblem, emblemCore, mark];
+        this.emblems = [emblem, emblemCore];
         this.head = new THREE.Group();
         this.head.position.set(0, 0.59, 0.01);
         this.torso.add(this.head);
@@ -297,7 +288,6 @@ export function setup1() {
             else blendPose(P, set.mid, set.end, easeOut(k * 2 - 1));
         } else if (this.st === 'recover' && this.attack) settle(POSES.guard, this.dur);
         else if (this.st === 'parry') settle(POSES.parry, 0.14);
-        else if (this.st === 'crouch') settle(POSES.crouch, 0.08);
         else if (this.st === 'heal') settle(POSES.heal, 0.25);
         else if (this.st === 'hit') settle(POSES[this.hitPose] || POSES.hit, 0.16);
         else if (this.st === 'stun' || this.st === 'dead') settle(POSES.stun, 0.2);
@@ -360,8 +350,7 @@ export function setup1() {
             if (G.fxScale > 0.5) spawnSandRipple(this.pos.x, this.pos.z);
         }
         const breathe = Math.sin(G.clock * 2.4 + this.slot * 2) * 0.008;
-        const ducked = this.st === 'crouch';
-        const bend = ducked ? 0.62 : this.alive && this.st !== 'dead' && this.st !== 'stun' ? 0.11 : 0;
+        const bend = this.alive && this.st !== 'dead' && this.st !== 'stun' ? 0.11 : 0;
         const hipY =
             0.9 +
             breathe -
@@ -386,10 +375,9 @@ export function setup1() {
             const sway = Math.sin(G.clock * 3.1 + this.slot) * 0.07;
             this.tabards[0].rotation.x = sway;
             if (this.lining) this.lining.rotation.x = sway * 0.35;
-            if (this.backCloth) this.backCloth.rotation.x = -sway * 0.2;
             if (this.skirts) for (const s of this.skirts) s.rotation.x = sway * 0.15;
         }
-        this.head.rotation.set(-P.ln * 0.7 - (ducked ? 0.72 : 0), -P.tw * 0.85, 0);
+        this.head.rotation.set(-P.ln * 0.7, -P.tw * 0.85, 0);
         this.plume.rotation.set(Math.sin(G.clock * 5.2 + this.slot) * 0.06 - clamp(lz * 0.05, -0.25, 0.3), 0, Math.sin(G.clock * 3.7 + this.slot * 2) * 0.09);
 
         this.sword.position.copy(P.p);
@@ -419,7 +407,7 @@ export function setup1() {
         for (const l of this.legs) {
             const ph = this.phase + (l.s > 0 ? Math.PI : 0),
                 step = Math.sin(ph) * 0.34 * this.stride;
-            const spread = ducked ? 0.18 : this.alive && this.st !== 'dead' ? 0.045 : 0;
+            const spread = this.alive && this.st !== 'dead' ? 0.045 : 0;
             const fxL = l.s * (0.15 + spread) + dirX * step,
                 fzL = (l.s > 0 ? 0.12 : -0.12) * (1 - Math.min(1, this.stride)) + dirZ * step;
             let y = getTerrainHeight(this.pos.x + fxL * c + fzL * s, this.pos.z - fxL * s + fzL * c) - this.pos.y + 0.015;

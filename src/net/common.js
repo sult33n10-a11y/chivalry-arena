@@ -10,7 +10,7 @@ export function setup1() {
     // كل جهاز يحاكي فرسانه هو ويحسم الضربات الواقعة عليهم، فيبقى توقيت الصد عادلاً رغم التأخير.
     // المضيف يدير الجولات والفرسان الآليين. الخانات: 0 و2 الفريق الأول، 1 و3 الفريق الثاني.
     // ============================================================
-    ST = ['idle', 'windup', 'active', 'recover', 'parry', 'parryEnd', 'dash', 'hit', 'stun', 'dead', 'heal', 'crouch'];
+    ST = ['idle', 'windup', 'active', 'recover', 'parry', 'parryEnd', 'dash', 'hit', 'stun', 'dead', 'heal'];
     AT = [null, 'overhead', 'left', 'right', 'thrust'];
     KINDS = ['hit', 'guard', 'perfect', 'counter', 'armor', 'clash', 'dodge', 'crush'];
     PHASES = ['intro', 'fight', 'end', 'over'];

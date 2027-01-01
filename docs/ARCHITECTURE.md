@@ -1,6 +1,6 @@
 # Architecture
 
-Static files, ES modules, no build step. Three.js r128 is a classic script (`three.min.js`).
+Static files, ES modules, no build step. Babylon.js 9.40.0 is a classic script (`babylon.js`). `src/scene/three.js` is a thin scene-graph adapter so the existing map and knight builders keep their structure. Combat uses `src/core/vec.js` and does not import the renderer.
 
 | Folder | What is in it |
 |---|---|
