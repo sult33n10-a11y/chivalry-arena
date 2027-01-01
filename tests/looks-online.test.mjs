@@ -32,10 +32,11 @@ test('online players see the other knight map skin and rank pieces', { timeout: 
         await startMatch([host, guest]);
         const seen = await guest.t(`(() => {
             const foe = fighters.find(f => f !== player);
-            return { skin: foe.lookKey, cape: foe.cape.scale.y, plume: foe.plume.scale.x, rank: foe.rank, helmet: foe.helmetExtra ? foe.helmetExtra.children.length : 0 };
+            return { skin: foe.lookKey, pad: foe.arms[0].pad.scale.x, plume: foe.plume.scale.x, rank: foe.rank, helmet: foe.helmetExtra ? foe.helmetExtra.children.length : 0, cape: !!foe.cape };
         })()`);
         assert.match(seen.skin, /desert/);
-        assert.ok(seen.cape >= 1.15, 'major cape');
+        assert.equal(seen.cape, false);
+        assert.ok(seen.pad >= 1.12, 'major crest');
         assert.equal(seen.rank, 14);
         assert.ok(seen.plume >= 1.45, 'colonel plume');
         assert.ok(seen.helmet >= 1, 'desert turban');

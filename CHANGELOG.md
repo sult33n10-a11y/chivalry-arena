@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-01
+- Removed the comic crowd throws and on-screen splat from the arena and the city. Crowd cheers stay.
+- Visual restyle toward grounded dark-fantasy realism: muted map palettes, worn PBR materials, ruined colosseum arena, warmer low-sun lighting, ACES + sRGB, and quieter HUD/VFX. Gameplay is unchanged.
+- Capes and back cloth are gone. Hip armour is steel plate, and the tabard stays on the front only. The arena is an open ruined colosseum with arched bays, tiered seating, braziers, tattered banners, and haze. Trees have branches, city houses have roofs, doors, and windows. Player health is muted teal; enemy health stays deep red.
+- Stylized-realism pass: lighter sand and cobble floors, clearer light on each map, worn steel, map ambience, and stronger start and victory screens. Flags, trees, smoke, and dust move. Gameplay numbers are unchanged.
+- Volcano lava stays orange under the new tone mapping. Forest ruins are larger, the stream is darker, city paving is irregular stone, and the countdown banner asks the knight to stand ready.
+- Forest trees read as layered crowns, ruins sit in view, sunlight shafts are stronger, knight steel is worn metal, foot dust shows on every floor, and volcano ash is round instead of square.
+- Forest stream is dark water, desert forts read on the horizon, front tabards and back marks carry team colours, and the countdown stays up long enough to read. Capes stay off.
+- Forest crowns read as leafy canopies, ruins sit closer to the ring, city banners are larger, and stream banks look wet. Capes stay off.
+
 ## 2026-12-31
 - Weapon and shield numbers follow weight: heavier gear hits harder and pushes more, and walks, turns, dodges and recovers more slowly. Shields trade protection for speed.
 - Bandaging no longer slows the knight: you heal while walking at normal speed.
@@ -9,7 +19,7 @@
 - Weapons and shields are open from the start. Skins unlock by rank or gold. Perfect parry windows are narrower. Low health strengthens normal strikes.
 - Weapon traits, an eight-knight tournament, and a reactive crowd on the arena and in tournament bouts.
 - Normal parry lets 10% of the damage through. A heavy war hammer lets 20% through. Below 10 health, one strike deals 20% more.
-- Map effects: desert walking slows with heavier gear, forest logs and mud, volcano heat that stops at 25 health, and comic throws in the arena and the city.
+- Map effects: desert walking slows with heavier gear, forest logs and mud, and volcano heat that stops at 25 health.
 - Combat logic no longer draws, plays sound, or writes the screen itself. Those requests go through hooks.
 - `node tools/stamp.mjs` writes hashed file names into `dist/` so a new version is not mixed with an old cache.
 - Map costumes, rank reward pieces, weapon stances, mastery colour, a farther camera with the large shield, a map loading bar, and brighter lighting.

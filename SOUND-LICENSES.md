@@ -23,3 +23,7 @@ Each clip was trimmed, loudness-normalized and encoded to 44.1 kHz mono MP3
 The reactive crowd (cheers on a perfect parry, a counter, low health, the end of
 a bout, and a tournament title) uses that same in-browser crowd noise and voice
 synthesis. No new recording was added. Cheers follow the volume and mute settings.
+
+Map ambience beds (crowd, birds, wind, lava, market) and the quiet match score
+are also synthesized in the browser with Web Audio. They follow the same volume
+and mute settings. No new recording was added.

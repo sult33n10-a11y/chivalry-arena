@@ -101,8 +101,6 @@ export function setup1() {
             this.surge = false;
             this.surgeUsed = false;
             this.stuck = 0;
-            this.blockHold = 0;
-            this.fleeT = 0;
             this.windStart = 0;
             this.swingSpeed = 1;
             this.glint = 0;

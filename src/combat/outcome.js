@@ -71,7 +71,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             const mid = v.pos.clone().add(from.pos).multiplyScalar(0.5);
             mid.y += 1.2;
             emit('sfx', { name: 'playSwordClash', args: [mid] });
-            emit('sparks', { pos: mid, color: 0xffe08a, count: 18 * G.fxScale, speed: 8 });
+            emit('sparks', { pos: mid, color: 0xd8c090, count: 18 * G.fxScale, speed: 8 });
         }
         stop(0.05, 0.12);
         if (us) emit('popup', { raw: ['تصادم سيوف!', '#fde68a', v] });
@@ -84,8 +84,8 @@ export function outcome(v, from, kind, dmg, heavy, type) {
             v.t = Math.max(v.t, v.dur * 0.7);
         }
         emit('sfx', { name: 'playParryClang', args: [true, point] });
-        emit('sparks', { pos: point, color: 0xffd76a, count: 22 * G.fxScale, speed: 9 });
-        emit('ring', { pos: point, color: 0xffc94a, scale: 3.2 });
+        emit('sparks', { pos: point, color: 0xd4bc78, count: 22 * G.fxScale, speed: 9 });
+        emit('ring', { pos: point, color: 0xc4a45a, scale: 3.2 });
         stagger(0.8);
         stop(0.08, 0.2);
         if (us) {
@@ -98,14 +98,14 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     if (kind === 'armor') {
         if (V) v.armor = false;
         emit('sfx', { name: 'playParryClang', args: [false, point] });
-        emit('sparks', { pos: point, color: 0xffb84d, count: 10 * G.fxScale, speed: 6 });
+        emit('sparks', { pos: point, color: 0xc8a060, count: 10 * G.fxScale, speed: 6 });
         stop(0.08, 0.2);
         return;
     }
     if (kind === 'perfect') {
         emit('sfx', { name: 'playParryClang', args: [true, point] });
-        emit('sparks', { pos: point, color: 0xfff0b0, count: 22 * G.fxScale, speed: 9 });
-        emit('ring', { pos: point, color: 0x7cc4ff, scale: 3 });
+        emit('sparks', { pos: point, color: 0xe8dcc0, count: 22 * G.fxScale, speed: 9 });
+        emit('ring', { pos: point, color: 0x8aa0b8, scale: 3 });
         if (V) {
             v.riposte = PARRY.riposte;
             v.stam = Math.min(100, v.stam + 12);
@@ -123,7 +123,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     }
     if (kind === 'guard' || kind === 'crush') {
         if (!v.shield) emit('sfx', { name: 'playParryClang', args: [false, point] });
-        emit('sparks', { pos: point, color: 0xffb84d, count: 10 * G.fxScale, speed: 6 });
+        emit('sparks', { pos: point, color: 0xc8a060, count: 10 * G.fxScale, speed: 6 });
         if (V) {
             v.spend(blockCost(from.loadout, v.loadout, type, from.charged));
             v.hp = Math.max(1, v.hp - dmg);

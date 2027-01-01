@@ -13,9 +13,6 @@ export const TUNE = {
     mudStop: 0.7,
     heatDps: 1.2,
     heatFloor: 25,
-    fleeTime: 2.2,
-    blockHold: 2.4,
-    throwCool: 4,
     dash: 0.3,
     logs: [
         { x: 2.4, z: 1.6, r: 0.7 },
