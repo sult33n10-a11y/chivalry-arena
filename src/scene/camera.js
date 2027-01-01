@@ -1,3 +1,4 @@
+import { Vector3 } from '../core/vec.js';
 import { fighters } from '../combat/knight.js';
 import { sceneVerdict, sceneWinner } from '../match/verdict.js';
 import { tmpV, tmpV2 } from '../combat/outcome.js';
@@ -138,7 +139,7 @@ export function setup1() {
     // ============================================================
     G.camYaw = 0;
     G.camReady = false;
-    camPos = new THREE.Vector3();
-    camLook = new THREE.Vector3();
+    camPos = new Vector3();
+    camLook = new Vector3();
     fallTime = 0;
 }

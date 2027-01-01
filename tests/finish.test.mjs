@@ -37,10 +37,10 @@ test('each map effect can be triggered', { timeout: 120000 }, async () => {
         );
         assert.ok(desert[0] > desert[1], 'heavy gear walks slower in the desert');
         const forest = await p.t(
-            `(() => { launch(1); loadMap('forest'); __run(3.2); player.setLoadout({ weapon: 'dagger', shield: 'none' }); player.pos.set(2.4, 0, 1.6); player.dashX = 0; player.dashZ = 0; player.set('dash', 0.4); __run(0.05); const down = player.st; player.stuck = 0; player.pos.set(-3.2, 0, 2.2); __run(0.05); return [down, player.stuck]; })()`
+            `(() => { launch(1); loadMap('forest'); __run(3.2); player.setLoadout({ weapon: 'dagger', shield: 'none' }); player.pos.set(2.4, 0, 1.6); player.dashX = 0; player.dashZ = 0; player.set('dash', 0.4); __run(0.05); const down = player.st; player.set('idle', 0); player.pos.set(-3.2, 0, 2.2); const z0 = player.pos.z; for (let i = 0; i < 20; i++) { player.moveX = 0; player.moveZ = 1; player.move(1 / 60); } return [down, Math.abs(player.pos.z - z0)]; })()`
         );
         assert.equal(forest[0], 'hit');
-        assert.ok(forest[1] > 0);
+        assert.ok(forest[1] > 0.05, 'forest mud no longer stops walking');
         const heat = await p.t(`(() => { launch(1); loadMap('volcano'); __run(3.2); player.hp = 40; __run(2); return player.hp; })()`);
         assert.ok(heat < 40 && heat >= 25);
         assert.deepEqual(p.errors, []);

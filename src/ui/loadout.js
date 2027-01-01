@@ -10,7 +10,7 @@ import { announce, mine } from '../match/loadout.js';
 import { chooseLoadout, chooseLook, localProfile, purchase, saveSet } from '../net/profile.js';
 import { api, enabled, hasAccount } from '../net/server/client.js';
 import { applyLook } from '../scene/looks.js';
-import { scene } from '../scene/renderer.js';
+import { camera, scene } from '../scene/renderer.js';
 
 let view = null,
     trial = null; // a look being tried before buying
@@ -175,13 +175,14 @@ function randomize() {
 }
 // Drawn by the game's own renderer (a second WebGL context can take the first one down on phones).
 function openPreview() {
-    const stage = new THREE.Scene(),
-        camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20),
-        knight = new Knight('blue', 0, ''),
+    const knight = new Knight('blue', 0, ''),
         area = $('gear-preview');
-    stage.background = new THREE.Color(0x14100b);
-    stage.environment = scene.environment;
-    stage.add(new THREE.HemisphereLight(0xffffff, 0x554433, 1.1), knight.root);
+    const hidden = [];
+    for (const mesh of scene.meshes) {
+        if (!mesh.isEnabled()) continue;
+        mesh.setEnabled(false);
+        hidden.push(mesh);
+    }
     let angle = 0.3,
         last = null;
     area.onpointerdown = e => (last = e.clientX);
@@ -191,18 +192,18 @@ function openPreview() {
         last = e.clientX;
     };
     area.onpointerup = area.onpointercancel = () => (last = null);
-    view = { knight };
+    view = { knight, hidden, fog: scene.fog };
+    scene.fog = null;
     G.preview = {
-        scene: stage,
+        scene,
         camera,
         tick() {
             knight.reset(0, 0, angle);
             knight.pos.y = 0;
             knight.animate(0.016);
-            // the knight stands in the middle of the free area beside (or above) the panel
+            if (knight.root) knight.root.setEnabled(true);
             const r = area.getBoundingClientRect();
             camera.aspect = innerWidth / innerHeight;
-            // far enough for the whole knight (2.4 m tall, 1.6 m wide) to fit in the free area
             const tan = Math.tan((camera.fov * Math.PI) / 360);
             const distance = Math.max((2.4 * innerHeight) / r.height, (1.6 * innerHeight) / r.width) / (2 * tan);
             camera.position.set(0, 1.1 + distance * 0.08, distance);
@@ -222,7 +223,10 @@ function openPreview() {
 function closePreview() {
     if (!view) return;
     G.preview = null;
+    camera.clearViewOffset();
     view.knight.dispose();
+    for (const mesh of view.hidden) mesh.setEnabled(true);
+    scene.fog = view.fog;
     view = null;
 }
 export function openGear() {

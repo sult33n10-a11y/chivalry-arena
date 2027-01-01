@@ -17,7 +17,6 @@ function groundHazards(dt) {
             f.attack = null;
             f.set('hit', TUNE.logDown);
         }
-        if (TUNE.mud.some(m => inside(f, m)) && f.stuck <= 0) f.stuck = TUNE.mudStop;
     }
 }
 function heatAll(dt, special) {
@@ -46,7 +45,7 @@ export function mapStep(dt) {
         }
         p.needsUpdate = true;
     }
-    if (lavaMat) lavaMat.opacity = 0.78 + Math.sin(G.clock * 2.6) * 0.12;
+    if (lavaMat) lavaMat.alpha = 0.78 + Math.sin(G.clock * 2.6) * 0.12;
     let density = map.fog.density;
     if (special?.type === 'gust' && !G.demo && G.phase === 'fight') {
         const now = gustAt(special, 120 - G.timer);

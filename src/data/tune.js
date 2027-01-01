@@ -10,7 +10,6 @@ export const TUNE = {
     desertShield: { none: 1, small: 0.97, medium: 0.93, large: 0.88 },
     dashSpeed: 9.5,
     logDown: 0.8,
-    mudStop: 0.7,
     heatDps: 1.2,
     heatFloor: 25,
     dash: 0.3,
@@ -20,10 +19,6 @@ export const TUNE = {
     logs: [
         { x: 2.4, z: 1.6, r: 0.7 },
         { x: -2.4, z: -1.6, r: 0.7 }
-    ],
-    mud: [
-        { x: -3.2, z: 2.2, r: 1.1 },
-        { x: 3.2, z: -2.2, r: 1.1 }
     ]
 };
 

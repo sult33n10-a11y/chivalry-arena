@@ -1,3 +1,4 @@
+import { Vector3 } from '../core/vec.js';
 import { camera } from '../scene/renderer.js';
 
 export let VOWELS, SoundFX, sfx;
@@ -190,7 +191,8 @@ export function setup1() {
             let pan = 0,
                 att = 1;
             if (pos) {
-                const v = new THREE.Vector3().copy(pos).applyMatrix4(camera.matrixWorldInverse);
+                camera.updateMatrixWorld();
+                const v = new Vector3().copy(pos).applyMatrix4(camera.matrixWorldInverse);
                 const d = v.length() || 1;
                 pan = Math.max(-0.8, Math.min(0.8, (v.x / d) * 1.2));
                 att = 1 / (1 + Math.max(0, d - 5) * 0.16);

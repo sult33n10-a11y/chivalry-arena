@@ -16,8 +16,9 @@
     <meta name="claude:search" content="لعبة قتال سيوف ثلاثية الأبعاد بالعربية للجوال والمتصفح (3D sword fighting game). مبارزة 1 ضد 1 ضد الكمبيوتر أو أونلاين مع أصدقائك (1 ضد 1، 2 ضد 2، حر للجميع) في ساحة من القرون الوسطى، بضربات من أربعة اتجاهات وصد وتفادٍ. Medieval knight duel arena with touch controls and online multiplayer rooms.">
     <!-- Tailwind (أنماط مبنية مسبقاً) -->
     <link rel="stylesheet" href="src/ui/styles.css">
-    <!-- Three.js r128 -->
-    <script src="three.min.js"></script>
+    <!-- Babylon.js 9.40.0 and the glTF loader, vendored -->
+    <script src="babylon.js"></script>
+    <script src="babylonjs.loaders.min.js"></script>
     <!-- Google Fonts: Tajawal & Cinzel -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -235,13 +236,6 @@
                             <path d="M13 5l7 7-7 7"/><path d="M5 5l7 7-7 7"/>
                         </svg>
                         <span class="text-[9px] sm:text-[10px] font-extrabold leading-tight mt-0.5">تفادي</span>
-                    </button>
-                <button id="btn-crouch" class="combat-btn w-14 h-14 sm:w-16 sm:h-16" style="border-color: rgba(167, 243, 208, 0.75);">
-                        <span class="key-hint">X</span>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-300">
-                            <path d="M4 16c2-4 4-6 8-6s6 2 8 6"/><path d="M6 19h12"/>
-                        </svg>
-                        <span class="text-[9px] sm:text-[10px] font-extrabold leading-tight mt-0.5">انحناء</span>
                     </button>
                 </div>
             </div>

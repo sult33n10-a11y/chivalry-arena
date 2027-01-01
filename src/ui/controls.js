@@ -119,7 +119,6 @@ export function setup1() {
             G.player.endParry();
         },
         dash: () => G.player.dash(...moveVector()),
-        crouch: () => G.player.crouch(),
         swap: swapLock
     };
     act = a => {
@@ -132,7 +131,6 @@ export function setup1() {
         'btn-thrust': 'thrust',
         'btn-parry': 'parry',
         'btn-dash': 'dash',
-        'btn-crouch': 'crouch',
         'btn-swap-lock': 'swap',
         'btn-bandage': 'bandage'
     }).forEach(([id, a]) => {
@@ -162,7 +160,6 @@ export function setup1() {
         KeyC: 'parry',
         ShiftLeft: 'dash',
         ShiftRight: 'dash',
-        KeyX: 'crouch',
         Tab: 'swap',
         KeyH: 'bandage'
     };

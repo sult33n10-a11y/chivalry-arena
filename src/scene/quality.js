@@ -2,8 +2,7 @@ import { G } from '../core/shared.js';
 import { $, store } from '../core/storage.js';
 import { openMenu } from '../match/match.js';
 import { torchLights } from './arena.js';
-import { blobMat } from './knight-assets.js';
-import { godRays, sunLight } from './lighting.js';
+import { glow, shadowGen, sunLight } from './lighting.js';
 import { camera, canvas, glMessage, renderer, scene } from './renderer.js';
 import { MAPS } from '../data/maps.js';
 import { current } from './arena.js';
@@ -16,26 +15,16 @@ export function applyQuality() {
     G.fxScale = q.fx;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pr));
     resize();
-    sunLight.castShadow = q.shadow > 0;
-    if (q.shadow && sunLight.shadow.mapSize.width !== q.shadow) {
-        sunLight.shadow.mapSize.set(q.shadow, q.shadow);
-        if (sunLight.shadow.map) {
-            sunLight.shadow.map.dispose();
-            sunLight.shadow.map = null;
-        }
-    }
-    torchLights.forEach((t, i) => {
-        t.light.visible = q.torches > 0 && i % (8 / q.torches) === 0;
-    });
-    blobMat.opacity = q.shadow ? 0.16 : 0.4;
-    if (godRays) godRays.visible = G.quality >= 2;
+    sunLight.shadowEnabled = q.shadow > 0;
+    if (shadowGen && q.shadow) shadowGen.getShadowMap().refreshRate = 1;
+    torchLights.forEach((t, i) => t.light.setEnabled(q.torches > 0 && i % Math.max(1, Math.floor(8 / Math.max(1, q.torches))) === 0));
+    if (glow) glow.intensity = G.quality >= 2 ? 0.45 : G.quality === 1 ? 0.2 : 0;
     const map = MAPS[current || 'arena'];
     if (!q.fog) scene.fog = null;
-    else scene.fog = new THREE.FogExp2(map.fog.color, map.fog.density);
+    else scene.fog = { color: map.fog.color, density: map.fog.density };
     $('btn-quality').textContent = 'الجودة: ' + q.name;
 }
 export function resize() {
-    // Fixed canvas covers the camera cutout. Size the buffer from that box.
     const box = canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(box.width));
     const h = Math.max(1, Math.round(box.height));
@@ -53,9 +42,6 @@ export function resize() {
 }
 
 export function setup1() {
-    // ============================================================
-    // 9. الجودة ولوحة الميزات
-    // ============================================================
     touch = matchMedia('(pointer: coarse)').matches;
     QUALITY = [
         { name: 'خفيفة', pr: 1, shadow: 0, torches: 0, fx: 0.5, fog: false },
@@ -65,35 +51,7 @@ export function setup1() {
     G.quality = +store.get('quality', touch ? 1 : 2);
     if (!QUALITY[G.quality]) G.quality = 1;
     autoQuality = store.get('quality', '') === '';
-    FEATURES = [
-        'تكرار مجسمات Instancing',
-        'خامات PBR',
-        'بركة عاكسة Fresnel',
-        'دروع ناعمة التقسيم',
-        'ريش متمايل',
-        'أقدام وأذرع IK',
-        'سماء Rayleigh',
-        'توهج Emission',
-        ['أشعة شمس', 'fog'],
-        'أثر سرعة النصل',
-        'دوران Quaternion',
-        'ألوان ACES',
-        'ضوضاء إجرائية',
-        'إزاحة السطح',
-        'خرائط Normal',
-        'خرائط خشونة',
-        ['ظلال ناعمة', 'shadow'],
-        'إضاءة بيئية PMREM',
-        'لمعة القماش',
-        'جسيمات الشرار',
-        ['ضباب أرضي', 'fog'],
-        ['آثار رملية', 'steps'],
-        'تجنب العوائق',
-        'متاريس فوكسل',
-        'ارتداد الضربات',
-        'حلقات الصدمة',
-        'تضاريس متموجة'
-    ];
+    FEATURES = ['Babylon.js', 'خامات PBR', 'إضاءة بيئية', 'ظلال ناعمة', 'فرسان بهيكل عظمي'];
     $('btn-quality').addEventListener('click', () => {
         G.quality = (G.quality + 2) % 3;
         autoQuality = false;
@@ -102,7 +60,6 @@ export function setup1() {
     });
     addEventListener('resize', resize);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
-    // فقدان سياق الرسومات: نطلب استعادته، وإن لم يعد خلال ثوانٍ نطلب إعادة التحميل
     glTimer = 0;
     canvas.addEventListener('webglcontextlost', e => {
         e.preventDefault();
