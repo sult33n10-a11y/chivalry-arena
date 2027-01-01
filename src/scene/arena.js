@@ -918,11 +918,11 @@ export function loadMap(id) {
         if (fill) fill.style.width = '35%';
     }
     if (world) {
+        scene.remove(world);
         world.traverse(o => {
             o.geometry?.dispose();
             o.material?.dispose();
         });
-        scene.remove(world);
     }
     current = next;
     emit('map', next);

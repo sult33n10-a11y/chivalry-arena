@@ -733,7 +733,12 @@ class ShaderMaterial extends Material {
         }
     }
 }
-class PointsMaterial extends MeshBasicMaterial {}
+class PointsMaterial extends MeshBasicMaterial {
+    constructor(params = {}) {
+        super(params);
+        this.size = params.size ?? 1;
+    }
+}
 
 function applyGeometry(mesh, geo) {
     const p = geo.attributes.position;
@@ -872,6 +877,13 @@ class Object3D {
         this._scene = null;
         for (const c of this.children) c._detach();
     }
+    _disposeNode() {
+        for (const c of this.children) c._disposeNode();
+        this._node?.dispose?.();
+        this._node = null;
+        this._mesh = null;
+        this._scene = null;
+    }
     _syncNode() {
         if (!this._node) return;
         this._node.position?.set(this.position.x, this.position.y, this.position.z);
@@ -907,7 +919,8 @@ class Mesh extends Object3D {
         if (parentNode) this._mesh.parent = parentNode;
         this._mesh.material = this.material._babylon(scene._babylon);
         this._mesh.receiveShadows = this.receiveShadow;
-        if (this.castShadow && shadowGen) shadowGen.addShadowCaster(this._mesh);
+        // Small trim pieces stay out of the shadow map so six knights stay inside the draw budget.
+        if (this.castShadow && shadowGen && (this.isInstancedMesh || this.geometry.attributes.position?.count >= 200)) shadowGen.addShadowCaster(this._mesh);
         this._syncNode();
         if (this.material._sync) this.material._sync();
         for (const c of this.children) c._attach(scene, this._node);
@@ -985,6 +998,20 @@ class Points extends Mesh {
     constructor(geometry, material) {
         super(geometry, material);
         this.isPoints = true;
+    }
+    _applyPoints() {
+        if (!this._mesh?.material) return;
+        this._mesh.material.pointsCloud = true;
+        this._mesh.material.pointSize = Math.max(2, (this.material.size || 0.09) * 42);
+        this._mesh.material.disableDepthWrite = this.material.depthWrite === false;
+    }
+    _attach(scene, parentNode) {
+        super._attach(scene, parentNode);
+        this._applyPoints();
+    }
+    _syncNode() {
+        super._syncNode();
+        this._applyPoints();
     }
 }
 
@@ -1097,15 +1124,36 @@ class PerspectiveCamera extends Object3D {
         this.updateProjectionMatrix();
     }
     updateProjectionMatrix() {
-        this.projectionMatrix.makePerspective(this.fov, this.aspect, this.near, this.far);
+        if (this._viewOffset) {
+            const { fullW, fullH, x, y, w, h } = this._viewOffset;
+            const top0 = this.near * Math.tan((Math.PI / 180) * 0.5 * this.fov);
+            const height0 = 2 * top0,
+                width0 = this.aspect * height0;
+            let left = -0.5 * width0,
+                top = top0,
+                width = width0,
+                height = height0;
+            left += (x * width) / w;
+            top -= (y * height) / h;
+            width *= fullW / w;
+            height *= fullH / h;
+            this.projectionMatrix.makePerspectiveOffCenter(left, left + width, top, top - height, this.near, this.far);
+        } else this.projectionMatrix.makePerspective(this.fov, this.aspect, this.near, this.far);
         if (this._cam) {
             this._cam.fov = (this.fov * Math.PI) / 180;
             this._cam.minZ = this.near;
             this._cam.maxZ = this.far;
+            if (this._viewOffset) this._cam.freezeProjectionMatrix(B().Matrix.FromArray(Array.from(this.projectionMatrix.elements)));
+            else this._cam.unfreezeProjectionMatrix?.();
         }
     }
     setViewOffset(fullW, fullH, x, y, w, h) {
         this._viewOffset = { fullW, fullH, x, y, w, h };
+        this.updateProjectionMatrix();
+    }
+    clearViewOffset() {
+        this._viewOffset = null;
+        this.updateProjectionMatrix();
     }
     lookAt(x, y, z) {
         super.lookAt(x, y, z);
@@ -1158,7 +1206,7 @@ class Scene extends Object3D {
     }
     remove(o) {
         super.remove(o);
-        o._node?.dispose?.();
+        o._disposeNode?.();
         return this;
     }
     _sync() {
@@ -1167,7 +1215,7 @@ class Scene extends Object3D {
         this._babylon.clearColor = new (B().Color4)(bg.r, bg.g, bg.b, 1);
         if (this.fog) {
             this._babylon.fogMode = B().Scene.FOGMODE_EXP2;
-            this._babylon.fogDensity = Math.min(this.fog.density, 0.012);
+            this._babylon.fogDensity = this.fog.density;
             this._babylon.fogColor = hexColor(this.fog.color);
         } else this._babylon.fogMode = B().Scene.FOGMODE_NONE;
         this.updateMatrixWorld(true);
