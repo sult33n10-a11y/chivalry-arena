@@ -63,7 +63,7 @@ fs.writeFileSync(path.join(out, 'index.html'), html);
 const manifest = { files: ['index.html', ...map.values()] };
 fs.writeFileSync(path.join(out, 'asset-manifest.json'), JSON.stringify(manifest));
 let sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-sw = sw.replace("const CACHE = 'fursan-v6';", `const CACHE = 'fursan-${hash(JSON.stringify(manifest))}';`);
+sw = sw.replace("const CACHE = 'fursan-v7';", `const CACHE = 'fursan-${hash(JSON.stringify(manifest))}';`);
 sw = sw.replace('const PRECACHE = [];', `const PRECACHE = ${JSON.stringify(['./', './index.html', ...manifest.files.map(f => './' + f)])};`);
 fs.writeFileSync(path.join(out, 'sw.js'), sw);
 console.log('stamped', map.size, 'files into dist/');

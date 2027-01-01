@@ -14,6 +14,9 @@ export const TUNE = {
     heatDps: 1.2,
     heatFloor: 25,
     dash: 0.3,
+    // Holding a block is free until this moment, then stamina drains every second. A larger shield drains faster.
+    blockGrace: 0.6,
+    blockDrain: { none: 8, small: 14, medium: 22, large: 32 },
     logs: [
         { x: 2.4, z: 1.6, r: 0.7 },
         { x: -2.4, z: -1.6, r: 0.7 }

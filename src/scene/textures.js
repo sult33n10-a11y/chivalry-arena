@@ -170,11 +170,11 @@ const tiled = (tex, n) => {
 };
 
 export function setup1() {
-    sandTex = tiled(createProceduralTextures('sand'), 14);
+    sandTex = tiled(createProceduralTextures('sand'), 22);
     dirtTex = tiled(createProceduralTextures('dirt'), 7);
-    grassTex = tiled(createProceduralTextures('grass'), 8);
-    cobbleTex = tiled(createProceduralTextures('cobble'), 6);
-    ashTex = tiled(createProceduralTextures('ash'), 8);
+    grassTex = tiled(createProceduralTextures('grass'), 16);
+    cobbleTex = tiled(createProceduralTextures('cobble'), 22);
+    ashTex = tiled(createProceduralTextures('ash'), 18);
     stoneTex = tiled(createProceduralTextures('stone'), 4);
     woodTex = tiled(createProceduralTextures('wood'), 2);
     metalTex = tiled(createProceduralTextures('metal'), 2);

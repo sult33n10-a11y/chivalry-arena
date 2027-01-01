@@ -1,4 +1,5 @@
 import { fighters } from '../combat/knight.js';
+import { sceneVerdict, sceneWinner } from '../match/verdict.js';
 import { tmpV, tmpV2 } from '../combat/outcome.js';
 import { pillarBetween } from '../combat/physics.js';
 import { angDiff } from '../core/math.js';
@@ -34,7 +35,11 @@ function moveCamera(dt, rate) {
     }
     camera.lookAt(camLook);
 }
+function markFinale() {
+    document.documentElement.classList.toggle('finale', !G.demo && (G.phase === 'end' || G.phase === 'over'));
+}
 export function updateCamera(dt) {
+    markFinale();
     if (G.demo) {
         const a = G.clock * 0.13;
         camera.position.set(Math.sin(a) * 7.6, 2.9, Math.cos(a) * 7.6);
@@ -45,12 +50,17 @@ export function updateCamera(dt) {
     fallTime = me.alive ? 0 : fallTime + dt;
     // انتهت الجولة: ننتقل بهدوء إلى الفائز
     if (G.phase === 'end' || G.phase === 'over') {
-        const winner = me.alive ? me : fighters.filter(f => f.alive).sort((a, b) => b.hp - a.hp)[0] || me;
-        G.camYaw += dt * 0.25;
-        const back = clearBack(winner.pos, G.camYaw, 4.6, 0);
-        tmpV.set(winner.pos.x - Math.sin(G.camYaw) * back, winner.pos.y + 2.7 + (4.6 - back) * 0.45, winner.pos.z - Math.cos(G.camYaw) * back);
-        tmpV2.set(winner.pos.x, winner.pos.y + 1, winner.pos.z);
-        return moveCamera(dt, 2.2);
+        let winner = me.alive ? me : fighters.filter(f => f.alive).sort((a, b) => b.hp - a.hp)[0] || me;
+        const decided = sceneWinner(sceneVerdict());
+        if (decided) winner = decided;
+        const face = winner.yaw;
+        const fx = Math.sin(face),
+            fz = Math.cos(face);
+        G.camYaw = face;
+        // Mesh forward is (sin yaw, cos yaw). Stand in front, a little high, so the body behind is on the ground in frame.
+        tmpV.set(winner.pos.x + fx * 5.2, winner.pos.y + 2.15, winner.pos.z + fz * 5.2);
+        tmpV2.set(winner.pos.x - fx * 0.2, winner.pos.y + 0.55, winner.pos.z - fz * 0.2);
+        return moveCamera(dt, 3.2);
     }
     let who = me;
     // عند السقوط تبقى على الفارس وترتفع وتبتعد، ثم تنتقل لمن بقي
@@ -77,6 +87,7 @@ export function updateCamera(dt) {
     moveCamera(dt, me.alive ? 11 : 3);
 }
 export function updateMarkers() {
+    markFinale();
     const ret = $('lock-reticle'),
         th = $('threat-indicator'),
         T = G.player.target,

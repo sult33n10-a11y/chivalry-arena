@@ -14,7 +14,9 @@ import { updateHud } from '../ui/hud.js';
 import { crowdHeat } from './crowd.js';
 
 export function step(dt) {
-    if (net.live) G.hitStop = G.slowMo = 0; // لا إبطاء للزمن أونلاين
+    if (G.hitVis > 0) G.hitVis = Math.max(0, G.hitVis - dt);
+    if (net.live) G.hitStop = G.slowMo = 0; // لا إبطاء للزمن أونلاين: التجمّد بصري فقط
+    G.visHold = !!(net.live && G.hitVis > 0);
     if (G.hitStop > 0) {
         G.hitStop -= dt;
         dt *= 0.06;
@@ -23,8 +25,8 @@ export function step(dt) {
         dt *= 0.35;
     }
     if (net.live && G.hold) {
-        fighters.forEach(f => f.animate(dt));
-        updateCamera(dt);
+        if (!G.visHold) fighters.forEach(f => f.animate(dt));
+        if (!G.visHold) updateCamera(dt);
         if (!G.demo) {
             updateHud();
             updateMarkers();
@@ -58,7 +60,7 @@ export function step(dt) {
     }
     updateEffects(dt);
     if (G.player) crowdHeat(G.player.hp);
-    updateCamera(dt);
+    if (!G.visHold) updateCamera(dt);
     if (!G.demo) {
         updateHud();
         updateMarkers();

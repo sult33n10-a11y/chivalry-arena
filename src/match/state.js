@@ -31,6 +31,8 @@ export function setup2() {
     G.timer = 120;
     G.clock = 0;
     G.hitStop = 0;
+    G.hitVis = 0;
+    G.visHold = false;
     G.slowMo = 0;
     G.shakeAmt = 0;
     G.blurKick = 0;
@@ -38,6 +40,7 @@ export function setup2() {
     WINS = 2;
     // يتبع إعداد «اهتزاز الشاشة»، وأصله يحترم تقليل الحركة في النظام
     G.shakeOn = store.get('shake', matchMedia('(prefers-reduced-motion: reduce)').matches ? '0' : '1') === '1';
+    G.bloodOn = store.get('blood', '1') !== '0';
     shake = n => {
         if (G.shakeOn) G.shakeAmt = Math.max(G.shakeAmt, n);
     };
