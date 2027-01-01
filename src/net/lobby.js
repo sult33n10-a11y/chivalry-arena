@@ -180,8 +180,11 @@ export function mmStop() {
 }
 export function retryCode() {
     const opts = { mode: net.homeMode, random: net.random, order: net.preOrder };
+    const room = net.room;
     leaveRoom(true, true);
-    enterRoom(newCode(), true, opts);
+    Promise.resolve(room?.leave?.())
+        .catch(() => {})
+        .then(() => enterRoom(newCode(), true, opts));
 }
 export async function enterRoom(code, create, opts) {
     if (entering || !net.api) return;
@@ -214,7 +217,7 @@ export async function enterRoom(code, create, opts) {
             preOrder: o.order && o.order.length ? o.order.slice() : []
         });
         if (o.mode) net.homeMode = o.mode;
-        send({ name: net.name, roster: null, g: null, k: null, ev: null, want: null });
+        send({ name: net.name, creating: !!create, roster: null, g: null, k: null, ev: null, want: null });
         net.unsub = [
             room.onPeers(onRoomPeers, e => {
                 netFail(e);

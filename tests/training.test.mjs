@@ -34,7 +34,7 @@ test('a player can finish all eight training steps and cannot fall', { timeout: 
             log.push(at());
             face(); me().stam = 100; me().holding = 'overhead'; me().strike('overhead'); run(2, face); me().holding = null; log.push(at());
             // صد عادي ثم ثلاثة صدات مثالية
-            const block = early => { let done = -1; return () => { face(); const t = e(); if (t.st === 'windup' && done !== t.swing && t.dur - t.t + ATTACK_DATA[t.attack].act * 0.4 <= early) { done = t.swing; me().endParry(); me().parryCd = 0; if (me().st !== 'windup') { me().set('idle', 0); me().parry(); } } if (me().st === 'parry' && me().t > early + 0.25) me().endParry(); }; };
+            const block = early => { let done = -1; return () => { face(); const t = e(); if (t.st === 'windup' && done !== t.swing && t.dur - t.t + ATTACK_DATA[t.attack].act * 0.4 <= early) { done = t.swing; me().endParry(); me().parryCd = 0; if (me().st !== 'windup') { me().set('idle', 0); me().stam = 100; if (t.attack === 'left' || t.attack === 'right') me().crouch(); else if (t.attack === 'overhead') me().dash(0, -1); else me().parry(); } } if (me().st === 'parry' && me().t > early + 0.25) me().endParry(); }; };
             until(() => (training.got.guard || 0) >= 1, block(0.6));
             until(() => at() !== 3, block(0.12)); log.push(at());
             const riposte = block(0.12);

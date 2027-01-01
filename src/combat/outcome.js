@@ -57,7 +57,7 @@ export function outcome(v, from, kind, dmg, heavy, type) {
     const react = strikeReact(type);
     const HIT_POSE = { side: 'hitSide', overhead: 'hitOver', thrust: 'hitThrust' };
     if (G.training && kind !== 'clash') {
-        if (mine) trainingEvent(kind === 'crush' ? 'guard' : kind);
+        if (mine) trainingEvent(kind === 'crush' || kind === 'dodge' ? 'guard' : kind);
         if (byMe && kind === 'hit') {
             trainingEvent(family(type));
             if (from.charged) trainingEvent('heavy');

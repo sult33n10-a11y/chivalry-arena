@@ -48,6 +48,7 @@ export function onRoomPeers(ch) {
                 readAttempts(p);
             }
         }
+    if (net.live) fighters.forEach(nameFighter);
     showNet();
 }
 // ---------- قائمة اللاعبين والمضيف ----------
@@ -121,7 +122,15 @@ export function syncMatch() {
     }
 }
 export function claimHost(gone) {
-    const r = net.roster || { t: 0, order: [net.me], mode: net.homeMode, diff: G.difficulty, slots: [net.me, null, null, null, null, null], m: 0, live: false };
+    const r = net.roster || {
+        t: 0,
+        order: [net.me],
+        mode: net.homeMode,
+        diff: G.difficulty,
+        slots: [net.me, null, null, null, null, null, null, null],
+        m: 0,
+        live: false
+    };
     net.roster = {
         ...r,
         t: r.t + 1,
@@ -169,6 +178,7 @@ export function setup1() {
                 if (now - net.joinedAt > 1800) {
                     if (!net.server && peers.some(p => p.peer !== net.me)) return retryCode();
                     net.creating = false;
+                    send({ creating: false });
                     if (net.random && net.preOrder.length) claimHostRandom(net.homeMode, net.preOrder);
                     else claimHost();
                     netMsg('');
@@ -221,7 +231,7 @@ export function setup1() {
                 }
         }
         for (const p of peers)
-            if (!r.order.includes(p.peer) && !gone(p.peer) && r.order.length < capOf(r.mode)) {
+            if (!p.presence?.creating && !r.order.includes(p.peer) && !gone(p.peer) && r.order.length < capOf(r.mode)) {
                 r.order = [...r.order, p.peer];
                 changed = true;
             }

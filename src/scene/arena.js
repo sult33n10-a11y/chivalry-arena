@@ -494,7 +494,11 @@ function plantGrass(map) {
         const r = 8.6 + (i % 17) * 0.42;
         const x = Math.cos(a) * r,
             z = Math.sin(a) * r;
-        const m = B().Matrix.Compose(new (B().Vector3)(1, 0.8 + (i % 5) * 0.08, 1), B().Quaternion.RotationYawPitchRoll(a, 0, 0), new (B().Vector3)(x, getTerrainHeight(x, z) + 0.22, z));
+        const m = B().Matrix.Compose(
+            new (B().Vector3)(1, 0.8 + (i % 5) * 0.08, 1),
+            B().Quaternion.RotationYawPitchRoll(a, 0, 0),
+            new (B().Vector3)(x, getTerrainHeight(x, z) + 0.22, z)
+        );
         matrices.push(m);
     }
     const buf = new Float32Array(matrices.length * 16);

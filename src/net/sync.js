@@ -491,7 +491,7 @@ export function setup1() {
     // يزيل الفراغات حتى يطابق رقم كل لاعب ترتيبه (حر للجميع فقط؛ في الفرق الخانة تحدد الفريق)
     compactSlots = slots => {
         const full = slots.filter(Boolean);
-        return [...full, ...Array(slots.length - full.length).fill(null)];
+        return [...full, ...Array(Math.max(0, 8 - full.length)).fill(null)];
     };
     relTeam = side => (side === net.side ? 'blue' : 'red');
     r2 = v => Math.round(v * 100) / 100;

@@ -132,7 +132,8 @@ test('one key hint per action, all sliders right to left, secrets text', { timeo
             'btn-side-slash': 'E',
             'btn-thrust': 'F',
             'btn-parry': 'C',
-            'btn-dash': 'Shift'
+            'btn-dash': 'Shift',
+            'btn-crouch': 'X'
         });
         assert.deepEqual(
             await p.page.evaluate(() => [...new Set([...document.querySelectorAll('#settings input[type=range]')].map(e => getComputedStyle(e).direction))]),

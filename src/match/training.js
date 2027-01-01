@@ -11,8 +11,8 @@ export const STEPS = [
     { text: 'تحرّك بعصا التحكم واقترب من خصمك', need: { near: 1 } },
     { text: 'أصبه بضربة جانبية وفوقية وطعنة', need: { slash: 1, overhead: 1, thrust: 1 } },
     { text: 'المس الزر لضربة خفيفة، ثم أبقه مضغوطاً لحظة لضربة ثقيلة', need: { heavy: 1 } },
-    { text: 'اصدد ضربة، ثم 3 صدّات مثالية: اضغط صد قبل وصولها مباشرة', need: { guard: 1, perfect: 3 }, attacks: true },
-    { text: 'بعد الصد المثالي اضرب فوراً: ضربة مرتدة مرتين', need: { riposte: 2 }, attacks: true },
+    { text: 'الجانبية تُتفادى بالانحناء، والطعنة بالصد، والفوقية بالمراوغة. أتقن التوقيت 3 مرات', need: { guard: 1, perfect: 3 }, attacks: true },
+    { text: 'بعد التوقيت المثالي اضرب فوراً: ضربة مرتدة مرتين', need: { riposte: 2 }, attacks: true },
     { text: 'أثناء تجهيز ضربتك اضغط ضربة أخرى لتبديلها، مرتين', need: { morph: 2 } },
     { text: 'وأنت في وضع الصد اضرب بنفس نوع ضربته: هجوم مضاد', need: { counter: 1 }, attacks: true },
     { text: 'تفادَ ضربته، ثم استخدم الضمادة', need: { dodge: 1, bandage: 1 }, attacks: true }
