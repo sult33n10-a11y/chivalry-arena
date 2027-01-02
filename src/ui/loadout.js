@@ -222,6 +222,7 @@ function previewMeshes(knight) {
     if (knight.root) nodes.push(knight.root, ...(knight.root.getChildMeshes?.(false) || []));
     if (knight.model) nodes.push(knight.model, ...(knight.model.getChildMeshes?.(false) || []));
     for (const mesh of knight.helmPieces || []) nodes.push(mesh);
+    if (knight.tabard) nodes.push(knight.tabard);
     return nodes;
 }
 

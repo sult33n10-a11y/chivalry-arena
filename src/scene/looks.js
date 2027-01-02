@@ -199,13 +199,27 @@ export function applyLook(k, look, { clearTeams = false, opponent = false } = {}
     k.helmetExtra = null;
 }
 
+function tabardCloth() {
+    const mesh = new (B().Mesh)('tabard', scene);
+    const data = new (B().VertexData)();
+    // Narrow hanging cloth with a torn hem, so the breastplate stays visible.
+    data.positions = [-0.07, 0.11, 0, 0.07, 0.11, 0, -0.07, -0.05, 0, -0.03, -0.13, 0, 0.01, -0.06, 0, 0.045, -0.14, 0, 0.07, -0.04, 0];
+    data.indices = [0, 2, 1, 1, 2, 6, 2, 3, 4, 2, 4, 6, 4, 5, 6];
+    const normals = [];
+    B().VertexData.ComputeNormals(data.positions, data.indices, normals);
+    data.normals = normals;
+    data.applyToMesh(mesh);
+    return mesh;
+}
+
 function ensureTabard(k, color) {
-    if (k.tabard) {
+    if (k.tabard && !k.tabard.isDisposed()) {
         paint(k.tabard, color, 0, 0.9);
         return;
     }
+    k.tabard = null;
     const chest = k.model?.getChildTransformNodes?.(false).find(n => n.name === 'Chest' || n.name.startsWith('Chest-'));
-    const cloth = B().MeshBuilder.CreatePlane('tabard', { width: 0.2, height: 0.32 }, scene);
+    const cloth = tabardCloth();
     const mat = new (B().PBRMaterial)('tabard-mat', scene);
     mat.albedoColor = hexColor(color);
     mat.metallic = 0;
@@ -219,9 +233,7 @@ function ensureTabard(k, color) {
         const s = chest.absoluteScaling?.x || 1;
         cloth.scaling.setAll(1 / Math.max(s, 0.001));
     }
-    cloth.position.set(0, -0.08, 0.18);
-    cloth.scaling.x *= 0.9;
-    cloth.scaling.y *= 0.9;
+    cloth.position.set(0, -0.06, 0.16);
     k.tabard = cloth;
     k.tabards = [cloth];
 }

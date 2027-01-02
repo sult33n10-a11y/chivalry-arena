@@ -384,6 +384,12 @@ function loadSkin(file) {
 }
 
 function dress(k, container) {
+    if (k.tabard) {
+        k.tabard.material?.dispose();
+        k.tabard.dispose();
+        k.tabard = null;
+    }
+    k.tabards = [];
     if (k.model) {
         k.model.dispose();
         k.model = null;
