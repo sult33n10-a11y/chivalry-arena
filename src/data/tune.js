@@ -113,10 +113,10 @@ export const TUNE = {
     strike: {
         hold: 0.3,
         weapons: {
-            sword: { light: { wind: 0.9, dmg: 0.86, stam: 0.82 }, heavy: { wind: 1.28, dmg: 1.32, stam: 1.34 } },
-            longsword: { light: { wind: 0.9, dmg: 0.86, stam: 0.82 }, heavy: { wind: 1.3, dmg: 1.34, stam: 1.36 } },
+            sword: { light: { wind: 0.9, dmg: 0.8, stam: 0.82 }, heavy: { wind: 1.28, dmg: 1.28, stam: 1.34 } },
+            longsword: { light: { wind: 0.9, dmg: 0.82, stam: 0.82 }, heavy: { wind: 1.3, dmg: 1.3, stam: 1.36 } },
             falchion: { light: { wind: 0.88, dmg: 0.84, stam: 0.8 }, heavy: { wind: 1.26, dmg: 1.34, stam: 1.32 } },
-            shamshir: { light: { wind: 0.86, dmg: 0.84, stam: 0.78 }, heavy: { wind: 1.24, dmg: 1.32, stam: 1.3 } },
+            shamshir: { light: { wind: 0.86, dmg: 0.72, stam: 0.78 }, heavy: { wind: 1.24, dmg: 1.22, stam: 1.3 } },
             mace: { light: { wind: 0.9, dmg: 0.86, stam: 0.84 }, heavy: { wind: 1.3, dmg: 1.36, stam: 1.38 } },
             khopesh: { light: { wind: 0.88, dmg: 0.85, stam: 0.82 }, heavy: { wind: 1.28, dmg: 1.34, stam: 1.34 } },
             rapier: { light: { wind: 0.84, dmg: 0.82, stam: 0.76 }, heavy: { wind: 1.22, dmg: 1.3, stam: 1.28 } },
@@ -124,7 +124,7 @@ export const TUNE = {
             warpick: { light: { wind: 0.9, dmg: 0.86, stam: 0.84 }, heavy: { wind: 1.32, dmg: 1.38, stam: 1.4 } },
             spear: { light: { wind: 0.9, dmg: 0.86, stam: 0.84 }, heavy: { wind: 1.32, dmg: 1.36, stam: 1.38 } },
             javelin: { light: { wind: 0.86, dmg: 0.84, stam: 0.8 }, heavy: { wind: 1.24, dmg: 1.32, stam: 1.3 } },
-            dagger: { light: { wind: 0.82, dmg: 0.8, stam: 0.74 }, heavy: { wind: 1.2, dmg: 1.28, stam: 1.26 } },
+            dagger: { light: { wind: 0.82, dmg: 0.88, stam: 0.74 }, heavy: { wind: 1.2, dmg: 1.32, stam: 1.26 } },
             flail: { light: { wind: 0.92, dmg: 0.86, stam: 0.86 }, heavy: { wind: 1.36, dmg: 1.4, stam: 1.42 } },
             glaive: { light: { wind: 0.92, dmg: 0.88, stam: 0.86 }, heavy: { wind: 1.34, dmg: 1.38, stam: 1.4 } },
             greatsword: { light: { wind: 0.92, dmg: 0.88, stam: 0.86 }, heavy: { wind: 1.36, dmg: 1.4, stam: 1.44 } },

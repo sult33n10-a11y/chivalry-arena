@@ -32,7 +32,7 @@ export const WEAPONS = {
         signature: 'side'
     },
     sword: {
-        ...W('السيف القصير', 1, 'cut', 0.92, 0.97, 0.87, 1.02, 1.011, 0.931),
+        ...W('السيف القصير', 1, 'cut', 0.88, 0.97, 0.9, 1.02, 1.011, 0.931),
         stamMul: 0.96,
         speed: 1.043,
         turn: 1.03,
@@ -45,7 +45,7 @@ export const WEAPONS = {
         trait: 'سيف قصير متوازن. أقوى ضرباته الجانبية.'
     },
     falchion: {
-        ...W('السيف العربي', 1, 'cut', 0.96, 0.94, 0.9, 0.998, 0.938, 0.944),
+        ...W('السيف العربي', 1, 'cut', 0.95, 0.94, 0.92, 0.998, 0.938, 0.944),
         stamMul: 0.88,
         recMul: 0.94,
         speed: 1.042,
@@ -73,8 +73,9 @@ export const WEAPONS = {
         trait: 'الفأس أقوى في الضربة من فوق.'
     },
     spear: {
-        ...W('الرمح', 2, 'cut', 0.88, 1.39, 1.25, 1.042, 1.307, 0.781),
+        ...W('الرمح', 2, 'cut', 0.98, 1.39, 1.02, 0.96, 1.48, 0.74),
         closePenalty: true,
+        recMul: 0.9,
         speed: 1.03,
         turn: 1,
         dodge: 23,
@@ -116,10 +117,10 @@ export const WEAPONS = {
         signature: 'thrust'
     },
     maul: {
-        ...W('مطرقة الحرب', 2, 'blunt', 1.15, 0.92, 1.56, 0.966, 0.58, 0.966),
+        ...W('مطرقة الحرب', 2, 'blunt', 1.15, 0.92, 1.32, 0.966, 0.58, 0.966),
         knockback: 1.45,
-        stamMul: 1.18,
-        recMul: 1.1,
+        stamMul: 1.12,
+        recMul: 1.02,
         speed: 1,
         turn: 0.97,
         dodge: 26,
@@ -161,7 +162,7 @@ export const WEAPONS = {
         trait: 'المطرد أقوى في الضربة من فوق، ويضعف إذا اقترب الخصم.'
     },
     shamshir: {
-        ...W('الشمشير', 1, 'cut', 0.9, 0.96, 0.84, 1.04, 1.02, 0.9),
+        ...W('الشمشير', 1, 'cut', 0.88, 0.96, 0.88, 1.04, 1.02, 0.9),
         stamMul: 0.86,
         recMul: 0.92,
         speed: 1.048,
@@ -192,7 +193,7 @@ export const WEAPONS = {
         trait: 'المغزل سريع المدى في الطعن، وضعيف في الضربة الجانبية.'
     },
     flail: {
-        ...W('نجم الصباح', 1, 'blunt', 0.9, 0.93, 1.18, 0.9, 0.78, 1.08),
+        ...W('نجم الصباح', 1, 'blunt', 0.92, 0.93, 1.12, 0.9, 0.78, 1.08),
         stamMul: 1.04,
         recMul: 1.04,
         speed: 1.028,
@@ -255,10 +256,10 @@ export const WEAPONS = {
         trait: 'القناطر تمسح جانباً بمدى طويل، وتضعف إذا التصق الخصم.'
     },
     zweihander: {
-        ...W('ذو اليدين', 2, 'cut', 1.1, 1.46, 1.68, 1.05, 0.86, 1.02),
+        ...W('ذو اليدين', 2, 'cut', 1.1, 1.28, 1.48, 1.05, 0.86, 1.02),
         sideArc: 1.5,
-        stamMul: 1.28,
-        recMul: 1.18,
+        stamMul: 1.1,
+        recMul: 1.0,
         speed: 0.992,
         turn: 0.96,
         dodge: 27,
@@ -271,7 +272,7 @@ export const WEAPONS = {
         trait: 'ذو اليدين أبطأ الأسلحة وأطولها مدى، وضربته الجانبية واسعة.'
     },
     javelin: {
-        ...W('المزراق', 2, 'cut', 0.9, 1.16, 0.92, 1.02, 1.24, 0.96),
+        ...W('المزراق', 2, 'cut', 1.04, 1.16, 0.88, 1.02, 1.24, 0.96),
         closePenalty: true,
         stamMul: 0.9,
         recMul: 0.9,
@@ -293,7 +294,7 @@ export const TYPES = {
     chop: { bonus: 0.175, drain: 0.1 },
     blunt: { bonus: 0.35, drain: 0.25 }
 };
-export const CLOSE = { distance: 1.2, factor: 0.7 };
+export const CLOSE = { distance: 1.2, factor: 0.82 };
 
 export const SHIELDS = {
     buckler: {
