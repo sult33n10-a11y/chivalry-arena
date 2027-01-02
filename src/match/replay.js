@@ -3,7 +3,7 @@ import { fighters } from '../combat/knight.js';
 import { G } from '../core/shared.js';
 import { $ } from '../core/storage.js';
 
-const KEEP = 1.4;
+const KEEP = 1.8;
 let frames = [];
 
 export function recordReplay() {
@@ -50,10 +50,6 @@ export function tickKillCam(dt) {
     const cam = G.killcam;
     if (!cam) return false;
     const restore = () => {
-        for (const snap of cam.live || []) {
-            const f = fighters.find(k => k.pos && snap);
-            void f;
-        }
         (cam.live || []).forEach((snap, i) => {
             const f = fighters[i];
             if (!f) return;
@@ -74,8 +70,8 @@ export function tickKillCam(dt) {
         restore();
         return false;
     }
-    // About 1.4 seconds of the fight, played back over 2.6 seconds.
-    cam.i += dt * (cam.frames.length / 2.6);
+    // About 1.8 seconds of the fight, played back over 2.8 seconds.
+    cam.i += dt * (cam.frames.length / 2.8);
     if (cam.i >= cam.frames.length - 1) {
         restore();
         return false;
