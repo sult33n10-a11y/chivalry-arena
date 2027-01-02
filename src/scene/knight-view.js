@@ -180,6 +180,154 @@ function mountShield(shield) {
     shield.position.set(0.02, 0.02, 0.18);
 }
 
+function bindTrail(k) {
+    if (k.trail) {
+        const mat = k.trail.material;
+        k.trail.dispose();
+        mat?.dispose();
+    }
+    k.trail = null;
+    k.trailOn = false;
+    if (G.quality === 0 || !k.sword) return;
+    const tip = (k.sword.getChildMeshes?.() || []).find(mesh => mesh.name === 'tip') || k.sword;
+    const trail = new (B().TrailMesh)('weapon-trail', tip, scene, 0.07, G.quality >= 2 ? 20 : 12, true);
+    const mat = new (B().StandardMaterial)('weapon-trail-mat', scene);
+    mat.disableLighting = true;
+    mat.emissiveColor = new (B().Color3)(1, 0.86, 0.55);
+    mat.alpha = 0.85;
+    mat.backFaceCulling = false;
+    trail.material = mat;
+    trail.isPickable = false;
+    trail.stop();
+    k.trail = trail;
+}
+
+function skinnedWorldPositions(mesh) {
+    mesh.computeWorldMatrix(true);
+    mesh.skeleton?.prepare();
+    const local = mesh.getPositionData(true, true);
+    if (!local) return null;
+    const world = mesh.getWorldMatrix();
+    const out = new Float32Array(local.length);
+    const p = new (B().Vector3)();
+    for (let i = 0; i < local.length; i += 3) {
+        p.set(local[i], local[i + 1], local[i + 2]);
+        const w = B().Vector3.TransformCoordinates(p, world);
+        out[i] = w.x;
+        out[i + 1] = w.y;
+        out[i + 2] = w.z;
+    }
+    return out;
+}
+
+function headWeight(vertex, head, indices, weights) {
+    let w = 0;
+    for (let j = 0; j < 4; j++) {
+        if (indices[vertex * 4 + j] === head) w += weights[vertex * 4 + j];
+    }
+    return w;
+}
+
+function splitHelmet(mesh) {
+    const key = (mesh.name || '') + (mesh.material?.name || '');
+    // Face, hair, and cloth stay on the head. The built-in plume leaves with the helm.
+    if (/Face_|Skin_|Hair_|Leather|Sole|Cloth/i.test(key)) return null;
+    const bones = mesh.skeleton?.bones;
+    const head = bones?.findIndex(b => b.name === 'Head' || b.name.startsWith('Head-')) ?? -1;
+    const bi = mesh.getVerticesData(B().VertexBuffer.MatricesIndicesKind);
+    const wt = mesh.getVerticesData(B().VertexBuffer.MatricesWeightsKind);
+    const idx = mesh.getIndices();
+    if (head < 0 || !bi || !wt || !idx?.length) return null;
+    const helmIdx = [];
+    const bodyIdx = [];
+    for (let i = 0; i < idx.length; i += 3) {
+        // Helmet shells on these rigs are weighted entirely to the head bone.
+        const helm = headWeight(idx[i], head, bi, wt) >= 0.5 && headWeight(idx[i + 1], head, bi, wt) >= 0.5 && headWeight(idx[i + 2], head, bi, wt) >= 0.5;
+        (helm ? helmIdx : bodyIdx).push(idx[i], idx[i + 1], idx[i + 2]);
+    }
+    if (!helmIdx.length) return null;
+    if (!bodyIdx.length) return mesh;
+    // Instantiated knights share the container geometry. Splitting one index buffer
+    // would strip the helmet from every later knight of the same skin.
+    mesh.makeGeometryUnique();
+    const helm = mesh.clone(mesh.name + '-helm');
+    if (!helm) return null;
+    // clone() shares geometry, so the helm needs its own index buffer.
+    helm.makeGeometryUnique();
+    helm.setIndices(helmIdx);
+    mesh.setIndices(bodyIdx);
+    helm.skeleton = mesh.skeleton;
+    helm.parent = mesh.parent;
+    helm.material = mesh.material;
+    helm.receiveShadows = true;
+    helm.refreshBoundingInfo(true);
+    mesh.refreshBoundingInfo(true);
+    return helm;
+}
+
+function prepareHelmets(k) {
+    k.helmPieces = [];
+    for (const mesh of [...(k.metalMeshes || [])]) {
+        const helm = splitHelmet(mesh);
+        if (!helm) continue;
+        k.helmPieces.push(helm);
+        if (helm !== mesh) {
+            k.metalMeshes.push(helm);
+            if (shadowGen && helm.getTotalVertices() > 40) shadowGen.addShadowCaster(helm);
+        }
+    }
+}
+
+function bakeHelmetFly(mesh) {
+    const world = skinnedWorldPositions(mesh);
+    const idx = mesh.getIndices();
+    if (!world || !idx?.length) return null;
+    // The skinned buffer still holds the whole body. Keep only the helm triangles.
+    const remap = new Map();
+    const packed = [];
+    const indices = [];
+    for (let i = 0; i < idx.length; i++) {
+        const src = idx[i];
+        let next = remap.get(src);
+        if (next === undefined) {
+            next = remap.size;
+            remap.set(src, next);
+            packed.push(world[src * 3], world[src * 3 + 1], world[src * 3 + 2]);
+        }
+        indices.push(next);
+    }
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    const n = packed.length / 3;
+    for (let i = 0; i < packed.length; i += 3) {
+        cx += packed[i];
+        cy += packed[i + 1];
+        cz += packed[i + 2];
+    }
+    cx /= n;
+    cy /= n;
+    cz /= n;
+    const positions = new Float32Array(packed.length);
+    for (let i = 0; i < packed.length; i += 3) {
+        positions[i] = packed[i] - cx;
+        positions[i + 1] = packed[i + 1] - cy;
+        positions[i + 2] = packed[i + 2] - cz;
+    }
+    const fly = new (B().Mesh)(mesh.name + '-fly', scene);
+    const data = new (B().VertexData)();
+    data.positions = positions;
+    data.indices = indices;
+    const normals = [];
+    B().VertexData.ComputeNormals(positions, indices, normals);
+    data.normals = normals;
+    data.applyToMesh(fly);
+    fly.material = mesh.material;
+    fly.isPickable = false;
+    fly.position.set(cx, cy, cz);
+    return fly;
+}
+
 function attachGear(k) {
     const hand = bone(k.model, 'Hand_R');
     const arm = bone(k.model, 'LowerArm_L') || bone(k.model, 'Hand_L');
@@ -188,6 +336,7 @@ function attachGear(k) {
     gripWeapon(k.sword);
     fitToBone(k.sword, hand);
     buildWeapon(k.loadout.weapon, k.sword);
+    bindTrail(k);
     if (k.loadout.shield !== 'none') {
         k.shield = buildShield(k.loadout.shield);
         const mount = new (B().TransformNode)('shield-mount', scene);
@@ -245,6 +394,10 @@ function dress(k, container) {
     k.shield = null;
     k.shieldMount = null;
     k.plumeMesh = null;
+    for (const bit of k.helmFly || []) bit.mesh.dispose();
+    k.helmFly = [];
+    k.helmPieces = [];
+    k.helmMeshes = [];
     const inst = container.instantiateModelsToScene(n => n + '-' + k.id + '-' + k.slot, false);
     k.model = inst.rootNodes[0];
     k.model.parent = k.root;
@@ -271,6 +424,7 @@ function dress(k, container) {
         }
         k.metalMeshes.push(mesh);
     }
+    prepareHelmets(k);
     attachGear(k);
     const ring = B().MeshBuilder.CreateTorus('team-ring', { diameter: 0.9, thickness: 0.045, tessellation: 20 }, scene);
     const ringMat = new (B().PBRMaterial)('team-ring-mat', scene);
@@ -330,10 +484,12 @@ export function setup1() {
     K.prototype.restoreGear = function restoreGear() {
         if (this.shield) this.shield.setEnabled(true);
         if (this.shieldMount) this.shieldMount.setEnabled(true);
-        for (const mesh of this.helmMeshes || []) mesh.setEnabled(true);
+        for (const mesh of this.helmMeshes || this.helmPieces || []) mesh.setEnabled(true);
         if (this.plumeMesh && this.plume?.visible !== false) this.plumeMesh.setEnabled(true);
         this.shieldCrack?.dispose();
         this.shieldCrack = null;
+        for (const bit of this.helmFly || []) bit.mesh.dispose();
+        this.helmFly = [];
     };
     K.prototype.showGearWear = function showGearWear(kind) {
         if (kind === 'crack' && this.shield && !this.shieldCrack) {
@@ -352,14 +508,23 @@ export function setup1() {
             this.shieldMount?.setEnabled(false);
         }
         if (kind === 'helmet') {
-            this.helmMeshes = (this.metalMeshes || []).filter(mesh => {
-                const key = (mesh.name || '') + (mesh.material?.name || '');
-                if (/Face_|Skin_|Hair_|Plume/i.test(key)) return false;
-                mesh.computeWorldMatrix?.(true);
-                const y = mesh.getBoundingInfo?.().boundingBox.centerWorld.y ?? 0;
-                return y > (this.root?.position.y || 0) + 1.42;
-            });
-            for (const mesh of this.helmMeshes) mesh.setEnabled(false);
+            this.helmMeshes = (this.helmPieces || []).filter(mesh => mesh.isEnabled());
+            for (const bit of this.helmFly || []) bit.mesh.dispose();
+            this.helmFly = [];
+            for (const mesh of this.helmMeshes) {
+                // Quality 0 is the balance sim. A flying helm is visual only.
+                const fly = G.quality === 0 ? null : bakeHelmetFly(mesh);
+                if (fly) {
+                    this.helmFly.push({
+                        mesh: fly,
+                        vx: Math.sin(this.yaw) * 1.4 + (Math.random() - 0.5) * 1.6,
+                        vy: 3.2 + Math.random() * 1.1,
+                        vz: Math.cos(this.yaw) * 1.4 + (Math.random() - 0.5) * 1.6,
+                        spin: (Math.random() - 0.5) * 7
+                    });
+                }
+                mesh.setEnabled(false);
+            }
             this.plumeMesh?.setEnabled(false);
         }
     };
@@ -367,6 +532,7 @@ export function setup1() {
         if (!this.sword) return;
         for (const child of this.sword.getChildren()) child.dispose();
         buildWeapon(this.loadout.weapon, this.sword);
+        bindTrail(this);
         if (this.shield) this.shield.dispose();
         this.shield = null;
         if (this.loadout.shield !== 'none') {
@@ -382,6 +548,14 @@ export function setup1() {
         }
     };
     K.prototype.dispose = function dispose() {
+        if (this.trail) {
+            const mat = this.trail.material;
+            this.trail.dispose();
+            mat?.dispose();
+        }
+        this.trail = null;
+        for (const bit of this.helmFly || []) bit.mesh.dispose();
+        this.helmFly = [];
         this.root?.dispose();
         this.model = null;
         this.groups = [];
@@ -412,11 +586,47 @@ export function setup1() {
             this.plumeMesh.rotation.x = -0.28 - Math.min(0.22, speed * 0.05);
         }
         if (this.tabard) this.tabard.rotation.x = 0.08 + sway * 0.7 + Math.min(0.2, speed * 0.04);
-        if (this.sword && this.st === 'windup') {
-            const glow = this.charged ? 0.55 : this.holding === this.attack ? 0.18 : 0;
+        if (this.sword && (this.st === 'windup' || this.surge)) {
+            const glow = this.surge ? 0.7 : this.charged ? 0.55 : this.holding === this.attack ? 0.18 : 0;
             for (const mesh of this.sword.getChildMeshes?.() || []) {
-                if (mesh.material && mesh.material.emissiveColor) mesh.material.emissiveColor.set(glow, glow * 0.82, glow * 0.35);
+                if (mesh.material && mesh.material.emissiveColor) {
+                    if (this.surge) mesh.material.emissiveColor.set(glow, glow * 0.12, glow * 0.08);
+                    else mesh.material.emissiveColor.set(glow, glow * 0.82, glow * 0.35);
+                }
             }
+        }
+        if (this.helmFly?.length) {
+            for (const bit of this.helmFly) {
+                bit.vy -= 9 * dt;
+                bit.mesh.position.x += bit.vx * dt;
+                bit.mesh.position.y += bit.vy * dt;
+                bit.mesh.position.z += bit.vz * dt;
+                bit.mesh.rotation.x += bit.spin * dt;
+                bit.mesh.rotation.z += bit.spin * 0.55 * dt;
+                bit.mesh.computeWorldMatrix(true);
+                bit.mesh.refreshBoundingInfo();
+                const floor = bit.mesh.getBoundingInfo().boundingBox.minimumWorld.y;
+                if (floor < 0.08) {
+                    bit.mesh.position.y += 0.08 - floor;
+                    bit.vy *= -0.28;
+                    bit.vx *= 0.72;
+                    bit.vz *= 0.72;
+                }
+            }
+        }
+        if (this.trail) {
+            const swinging = this.st === 'windup' || this.st === 'active';
+            if (swinging && !this.trailOn) {
+                this.trail.start();
+                this.trailOn = true;
+            } else if (!swinging && this.trailOn) {
+                this.trail.stop();
+                this.trailOn = false;
+            }
+            const tint = this.surge ? [1, 0.16, 0.1] : this.charged ? [1, 0.7, 0.28] : [1, 0.86, 0.55];
+            this.trail.material.emissiveColor.set(tint[0], tint[1], tint[2]);
+            // This renderer draws the Babylon scene without the trail's before-render hook.
+            if (this.trailOn) this.trail.update();
         }
         this.stepAcc = (this.stepAcc || 0) + Math.hypot(this.vel.x, this.vel.z) * dt;
         const strideLen = 0.72 + load * 0.28;
