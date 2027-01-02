@@ -149,8 +149,8 @@ export const WEAPONS = {
     halberd: {
         ...W('المطرد', 2, 'chop', 0.96, 1.27, 1.54, 0.997, 1.064, 0.9),
         closePenalty: true,
-        stamMul: 1.16,
-        recMul: 1.1,
+        stamMul: 1.04,
+        recMul: 0.98,
         speed: 1.015,
         turn: 0.985,
         dodge: 25,
