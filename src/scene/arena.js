@@ -91,7 +91,7 @@ function ground(map) {
     floor.createNormals(true);
     floor.material = pbr('floor', floorTex(map.floor), map.ground, 0.94, 0.02);
     if (map.floor === 'sand') floor.material.albedoColor = new (B().Color3)(1.25, 1.12, 0.88);
-    if (map.floor === 'ash') floor.material.albedoColor = new (B().Color3)(1.85, 1.35, 1.12);
+    if (map.floor === 'ash') floor.material.albedoColor = new (B().Color3)(2.15, 1.55, 1.22);
     if (map.floor === 'grass') floor.material.albedoColor = new (B().Color3)(0.85, 1.05, 0.7);
     floor.receiveShadows = true;
     floor.parent = world;

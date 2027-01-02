@@ -32,7 +32,7 @@ export function applyMapEnvironment(id) {
     const hdr = new (B().HDRCubeTexture)(url, scene, 128, false, true, false, true);
     const ready = () => {
         scene.environmentTexture = hdr;
-        scene.environmentIntensity = id === 'volcano' ? 0.78 : 0.92;
+        scene.environmentIntensity = id === 'volcano' ? 0.95 : 0.92;
         if (skybox) skybox.dispose();
         skybox = scene.createDefaultSkybox(hdr, true, 900, id === 'forest' ? 0.4 : 0.18, false);
         if (skybox) skybox.infiniteDistance = true;

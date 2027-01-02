@@ -41,7 +41,8 @@ export function applyQuality() {
     torchLights.forEach((t, i) => t.light.setEnabled(t.lava ? G.quality > 0 : q.torches > 0 && i % Math.max(1, Math.floor(8 / Math.max(1, q.torches))) === 0));
     if (glow) glow.intensity = G.quality >= 2 ? 0.62 : G.quality === 1 ? 0.22 : 0;
     scene.imageProcessingConfiguration.toneMappingEnabled = true;
-    scene.imageProcessingConfiguration.exposure = G.quality >= 2 ? 1.16 : 1.1;
+    // The renderer writes exposure every frame, so the quality value has to live there.
+    renderer.toneMappingExposure = G.quality >= 2 ? 1.16 : 1.1;
     const map = MAPS[current || 'arena'];
     if (!q.fog) scene.fog = null;
     else scene.fog = { color: map.fog.color, density: map.fog.density };
