@@ -75,8 +75,9 @@ export const WEAPONS = {
     spear: {
         ...W('الرمح', 2, 'cut', 0.98, 1.39, 1.02, 0.96, 1.48, 0.74),
         closePenalty: true,
-        recMul: 0.9,
-        speed: 1.03,
+        recMul: 0.76,
+        stamMul: 0.86,
+        speed: 1.034,
         turn: 1,
         dodge: 23,
         dash: 0.29,
