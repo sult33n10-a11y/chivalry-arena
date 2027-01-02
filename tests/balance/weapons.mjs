@@ -5,7 +5,8 @@ import { openSim } from '../sim.mjs';
 
 const N = +process.argv[2] || 20;
 const srv = await startServer();
-const p = await openSim(srv);
+let p = await openSim(srv);
+let pairs = 0;
 const duels = (a, b, n, seed) =>
     p.page.evaluate(
         ([a, b, n, seed]) =>
@@ -23,7 +24,26 @@ const duels = (a, b, n, seed) =>
             })()`),
         [a, b, n, seed]
     );
-const weapons = ['longsword', 'sword', 'falchion', 'shamshir', 'mace', 'khopesh', 'rapier', 'axe', 'warpick', 'spear', 'javelin', 'dagger', 'flail', 'glaive', 'greatsword', 'halberd', 'zweihander', 'maul'];
+const weapons = [
+    'longsword',
+    'sword',
+    'falchion',
+    'shamshir',
+    'mace',
+    'khopesh',
+    'rapier',
+    'axe',
+    'warpick',
+    'spear',
+    'javelin',
+    'dagger',
+    'flail',
+    'glaive',
+    'greatsword',
+    'halberd',
+    'zweihander',
+    'maul'
+];
 const bare = w => ({ weapon: w, shield: 'none' });
 const table = Object.fromEntries(weapons.map(w => [w, {}]));
 for (let i = 0; i < weapons.length; i++)
@@ -31,6 +51,13 @@ for (let i = 0; i < weapons.length; i++)
         const r = await duels(bare(weapons[i]), bare(weapons[j]), N, 1000 * i + j);
         table[weapons[i]][weapons[j]] = Math.round(r * 100);
         table[weapons[j]][weapons[i]] = Math.round((1 - r) * 100);
+        console.error(weapons[i], weapons[j], Math.round(r * 100));
+        pairs++;
+        // A long headless session eventually crashes the page. Reopen it and keep the table.
+        if (pairs % 8 === 0) {
+            await p.close();
+            p = await openSim(srv);
+        }
     }
 for (const w of weapons) {
     const all = Object.values(table[w]);
