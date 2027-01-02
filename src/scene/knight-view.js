@@ -218,6 +218,12 @@ function loadSkin(file) {
         .then(c => {
             containers.set(file, c);
             loading.delete(file);
+            // The glTF loader raises every scene material to the current light count.
+            // Headless and some phones only allow 14 vertex uniform buffers, so a
+            // raised count makes the next shader fail and the arena disappears.
+            for (const mat of scene.materials) {
+                if (mat.maxSimultaneousLights > 4) mat.maxSimultaneousLights = 4;
+            }
             return c;
         })
         .catch(err => {
@@ -259,7 +265,10 @@ function dress(k, container) {
         }
         mesh.receiveShadows = true;
         if (shadowGen && mesh.getTotalVertices() > 40) shadowGen.addShadowCaster(mesh);
-        if (mesh.material) mesh.material = mesh.material.clone(mesh.material.name + k.slot);
+        if (mesh.material) {
+            mesh.material = mesh.material.clone(mesh.material.name + k.slot);
+            mesh.material.maxSimultaneousLights = 4;
+        }
         k.metalMeshes.push(mesh);
     }
     attachGear(k);

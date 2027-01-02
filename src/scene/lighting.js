@@ -32,7 +32,7 @@ export function applyMapEnvironment(id) {
     const hdr = new (B().HDRCubeTexture)(url, scene, 128, false, true, false, true);
     const ready = () => {
         scene.environmentTexture = hdr;
-        scene.environmentIntensity = id === 'volcano' ? 0.55 : 0.92;
+        scene.environmentIntensity = id === 'volcano' ? 0.78 : 0.92;
         if (skybox) skybox.dispose();
         skybox = scene.createDefaultSkybox(hdr, true, 900, id === 'forest' ? 0.4 : 0.18, false);
         if (skybox) skybox.infiniteDistance = true;
@@ -44,7 +44,7 @@ export function applyMapEnvironment(id) {
 
 export function setup1() {
     hemiLight = new (B().HemisphericLight)('hemi', new (B().Vector3)(0, 1, 0), scene);
-    hemiLight.intensity = 0.62;
+    hemiLight.intensity = 0.78;
     hemiLight.diffuse = new (B().Color3)(0.77, 0.71, 0.6);
     hemiLight.groundColor = new (B().Color3)(0.16, 0.14, 0.11);
     hemiLight.shadowEnabled = false;
@@ -57,12 +57,12 @@ export function setup1() {
     sunLight.autoCalcShadowZBounds = true;
 
     fillLight = new (B().DirectionalLight)('fill', new (B().Vector3)(0.45, -0.25, 0.4), scene);
-    fillLight.intensity = 0.38;
+    fillLight.intensity = 0.52;
     fillLight.diffuse = new (B().Color3)(0.55, 0.62, 0.72);
     fillLight.shadowEnabled = false;
 
     rimLight = new (B().DirectionalLight)('rim', new (B().Vector3)(0.35, -0.15, 0.85), scene);
-    rimLight.intensity = 0.55;
+    rimLight.intensity = 0.72;
     rimLight.diffuse = new (B().Color3)(0.62, 0.7, 0.82);
     rimLight.shadowEnabled = false;
 

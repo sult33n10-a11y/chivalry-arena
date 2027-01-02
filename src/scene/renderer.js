@@ -111,6 +111,11 @@ class GameRenderer {
             babylon.fogColor = new (B().Color3)(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
         } else babylon.fogMode = B().Scene.FOGMODE_NONE;
         babylon.activeCamera = cam;
+        // Adding a point light can raise a material's light count and force a shader
+        // rebuild. Some GPUs then refuse the new shader and the mesh disappears.
+        for (const mat of babylon.materials) {
+            if (mat.maxSimultaneousLights > 4) mat.maxSimultaneousLights = 4;
+        }
         babylon.imageProcessingConfiguration.toneMappingEnabled = true;
         babylon.imageProcessingConfiguration.toneMappingType = B().ImageProcessingConfiguration.TONEMAPPING_ACES;
         babylon.imageProcessingConfiguration.exposure = this.toneMappingExposure;

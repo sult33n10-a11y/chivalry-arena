@@ -1,4 +1,5 @@
 import { METALS, plumeById, skinById } from '../data/cosmetics.js';
+import { TEAM } from './knight-assets.js';
 import { scene } from './renderer.js';
 
 let wearTex = null;
@@ -16,15 +17,17 @@ function weatherMetal(mesh) {
     m._worn = true;
     // A detail map on these glTF materials rendered the armour black. Keep the authored albedo
     // and only roughen the metal so plate still reads as steel.
-    if (!m.bumpTexture) {
+    const dark = m.albedoColor && Math.max(m.albedoColor.r, m.albedoColor.g, m.albedoColor.b) < 0.36;
+    if (!m.bumpTexture && !dark) {
         m.bumpTexture = wearTexture();
         m.bumpTexture.level = 0.22;
     }
-    if (m.roughness !== undefined) m.roughness = Math.min(0.62, Math.max(m.roughness ?? 0.38, 0.4));
-    m.environmentIntensity = 0.9;
+    if (m.roughness !== undefined) m.roughness = Math.min(0.58, Math.max(m.roughness ?? 0.34, 0.36));
+    m.environmentIntensity = 1.15;
+    if (m.albedoColor && Math.max(m.albedoColor.r, m.albedoColor.g, m.albedoColor.b) < 0.28) {
+        m.albedoColor = m.albedoColor.scale(1.35);
+    }
 }
-import { TEAM } from './knight-assets.js';
-
 const B = () => globalThis.BABYLON;
 const ARMOR = /^(Plate|Mail|Gilt)/;
 const PLUME = /^Plume/;
@@ -60,9 +63,9 @@ function tintArmor(mesh, hex, steel) {
     } else if (dark) {
         // Black plate stays dark metal. Hue shifts; the albedo is never lifted to silver.
         m.albedoColor = new (B().Color3)(
-            Math.min(0.2, base.r * 0.45 + tint.r * 0.16),
-            Math.min(0.2, base.g * 0.45 + tint.g * 0.16),
-            Math.min(0.22, base.b * 0.45 + tint.b * 0.16)
+            Math.min(0.34, base.r * 0.7 + tint.r * 0.22),
+            Math.min(0.34, base.g * 0.7 + tint.g * 0.22),
+            Math.min(0.36, base.b * 0.7 + tint.b * 0.22)
         );
     } else {
         // Multiply the metal tint so plate, gilt and mail keep their PBR response.
@@ -73,10 +76,10 @@ function tintArmor(mesh, hex, steel) {
         );
     }
     if (m.metallic !== undefined) {
-        m.metallic = m._baseMetallic ?? m.metallic;
-        m.roughness = Math.max(m._baseRoughness ?? m.roughness ?? 0.32, 0.3);
+        m.metallic = Math.min(0.86, m._baseMetallic ?? m.metallic ?? 0.8);
+        m.roughness = Math.max(m._baseRoughness ?? m.roughness ?? 0.32, 0.28);
     }
-    m.environmentIntensity = 0.95;
+    m.environmentIntensity = 1.2;
 }
 
 function paint(mesh, hex, metallic, roughness) {
@@ -98,6 +101,7 @@ function plumePart(name, parent, color, opts) {
     mat.albedoColor = hexColor(color);
     mat.metallic = 0;
     mat.roughness = 0.84;
+    mat.maxSimultaneousLights = 4;
     mesh.material = mat;
     mesh.parent = parent;
     return mesh;
@@ -201,11 +205,12 @@ function ensureTabard(k, color) {
         return;
     }
     const chest = k.model?.getChildTransformNodes?.(false).find(n => n.name === 'Chest' || n.name.startsWith('Chest-'));
-    const cloth = B().MeshBuilder.CreatePlane('tabard', { width: 0.34, height: 0.52 }, scene);
+    const cloth = B().MeshBuilder.CreatePlane('tabard', { width: 0.2, height: 0.32 }, scene);
     const mat = new (B().PBRMaterial)('tabard-mat', scene);
     mat.albedoColor = hexColor(color);
     mat.metallic = 0;
     mat.roughness = 0.92;
+    mat.maxSimultaneousLights = 4;
     mat.backFaceCulling = false;
     cloth.material = mat;
     cloth.parent = chest || k.model;
@@ -214,7 +219,9 @@ function ensureTabard(k, color) {
         const s = chest.absoluteScaling?.x || 1;
         cloth.scaling.setAll(1 / Math.max(s, 0.001));
     }
-    cloth.position.set(0, -0.02, 0.16);
+    cloth.position.set(0, -0.08, 0.18);
+    cloth.scaling.x *= 0.9;
+    cloth.scaling.y *= 0.9;
     k.tabard = cloth;
     k.tabards = [cloth];
 }

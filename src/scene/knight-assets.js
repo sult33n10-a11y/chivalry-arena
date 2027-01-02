@@ -8,6 +8,7 @@ function pbr(scene, name, color, metallic, roughness) {
     m.metallic = metallic;
     m.roughness = roughness;
     m.environmentIntensity = 1;
+    m.maxSimultaneousLights = 4;
     return m;
 }
 

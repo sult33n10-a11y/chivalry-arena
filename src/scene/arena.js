@@ -48,6 +48,11 @@ function pbr(name, tex, color, roughness = 0.9, metallic = 0.02) {
     m.metallic = metallic;
     m.roughness = roughness;
     m.environmentIntensity = 0.7;
+    // The camera sits inside the ring, so wall faces must draw from both sides.
+    m.backFaceCulling = false;
+    // Headless and some phones allow only 14 vertex uniform buffers. Extra lights
+    // push a new PBR shader over that limit and the mesh never draws.
+    m.maxSimultaneousLights = 4;
     return m;
 }
 
@@ -86,7 +91,7 @@ function ground(map) {
     floor.createNormals(true);
     floor.material = pbr('floor', floorTex(map.floor), map.ground, 0.94, 0.02);
     if (map.floor === 'sand') floor.material.albedoColor = new (B().Color3)(1.25, 1.12, 0.88);
-    if (map.floor === 'ash') floor.material.albedoColor = new (B().Color3)(0.72, 0.62, 0.58);
+    if (map.floor === 'ash') floor.material.albedoColor = new (B().Color3)(1.85, 1.35, 1.12);
     if (map.floor === 'grass') floor.material.albedoColor = new (B().Color3)(0.85, 1.05, 0.7);
     floor.receiveShadows = true;
     floor.parent = world;
@@ -427,19 +432,25 @@ function encloseArena() {
     const theme = {
         arena: { wall: 0x8a7a62, cap: 0x6e624e, h: 4.6, tex: stoneTex },
         forest: { wall: 0x4a5340, cap: 0x2c4324, h: 5.2, tex: stoneTex },
-        desert: { wall: 0x9a7d55, cap: 0x7a6244, h: 5.4, tex: stoneTex },
-        volcano: { wall: 0x2a2426, cap: 0x1a1618, h: 5.8, tex: stoneTex },
-        city: { wall: 0x5a5248, cap: 0x3e3832, h: 6.2, tex: stoneTex }
+        desert: { wall: 0x6e5436, cap: 0x4e3a24, h: 6.2, tex: stoneTex },
+        volcano: { wall: 0x3a3032, cap: 0x241e20, h: 6.2, tex: stoneTex },
+        city: { wall: 0x6a6056, cap: 0x3e3832, h: 6.6, tex: stoneTex }
     }[current] || { wall: 0x8a7a62, cap: 0x6e624e, h: 4.6, tex: stoneTex };
     const wallMat = pbr('ringWall', theme.tex, theme.wall, 0.9, 0.03);
     const capMat = pbr('ringCap', theme.tex, theme.cap, 0.88, 0.03);
-    const wallSrc = B().MeshBuilder.CreateBox('ringWallSrc', { width: 3.6, height: theme.h, depth: 1.15 }, scene);
+    const tint = hex => new (B().Color3)(((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255);
+    wallMat.albedoColor = tint(theme.wall);
+    capMat.albedoColor = tint(theme.cap);
+    // 22 boxes of width 3.6 leave gaps on a ring of radius 15.7. Overlap them so the horizon stays closed.
+    const ringRadius = ARENA_RADIUS + 2.2;
+    const span = (Math.PI * 2 * ringRadius) / 22 + 0.45;
+    const wallSrc = B().MeshBuilder.CreateBox('ringWallSrc', { width: span, height: theme.h, depth: 1.15 }, scene);
     wallSrc.material = wallMat;
-    const capSrc = B().MeshBuilder.CreateBox('ringCapSrc', { width: 3.8, height: 0.42, depth: 1.35 }, scene);
+    const capSrc = B().MeshBuilder.CreateBox('ringCapSrc', { width: span + 0.2, height: 0.42, depth: 1.35 }, scene);
     capSrc.material = capMat;
     const walls = [],
         caps = [];
-    ring(22, ARENA_RADIUS + 2.2, (x, z, a) => {
+    ring(22, ringRadius, (x, z, a) => {
         const y = getTerrainHeight(x, z);
         walls.push({ x, y: y + theme.h / 2, z, yaw: -a });
         caps.push({ x, y: y + theme.h + 0.15, z, yaw: -a });
@@ -486,6 +497,7 @@ function plantGrass(map) {
     mat.metallic = 0;
     mat.roughness = 0.95;
     mat.backFaceCulling = false;
+    mat.maxSimultaneousLights = 4;
     blade.material = mat;
     blade.parent = world;
     const matrices = [];
@@ -578,9 +590,19 @@ export function loadMap(id) {
     showLoad(true, 20);
     if (world) {
         clearFires();
-        world.dispose(false, true);
+        // Floor, stone, wood and bark textures are shared by every map. Disposing
+        // them with the old map leaves the next map's materials waiting forever.
+        const mats = new Set();
+        for (const mesh of world.getChildMeshes(false)) {
+            if (mesh.material) mats.add(mesh.material);
+        }
+        world.dispose(false, false);
+        for (const mat of mats) mat.dispose(false, false);
         clearLife();
     }
+    // Torch and lava lights live on the scene, not on the map root. Leaving them
+    // behind makes the next map's shaders fail to compile.
+    for (const torch of torchLights) torch.light.dispose();
     current = next;
     emit('map', next);
     const map = MAPS[next];

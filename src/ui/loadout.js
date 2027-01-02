@@ -215,6 +215,29 @@ function randomize() {
     sync();
     draw();
 }
+const PREVIEW_HIDE = /Shield|Wood_Shaft|Cape/;
+
+function previewMeshes(knight) {
+    const nodes = [];
+    if (knight.root) nodes.push(knight.root, ...(knight.root.getChildMeshes?.(false) || []));
+    if (knight.model) nodes.push(knight.model, ...(knight.model.getChildMeshes?.(false) || []));
+    return nodes;
+}
+
+// Cached skins finish loading before the arena is hidden, so the preview has to
+// turn the knight meshes back on. The demo keeps animating and must stay hidden.
+function showPreviewKnight(knight) {
+    if (knight.root) knight.root.setEnabled(true);
+    if (knight.model) knight.model.setEnabled(true);
+    const keep = new Set(previewMeshes(knight));
+    for (const mesh of scene.meshes) {
+        if (keep.has(mesh)) {
+            const key = (mesh.name || '') + (mesh.material?.name || '');
+            mesh.setEnabled(!PREVIEW_HIDE.test(key));
+        } else if (mesh.isEnabled()) mesh.setEnabled(false);
+    }
+}
+
 // Drawn by the game's own renderer (a second WebGL context can take the first one down on phones).
 function openPreview() {
     const knight = new Knight('blue', 0, ''),
@@ -243,7 +266,7 @@ function openPreview() {
             knight.reset(0, 0, angle);
             knight.pos.y = 0;
             knight.animate(0.016);
-            if (knight.root) knight.root.setEnabled(true);
+            showPreviewKnight(knight);
             const r = area.getBoundingClientRect();
             camera.aspect = innerWidth / innerHeight;
             const tan = Math.tan((camera.fov * Math.PI) / 360);

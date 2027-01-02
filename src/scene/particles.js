@@ -372,4 +372,6 @@ export function releaseSpark() {}
 export const particles = [];
 export const effekseerRings = [];
 
-export function setup1() {}
+export function setup1() {
+    ensureBlood();
+}
